@@ -1,0 +1,190 @@
+import { List, SignOut, SquaresFour, TShirt, UserCircle, X, ClipboardText } from '@phosphor-icons/react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/auth-context'
+import { cn, firstName } from '../../lib/format'
+import { Logo } from '../brand/Logo'
+import { Avatar } from '../ui/Avatar'
+
+const NAV_ITEMS = [
+  { to: '/app', label: 'Dashboard', icon: SquaresFour, end: true },
+  { to: '/app/donate', label: 'Donate Clothes', icon: TShirt },
+  { to: '/app/donations', label: 'My Donations', icon: ClipboardText },
+  { to: '/app/profile', label: 'Profile', icon: UserCircle },
+]
+
+function navItemClass(isActive: boolean): string {
+  return cn(
+    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] transition-colors duration-200',
+    isActive
+      ? 'bg-brand-50 font-medium text-brand-800'
+      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900',
+  )
+}
+
+function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login')
+  }
+
+  return (
+    <>
+      <nav aria-label="Dashboard" className="flex flex-col gap-1">
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={onNavigate}
+            className={({ isActive }) => navItemClass(isActive)}
+          >
+            {({ isActive }) => (
+              <>
+                <item.icon
+                  className={cn('size-5 shrink-0', isActive ? 'text-brand-700' : 'text-zinc-400')}
+                  weight="regular"
+                  aria-hidden="true"
+                />
+                {item.label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] text-zinc-600 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900"
+      >
+        <SignOut className="size-5 shrink-0 text-zinc-400" weight="regular" aria-hidden="true" />
+        Logout
+      </button>
+    </>
+  )
+}
+
+function UserChip({ onNavigate }: { onNavigate?: () => void }) {
+  const { user } = useAuth()
+  if (!user) return null
+  return (
+    <Link
+      to="/app/profile"
+      onClick={onNavigate}
+      className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 transition-colors hover:border-zinc-300"
+    >
+      <Avatar name={user.fullName} size="sm" />
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-medium text-zinc-900">
+          {firstName(user.fullName)}
+        </span>
+        <span className="block truncate text-xs text-zinc-500">{user.email}</span>
+      </span>
+    </Link>
+  )
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { user } = useAuth()
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  return (
+    <div className="min-h-[100dvh] bg-zinc-50 lg:grid lg:grid-cols-[16.5rem_1fr]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Skip to content
+      </a>
+
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-[100dvh] flex-col border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
+        <Link to="/" className="px-2" aria-label="Rewoven home">
+          <Logo />
+        </Link>
+        <div className="mt-8 flex flex-1 flex-col justify-between">
+          <NavList />
+          <div className="space-y-3">
+            <UserChip />
+            <p className="px-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-zinc-400">
+              Donor workspace
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile top bar */}
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="inline-flex size-10 items-center justify-center rounded-full border border-zinc-200 text-zinc-700"
+          aria-expanded={menuOpen}
+          aria-controls="app-menu"
+          aria-label="Open navigation menu"
+        >
+          <List className="size-5" weight="regular" aria-hidden="true" />
+        </button>
+        <Link to="/app" aria-label="Rewoven dashboard">
+          <Logo markClassName="size-8" />
+        </Link>
+        <Link to="/app/profile" className="rounded-full" aria-label="Your profile">
+          <Avatar name={user?.fullName ?? 'Rewoven'} size="sm" />
+        </Link>
+      </div>
+
+      {/* Mobile drawer */}
+      {menuOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            className="absolute inset-0 bg-zinc-950/40"
+            onClick={() => setMenuOpen(false)}
+          />
+          <div className="absolute left-0 top-0 flex h-full w-[19rem] max-w-[85vw] flex-col gap-6 bg-white px-4 py-6 shadow-2xl animate-fade">
+            <div className="flex items-center justify-between">
+              <Logo />
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex size-10 items-center justify-center rounded-full border border-zinc-200 text-zinc-700"
+                aria-label="Close navigation menu"
+              >
+                <X className="size-5" weight="regular" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex flex-1 flex-col justify-between">
+              <NavList onNavigate={() => setMenuOpen(false)} />
+              <div className="space-y-3">
+                <UserChip onNavigate={() => setMenuOpen(false)} />
+                <p className="px-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-zinc-400">
+                  Donor workspace
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="min-w-0">
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}

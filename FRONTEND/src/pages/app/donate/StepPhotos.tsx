@@ -1,0 +1,38 @@
+import { PhotoUploader } from '../../../components/donation/PhotoUploader'
+import { StepIntro, type DonateStepProps } from './shared'
+
+const TIPS = [
+  'Use daylight so colours and stains are visible.',
+  'One wide shot of the whole batch, plus a close-up of any damage.',
+  'Photos stay on this device — nothing is uploaded to a server.',
+]
+
+export function StepPhotos({ draft, errors, update }: DonateStepProps) {
+  return (
+    <div className="flex flex-col gap-6">
+      <StepIntro
+        title="Clothing photos"
+        text="Attach one or two clear pictures of the batch. They are checked before a pickup is scheduled."
+      />
+
+      <PhotoUploader
+        images={draft.images}
+        onAdd={(urls) => update({ images: [...draft.images, ...urls] })}
+        onRemove={(index) => update({ images: draft.images.filter((_, i) => i !== index) })}
+        error={errors.images}
+      />
+
+      <ul className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
+        <li className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-zinc-400">
+          What helps most
+        </li>
+        {TIPS.map((tip) => (
+          <li key={tip} className="mt-2.5 flex gap-3 text-sm leading-6 text-zinc-600">
+            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />
+            {tip}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
