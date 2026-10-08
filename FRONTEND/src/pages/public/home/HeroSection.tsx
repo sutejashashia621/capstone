@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/auth-context'
 import { staggerStyle } from '../../../lib/style'
 import { HeroArt } from '../../../components/brand/HeroArt'
+import { BlurText } from '../../../components/bits/BlurText'
+import { Magnet } from '../../../components/bits/Magnet'
 import { buttonClass } from '../../../components/ui/buttonClass'
 import { Eyebrow } from '../../../components/ui/SectionHeading'
 
@@ -21,10 +23,12 @@ export function HeroSection() {
         <div className="grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div className="stagger" style={staggerStyle(0)}>
             <Eyebrow>Clothing donation, organised</Eyebrow>
-            <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.04] tracking-tighter text-zinc-950 sm:text-6xl lg:text-[3.75rem]">
-              Give your unused clothes{' '}
-              <span className="text-brand-700">a second life.</span>
-            </h1>
+            <BlurText
+              text="Give your unused clothes a second life."
+              accent="a second life."
+              accentClassName="text-brand-700"
+              className="mt-5 text-[2.5rem] font-semibold leading-[1.04] tracking-tighter text-zinc-950 sm:text-6xl lg:text-[3.75rem]"
+            />
             <p className="mt-6 max-w-xl text-lg leading-8 text-zinc-600">
               Most of us have a pile of clothes we will never wear again — and no easy way to pass
               them on. Rewoven lets you list what you no longer need, add photos, and hand it over at
@@ -32,10 +36,12 @@ export function HeroSection() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link to={user ? '/app/donate' : '/signup'} className={buttonClass('primary', 'lg')}>
-                Donate Clothes
-                <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
-              </Link>
+              <Magnet>
+                <Link to={user ? '/app/donate' : '/signup'} className={buttonClass('primary', 'lg')}>
+                  Donate Clothes
+                  <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
+                </Link>
+              </Magnet>
               <Link to="/how-it-works" className={buttonClass('secondary', 'lg')}>
                 How It Works
               </Link>

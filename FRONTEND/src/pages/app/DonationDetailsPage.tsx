@@ -2,6 +2,7 @@ import { ArrowRight, LockKey, MapPin, Truck } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { StatusBadge, StatusTimeline } from '../../components/donation/StatusDisplay'
+import { Reveal } from '../../components/bits/Reveal'
 import { Button } from '../../components/ui/Button'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { Alert } from '../../components/ui/Alert'
@@ -218,52 +219,54 @@ export function DonationDetailsPage() {
             </p>
           </Panel>
 
-          <Panel className="p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
-                <Truck className="size-4 text-brand-600" weight="regular" aria-hidden="true" />
-                Status timeline
-              </h2>
-              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[0.6875rem] text-zinc-500">
-                {STATUS_DESCRIPTIONS[donation.status]}
-              </span>
-            </div>
-
-            <div className="mt-5">
-              <StatusTimeline timeline={donation.timeline} status={donation.status} />
-            </div>
-
-            {actionError ? (
-              <Alert tone="error" title="Could not update" className="mt-4">
-                {actionError}
-              </Alert>
-            ) : null}
-
-            {!complete ? (
-              <div className="mt-5 border-t border-zinc-100 pt-4">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={advancing}
-                  onClick={advance}
-                  leadingIcon={<ArrowRight className="size-4" weight="regular" aria-hidden="true" />}
-                >
-                  {advancing ? 'Updating…' : 'Prototype: advance to next stage'}
-                </Button>
-                <p className="mt-2 text-xs leading-5 text-zinc-400">
-                  Demo control — simulates the next status update a real backend would send.
-                </p>
+          <Reveal y={12}>
+            <Panel className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
+                  <Truck className="size-4 text-brand-600" weight="regular" aria-hidden="true" />
+                  Status timeline
+                </h2>
+                <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[0.6875rem] text-zinc-500">
+                  {STATUS_DESCRIPTIONS[donation.status]}
+                </span>
               </div>
-            ) : (
-              <p className="mt-5 border-t border-zinc-100 pt-4 text-sm text-zinc-500">
-                This donation has completed its journey.{' '}
-                <Link to="/app/donate" className="font-medium text-brand-700 underline-offset-4 hover:underline">
-                  Start another one
-                </Link>
-                .
-              </p>
-            )}
-          </Panel>
+
+              <div className="mt-5">
+                <StatusTimeline timeline={donation.timeline} status={donation.status} />
+              </div>
+
+              {actionError ? (
+                <Alert tone="error" title="Could not update" className="mt-4">
+                  {actionError}
+                </Alert>
+              ) : null}
+
+              {!complete ? (
+                <div className="mt-5 border-t border-zinc-100 pt-4">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={advancing}
+                    onClick={advance}
+                    leadingIcon={<ArrowRight className="size-4" weight="regular" aria-hidden="true" />}
+                  >
+                    {advancing ? 'Updating…' : 'Prototype: advance to next stage'}
+                  </Button>
+                  <p className="mt-2 text-xs leading-5 text-zinc-400">
+                    Demo control — simulates the next status update a real backend would send.
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-5 border-t border-zinc-100 pt-4 text-sm text-zinc-500">
+                  This donation has completed its journey.{' '}
+                  <Link to="/app/donate" className="font-medium text-brand-700 underline-offset-4 hover:underline">
+                    Start another one
+                  </Link>
+                  .
+                </p>
+              )}
+            </Panel>
+          </Reveal>
         </div>
       </div>
 

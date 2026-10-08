@@ -52,13 +52,22 @@ Unknown paths render a 404 page.
 
 ```
 src/
-  components/   brand, ui kit, donation widgets, layouts (PublicLayout, AuthLayout, AppShell)
+  components/   brand, ui kit, donation widgets, bits/ (motion), layouts (PublicLayout, AuthLayout, AppShell)
   context/      auth-context.ts (context + useAuth), AuthProvider.tsx
   lib/          formatting, validation, storage, hooks, style helpers, garment artwork
   pages/        public/ (marketing + auth), app/ (dashboard, donations, donate wizard, profile)
   services/     api interface, mock implementation, seed data
   types/        shared domain types
 ```
+
+## Motion layer (React Bits)
+
+`src/components/bits/` holds dependency-free ports of four React Bits components — `BlurText`,
+`Reveal`, `CountUp` and `Magnet` — plus an AnimatedList-style `.rb-item` entrance class
+(`listEntranceStyle` in `src/lib/style.ts`). They reimplement the originals with CSS transitions,
+IntersectionObserver and `requestAnimationFrame`, so **no motion library (motion/GSAP) is installed**.
+Used on the marketing hero, section reveals, dashboard stat counters and list entrances; all
+entrance states resolve to fully visible under `prefers-reduced-motion`.
 
 ## Deploy
 

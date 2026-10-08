@@ -10,10 +10,11 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { DonationRowSkeleton, Skeleton } from '../../components/ui/Skeleton'
 import { useAuth } from '../../context/auth-context'
+import { CountUp } from '../../components/bits/CountUp'
 import { firstName, formatDate, formatLongDate, greetingFor, pluralise, relativePast } from '../../lib/format'
 import { STATUS_DESCRIPTIONS } from '../../lib/options'
 import { usePageTitle } from '../../lib/hooks'
-import { staggerStyle } from '../../lib/style'
+import { listEntranceStyle } from '../../lib/style'
 import { api } from '../../services'
 import type { Donation, DonationStats } from '../../types'
 
@@ -110,13 +111,21 @@ export function DashboardPage() {
       {/* Stats strip */}
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-200 lg:grid-cols-4">
         {STAT_CELLS.map((cell, index) => (
-          <div key={cell.label} className="stagger bg-white px-5 py-6" style={staggerStyle(index)}>
+          <div
+            key={cell.label}
+            className="rb-item bg-white px-5 py-6"
+            style={listEntranceStyle(index)}
+          >
             <p className="text-[0.6875rem] uppercase tracking-[0.14em] text-zinc-400">{cell.label}</p>
             {donations === null ? (
               <Skeleton className="mt-3 h-8 w-14" />
             ) : (
               <p className="mt-2 font-mono text-3xl tracking-tight text-zinc-900">
-                {String(cell.pick(stats)).padStart(2, '0')}
+                <CountUp
+                  value={cell.pick(stats)}
+                  format={(n) => String(n).padStart(2, '0')}
+                  duration={900}
+                />
               </p>
             )}
           </div>
@@ -200,11 +209,12 @@ export function DashboardPage() {
                   <DonationRowSkeleton />
                 </>
               ) : recent.length > 0 ? (
-                recent.map((donation) => (
+                recent.map((donation, index) => (
                   <Link
                     key={donation.id}
                     to={`/app/donations/${donation.id}`}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-zinc-50"
+                    className="rb-item flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-zinc-50"
+                    style={listEntranceStyle(index)}
                   >
                     <div className="min-w-0">
                       <p className="font-mono text-sm text-zinc-900">{donation.id}</p>

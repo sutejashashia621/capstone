@@ -10,6 +10,7 @@ import { Panel } from '../../components/ui/Panel'
 import { DonationRowSkeleton } from '../../components/ui/Skeleton'
 import { cn, formatDate, pluralise } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
+import { listEntranceStyle } from '../../lib/style'
 import { api } from '../../services'
 import type { Donation } from '../../types'
 
@@ -114,13 +115,14 @@ export function MyDonationsPage() {
         </Panel>
       ) : visible.length > 0 ? (
         <Panel className="divide-y divide-zinc-100 overflow-hidden">
-          {visible.map((donation) => {
+          {visible.map((donation, index) => {
             const quantity = donation.items.reduce((sum, item) => sum + item.quantity, 0)
             return (
               <Link
                 key={donation.id}
                 to={`/app/donations/${donation.id}`}
-                className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-4 transition-colors hover:bg-zinc-50 sm:px-6"
+                className="rb-item flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-4 transition-colors hover:bg-zinc-50 sm:px-6"
+                style={listEntranceStyle(index)}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

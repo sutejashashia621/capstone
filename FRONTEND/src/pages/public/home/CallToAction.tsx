@@ -1,6 +1,7 @@
 import { ArrowRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/auth-context'
+import { Reveal } from '../../../components/bits/Reveal'
 import { buttonClass } from '../../../components/ui/buttonClass'
 
 export function CallToAction() {
@@ -10,7 +11,7 @@ export function CallToAction() {
     <section className="bg-brand-900 text-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:items-end">
-          <div>
+          <Reveal>
             <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-200">
               Start here
             </p>
@@ -21,9 +22,9 @@ export function CallToAction() {
               List them once. Pick a time. Follow the trail from your cupboard to the organisation
               that receives them.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
+          <Reveal delay={140} className="flex flex-col gap-3 sm:flex-row lg:justify-end">
             <Link to={user ? '/app/donate' : '/signup'} className={buttonClass('light', 'lg')}>
               Donate Clothes
               <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
@@ -31,7 +32,7 @@ export function CallToAction() {
             <Link to="/how-it-works" className={buttonClass('light-outline', 'lg')}>
               How It Works
             </Link>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
