@@ -55,14 +55,14 @@ export function ContactPage() {
 
   return (
     <>
-      <section className="border-b border-zinc-200/70 bg-white">
+      <section className="border-b border-sand/70 bg-cream">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end">
             <div>
               <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
                 Contact
               </p>
-              <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tighter text-zinc-950 sm:text-5xl">
+              <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-zinc-950 sm:text-5xl">
                 Tell us what you need.
               </h1>
             </div>
@@ -74,12 +74,12 @@ export function ContactPage() {
         </div>
       </section>
 
-      <section className="border-b border-zinc-200/70">
+      <section className="border-b border-sand/70">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
             <div>
               {reference ? (
-                <div className="rounded-3xl border border-brand-200 bg-brand-50 p-7 sm:p-9">
+                <div className="rounded-2xl border border-brand-200 bg-brand-50 p-7 sm:p-9">
                   <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-white text-brand-700">
                     <CheckCircle className="size-6" weight="regular" aria-hidden="true" />
                   </span>
@@ -170,14 +170,14 @@ export function ContactPage() {
               )}
             </div>
 
-            <aside className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-7">
+            <aside className="rounded-2xl border border-sand bg-cream p-6 sm:p-7">
               <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
                 Other channels
               </h2>
-              <ul className="mt-5 divide-y divide-zinc-200">
+              <ul className="mt-5 divide-y divide-sand/70">
                 {CHANNELS.map((channel) => (
                   <li key={channel.label} className="flex items-start gap-3.5 py-4 first:pt-0 last:pb-0">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-brand-700">
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-sand bg-paper text-brand-700">
                       <channel.icon className="size-4.5" weight="regular" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -188,7 +188,7 @@ export function ContactPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 border-t border-zinc-200 pt-5 text-xs leading-5 text-zinc-500">
+              <p className="mt-5 border-t border-sand pt-5 text-xs leading-5 text-zinc-500">
                 Contact details above are placeholders for the prototype and are not monitored.
               </p>
             </aside>

@@ -1,11 +1,11 @@
 import { ArrowLeft, ArrowRight, WarningCircle } from '@phosphor-icons/react'
 import { useRef, useState, type RefObject } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Panel } from '../../components/ui/Panel'
-import { PageHeader } from '../../components/ui/PageHeader'
 import { Stepper } from '../../components/ui/Stepper'
+import { WovenMark } from '../../components/brand/WovenMark'
 import { useAuth } from '../../context/auth-context'
 import { hasErrors, validateAddress, validatePickupDate } from '../../lib/validation'
 import { usePageTitle } from '../../lib/hooks'
@@ -19,6 +19,13 @@ import { StepReview } from './donate/StepReview'
 import type { DonateErrors } from './donate/shared'
 
 const STEPS = ['Clothing', 'Photos', 'Pickup', 'Review']
+
+const STEP_TITLES = [
+  'Log a new donation tag',
+  'Attach the photo record',
+  'Pin the collection',
+  'Tie the tag & submit',
+]
 
 const EMPTY_ADDRESS: Address = { house: '', area: '', city: '', state: '', pincode: '' }
 
@@ -169,16 +176,32 @@ export function DonatePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        back={{ to: '/app', label: 'Dashboard' }}
-        title="Donate clothes"
-        description="Four short sections. Nothing is submitted until you review and confirm on the last step."
-        meta={
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
+      <header className="stagger">
+        <Link
+          to="/app"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-900"
+        >
+          <ArrowLeft className="size-4" weight="regular" aria-hidden="true" />
+          Dashboard
+        </Link>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-clay-700">
+              <WovenMark className="size-4" />
+              Rewoven · Donation {String(step + 1).padStart(2, '0')} — {STEPS[step]}
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
+              {STEP_TITLES[step]}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
+              Four short sections. Nothing is submitted until you review and confirm on the last step.
+            </p>
+          </div>
+          <p className="shrink-0 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
             Draft saved in this tab
           </p>
-        }
-      />
+        </div>
+      </header>
 
       <Stepper steps={STEPS} current={step} onSelect={jumpTo} />
 

@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from '../../lib/format'
 
 export const inputClass =
-  'w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-[0.9375rem] leading-6 text-zinc-900 shadow-[0_1px_0_rgba(24,24,27,0.02)] transition-[border-color,box-shadow] duration-200 ease-fluid placeholder:text-zinc-400 hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100 aria-invalid:border-red-500 aria-invalid:focus:ring-red-100 disabled:bg-zinc-100 disabled:text-zinc-500'
+  'w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-[0.9375rem] leading-6 text-zinc-900 shadow-[0_1px_0_rgba(24,24,27,0.02)] transition-[border-color,box-shadow] duration-200 ease-fluid placeholder:text-zinc-400 hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100 aria-invalid:border-red-500 aria-invalid:focus:ring-red-100 disabled:bg-zinc-100 disabled:text-zinc-500'
 
 const selectClass = cn(inputClass, 'appearance-none bg-no-repeat pr-10')
 

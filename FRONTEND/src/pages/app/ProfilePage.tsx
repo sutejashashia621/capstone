@@ -133,7 +133,7 @@ export function ProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel className="p-5 sm:p-7">
-          <div className="flex items-center gap-4 border-b border-zinc-100 pb-5">
+          <div className="flex items-center gap-4 border-b border-sand/70 pb-5">
             <Avatar name={profile.fullName || 'Rewoven'} size="lg" />
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold tracking-tight text-zinc-900">
@@ -201,7 +201,7 @@ export function ProfilePage() {
               hint="Used for pickup coordination only."
             />
 
-            <fieldset className="flex flex-col gap-4 border-t border-zinc-100 pt-5">
+            <fieldset className="flex flex-col gap-4 border-t border-sand/70 pt-5">
               <legend className="pr-3 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
                 Default pickup address
               </legend>
@@ -267,7 +267,7 @@ export function ProfilePage() {
               ) : null}
             </fieldset>
 
-            <div className="border-t border-zinc-100 pt-5">
+            <div className="border-t border-sand/70 pt-5">
               <Button type="submit" size="md" loading={saving}>
                 {saving ? 'Saving…' : 'Save changes'}
               </Button>
@@ -347,7 +347,7 @@ export function ProfilePage() {
               the coordinator assigned to your pickup. They are never shown to other donors or to
               recipient organisations.
             </p>
-            <p className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-xs leading-5 text-zinc-500">
+            <p className="mt-3 rounded-xl border border-sand/70 bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
               In this prototype, profile data and the mock password are stored in this browser's
               local storage. Nothing is transmitted anywhere.
             </p>

@@ -51,14 +51,14 @@ export function AboutPage() {
 
   return (
     <>
-      <section className="border-b border-zinc-200/70 bg-white">
+      <section className="border-b border-sand/70 bg-cream">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end">
             <div>
               <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
                 About the project
               </p>
-              <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tighter text-zinc-950 sm:text-5xl">
+              <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-zinc-950 sm:text-5xl">
                 Clothes are rarely the problem. Routing them is.
               </h1>
             </div>
@@ -70,7 +70,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="border-b border-zinc-200/70">
+      <section className="border-b border-sand/70">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div>
@@ -102,22 +102,22 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="border-b border-zinc-200/70 bg-white">
+      <section className="border-b border-sand/70 bg-cream">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-2xl">
             <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
               What the platform does
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tighter text-zinc-900">
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900">
               Four moving parts.
             </h2>
           </div>
 
-          <div className="mt-10 border-t border-zinc-200">
+          <div className="mt-10 border-t border-sand">
             {WHAT_IT_DOES.map((item, index) => (
               <div
                 key={item.index}
-                className="stagger grid gap-3 border-b border-zinc-200 py-6 md:grid-cols-[4rem_1fr_1.6fr] md:gap-8"
+                className="stagger grid gap-3 border-b border-sand py-6 md:grid-cols-[4rem_1fr_1.6fr] md:gap-8"
                 style={staggerStyle(index)}
               >
                 <span className="font-mono text-sm text-brand-600">{item.index}</span>
@@ -129,11 +129,11 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="border-b border-zinc-200/70">
+      <section className="border-b border-sand/70">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tighter text-zinc-900 sm:text-3xl">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
                 How we are building it
               </h2>
               <p className="mt-4 text-sm leading-6 text-zinc-600">
@@ -152,9 +152,9 @@ export function AboutPage() {
             </div>
           </div>
 
-          <div className="mt-14 flex flex-col gap-4 rounded-3xl border border-zinc-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="mt-14 flex flex-col gap-4 rounded-2xl border border-sand bg-cream p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-900">
                 Have a question about the project?
               </h2>
               <p className="mt-1.5 text-sm text-zinc-600">

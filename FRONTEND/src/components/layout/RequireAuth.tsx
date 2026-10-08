@@ -5,9 +5,9 @@ import { Logo } from '../brand/Logo'
 
 export function AuthSplash() {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-zinc-50 px-4">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-paper px-4">
       <Logo />
-      <div className="h-1.5 w-44 overflow-hidden rounded-full bg-zinc-200">
+      <div className="h-1.5 w-44 overflow-hidden rounded-full bg-parchment">
         <div className="h-full w-1/2 rounded-full bg-brand-600 animate-shimmer" />
       </div>
       <p className="text-sm text-zinc-500">Loading your workspace…</p>

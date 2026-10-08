@@ -2,6 +2,7 @@ import { CaretRight, Funnel, TShirt } from '@phosphor-icons/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { StatusBadge } from '../../components/donation/StatusDisplay'
+import { GarmentIcon } from '../../components/brand/GarmentIcon'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Alert } from '../../components/ui/Alert'
@@ -94,10 +95,10 @@ export function MyDonationsPage() {
               aria-pressed={active}
               onClick={() => setFilter(option)}
               className={cn(
-                'rounded-full border px-3.5 py-1.5 text-sm transition-all duration-200 ease-fluid',
+                'rounded-md border px-3.5 py-1.5 text-sm transition-all duration-200 ease-fluid',
                 active
-                  ? 'border-zinc-900 bg-zinc-900 text-white'
-                  : 'border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-900',
+                  ? 'border-brand-800 bg-brand-800 text-cream'
+                  : 'border-sand bg-cream text-zinc-600 hover:border-brand-300 hover:text-zinc-900',
               )}
             >
               {option}
@@ -107,24 +108,27 @@ export function MyDonationsPage() {
       </div>
 
       {donations === null ? (
-        <Panel className="divide-y divide-zinc-100 overflow-hidden">
+        <Panel className="divide-y divide-dashed divide-sand/70 overflow-hidden">
           <DonationRowSkeleton />
           <DonationRowSkeleton />
           <DonationRowSkeleton />
           <DonationRowSkeleton />
         </Panel>
       ) : visible.length > 0 ? (
-        <Panel className="divide-y divide-zinc-100 overflow-hidden">
+        <Panel className="divide-y divide-dashed divide-sand/70 overflow-hidden">
           {visible.map((donation, index) => {
             const quantity = donation.items.reduce((sum, item) => sum + item.quantity, 0)
             return (
               <Link
                 key={donation.id}
                 to={`/app/donations/${donation.id}`}
-                className="rb-item flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-4 transition-colors hover:bg-zinc-50 sm:px-6"
+                className="rb-item group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-paper sm:px-6"
                 style={listEntranceStyle(index)}
               >
-                <div className="min-w-0">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-sand/70 bg-paper text-brand-800 transition-colors group-hover:border-brand-300">
+                  <GarmentIcon name={donation.items[0]?.type ?? 'Other'} className="size-7" />
+                </span>
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-mono text-sm text-zinc-900">{donation.id}</span>
                     <span className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-zinc-400">
@@ -136,9 +140,9 @@ export function MyDonationsPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-3">
                   <StatusBadge status={donation.status} />
-                  <CaretRight className="size-4 text-zinc-300" weight="regular" aria-hidden="true" />
+                  <CaretRight className="size-4 text-zinc-300 transition-transform duration-200 ease-fluid group-hover:translate-x-0.5" weight="regular" aria-hidden="true" />
                 </div>
               </Link>
             )

@@ -66,11 +66,11 @@ export function PhotoUploader({ images, onAdd, onRemove, error }: PhotoUploaderP
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          'rounded-3xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-200',
-          dragging ? 'border-brand-500 bg-brand-50' : 'border-zinc-300 bg-white hover:border-zinc-400',
+          'rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-200',
+          dragging ? 'border-brand-500 bg-brand-50' : 'border-sand bg-cream hover:border-brand-300',
         )}
       >
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-brand-700">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-xl border border-sand bg-paper text-brand-700">
           <UploadSimple className="size-6" weight="regular" aria-hidden="true" />
         </span>
         <p className="mt-4 text-sm font-medium text-zinc-900">
@@ -127,7 +127,7 @@ export function PhotoUploader({ images, onAdd, onRemove, error }: PhotoUploaderP
 
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {images.map((src, index) => (
-              <li key={`${src.slice(-24)}-${index}`} className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100">
+              <li key={`${src.slice(-24)}-${index}`} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-sand/70 bg-parchment">
                 <img
                   src={src}
                   alt={`Photo ${index + 1} of the clothes you are donating`}
@@ -149,7 +149,7 @@ export function PhotoUploader({ images, onAdd, onRemove, error }: PhotoUploaderP
           </ul>
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3.5">
+        <div className="flex items-center gap-3 rounded-xl border border-sand/70 bg-paper px-4 py-3.5">
           <Images className="size-5 shrink-0 text-zinc-400" weight="regular" aria-hidden="true" />
           <p className="text-sm text-zinc-500">
             No photos attached yet. Photos are optional, but they help verify the batch before a

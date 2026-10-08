@@ -3,7 +3,7 @@ import { STATUS_DESCRIPTIONS, STATUS_ORDER } from '../../lib/options'
 import type { DonationStatus } from '../../types'
 
 const STYLES: Record<DonationStatus, string> = {
-  Submitted: 'border-zinc-300 bg-white text-zinc-600',
+  Submitted: 'border-sand bg-paper text-zinc-600',
   Verified: 'border-sky-200 bg-sky-50 text-sky-700',
   'Pickup Assigned': 'border-amber-200 bg-amber-50 text-amber-700',
   'Picked Up': 'border-brand-200 bg-brand-50 text-brand-700',
@@ -51,22 +51,28 @@ export function StatusTimeline({
       {timeline.map((event, index) => {
         const last = index === timeline.length - 1
         const current = event.status === status && last
+        const delivered = event.status === 'Delivered'
         return (
           <li key={`${event.status}-${event.at}`} className="relative flex gap-4 pb-6 last:pb-0">
             {!last ? (
               <span
                 aria-hidden="true"
-                className="absolute left-[7px] top-4 h-full w-px bg-zinc-200"
+                className="absolute left-[11px] top-7 h-[calc(100%-1.5rem)] border-l-2 border-dashed border-sand"
               />
             ) : null}
             <span
               aria-hidden="true"
               className={cn(
-                'relative z-10 mt-1.5 size-3.5 shrink-0 rounded-full border-2',
-                event.status === 'Delivered' ? 'border-brand-700 bg-brand-700' : 'border-brand-600 bg-white',
-                current && 'animate-pulse-dot',
+                'relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[0.625rem]',
+                delivered
+                  ? 'border-brand-700 bg-brand-700 text-cream'
+                  : current
+                    ? 'border-brand-700 bg-cream text-brand-800 animate-pulse-dot'
+                    : 'border-sand bg-cream text-zinc-400',
               )}
-            />
+            >
+              {index + 1}
+            </span>
             <div className="-mt-0.5 min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <p className="text-sm font-medium text-zinc-900">{event.status}</p>
@@ -106,7 +112,7 @@ export function StatusTrail({ status }: { status: DonationStatus }) {
                 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium tracking-tight transition-colors',
                 done
                   ? 'border-brand-200 bg-brand-50 text-brand-800'
-                  : 'border-zinc-200 bg-white text-zinc-400',
+                  : 'border-sand/70 bg-cream text-zinc-400',
               )}
             >
               <span
@@ -118,7 +124,7 @@ export function StatusTrail({ status }: { status: DonationStatus }) {
             {index < STATUS_ORDER.length - 1 ? (
               <span
                 aria-hidden="true"
-                className={cn('h-px w-3', index < activeIndex ? 'bg-brand-400' : 'bg-zinc-200')}
+                className={cn('h-px w-3', index < activeIndex ? 'bg-brand-400' : 'bg-sand')}
               />
             ) : null}
             {current ? <span className="sr-only">(current stage)</span> : null}

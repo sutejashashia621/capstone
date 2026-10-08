@@ -15,8 +15,8 @@ const NAV_LINKS = [
 
 function navClass(isActive: boolean): string {
   return cn(
-    'rounded-full px-3.5 py-2 text-sm transition-colors duration-200',
-    isActive ? 'font-medium text-zinc-900' : 'text-zinc-500 hover:bg-white hover:text-zinc-900',
+    'rounded-md px-3.5 py-2 text-sm transition-colors duration-200',
+    isActive ? 'font-medium text-zinc-900' : 'text-zinc-500 hover:bg-cream hover:text-zinc-900',
   )
 }
 
@@ -25,7 +25,7 @@ export function PublicHeader() {
   const { user } = useAuth()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-zinc-50/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-sand/70 bg-paper/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="rounded-lg" aria-label="Rewoven home">
           <Logo />
@@ -63,7 +63,7 @@ export function PublicHeader() {
 
         <button
           type="button"
-          className="inline-flex size-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 md:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-lg border border-sand bg-cream text-zinc-700 md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -80,7 +80,7 @@ export function PublicHeader() {
       <div
         id="mobile-nav"
         hidden={!open}
-        className="border-t border-zinc-200/70 bg-zinc-50 px-4 pb-5 pt-3 md:hidden"
+        className="border-t border-sand/70 bg-paper px-4 pb-5 pt-3 md:hidden"
       >
         <nav aria-label="Mobile" className="flex flex-col gap-1">
           {NAV_LINKS.map((link) => (
@@ -91,8 +91,8 @@ export function PublicHeader() {
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'rounded-xl px-3 py-2.5 text-[0.9375rem] transition-colors',
-                  isActive ? 'bg-white font-medium text-zinc-900' : 'text-zinc-600 hover:bg-white',
+                  'rounded-lg px-3 py-2.5 text-[0.9375rem] transition-colors',
+                  isActive ? 'bg-cream font-medium text-zinc-900' : 'text-zinc-600 hover:bg-cream',
                 )
               }
             >

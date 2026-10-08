@@ -1,19 +1,49 @@
-/** Line illustration reused across empty states. */
+/** Line illustration reused across empty states — a garment tag on twine. */
 export function EmptyArt({ className = 'size-24' }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden="true" focusable="false">
-      <rect x="16" y="58" width="88" height="44" rx="10" fill="#ffffff" stroke="#d4d4d8" strokeWidth="3" />
-      <path d="M16 72h88" stroke="#e4e4e7" strokeWidth="3" />
       <path
-        d="M44 58 56 52c2.5 6 12 6 14.5 0L82 58l10 16-11 5v19H45V79l-11-5 10-16Z"
-        fill="#f4f4f5"
-        stroke="#a1a1aa"
-        strokeWidth="3"
-        strokeLinejoin="round"
+        d="M60 14c-8-6-20-8-28-4"
+        fill="none"
+        stroke="#d9cba8"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeDasharray="1 5"
       />
-      <path d="M56 52c2.5 6 12 6 14.5 0" fill="none" stroke="#a1a1aa" strokeWidth="3" strokeLinecap="round" />
-      <path d="M30 40c6-8 14-12 24-12" fill="none" stroke="#d4d4d8" strokeWidth="3" strokeLinecap="round" />
-      <path d="M38 28v6M38 28h6" fill="none" stroke="#d4d4d8" strokeWidth="3" strokeLinecap="round" />
+      <rect
+        x="34"
+        y="22"
+        width="52"
+        height="72"
+        rx="6"
+        fill="#f1e7d0"
+        stroke="#d9cba8"
+        strokeWidth="2.5"
+      />
+      <circle cx="60" cy="32" r="4.5" fill="#fbf7ec" stroke="#a34a24" strokeWidth="2.5" />
+      <path
+        d="M48 22 52 12c4 5 12 5 16 0l4 10"
+        fill="none"
+        stroke="#a34a24"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M48 56 55 53c2 4.5 8 4.5 10 0l7 3 6 9-7 4v15H53V69l-7-4 2-9Z"
+        fill="none"
+        stroke="#395f40"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <path d="M55 53c2 4.5 8 4.5 10 0" fill="none" stroke="#395f40" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M44 100h32"
+        stroke="#d9cba8"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeDasharray="1 5"
+      />
     </svg>
   )
 }

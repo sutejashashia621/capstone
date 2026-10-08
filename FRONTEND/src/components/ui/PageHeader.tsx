@@ -31,7 +31,7 @@ export function PageHeader({
       ) : null}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tighter text-zinc-900 sm:text-3xl">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
             {title}
           </h1>
           {description ? (

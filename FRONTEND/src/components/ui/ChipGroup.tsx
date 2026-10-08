@@ -38,11 +38,11 @@ export function ChipGroup<T extends string>({
             <label
               key={option}
               className={cn(
-                'cursor-pointer select-none rounded-full border px-4 py-2 text-sm transition-all duration-200 ease-fluid',
+                'cursor-pointer select-none rounded-lg border px-4 py-2 text-sm transition-all duration-200 ease-fluid',
                 active
-                  ? 'border-brand-700 bg-brand-700 text-white shadow-[0_10px_20px_-14px_rgba(20,58,53,0.9)]'
-                  : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 active:scale-[0.98]',
-                columns !== 'auto' && 'rounded-xl text-center',
+                  ? 'border-brand-700 bg-brand-700 text-cream shadow-[0_10px_20px_-14px_rgba(29,51,37,0.9)]'
+                  : 'border-sand/80 bg-cream text-zinc-700 hover:border-brand-300 hover:bg-white active:scale-[0.98]',
+                columns !== 'auto' && 'text-center',
               )}
             >
               <input

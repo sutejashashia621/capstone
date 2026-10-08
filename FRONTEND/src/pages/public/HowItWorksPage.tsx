@@ -74,14 +74,14 @@ export function HowItWorksPage() {
 
   return (
     <>
-      <section className="border-b border-zinc-200/70 bg-white">
+      <section className="border-b border-sand/70 bg-cream">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end">
             <div>
               <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
                 The complete process
               </p>
-              <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tighter text-zinc-950 sm:text-5xl">
+              <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-zinc-950 sm:text-5xl">
                 From your cupboard to an organisation that needs it.
               </h1>
             </div>
@@ -94,7 +94,7 @@ export function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="border-b border-zinc-200/70">
+      <section className="border-b border-sand/70">
         <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <ol>
             {STEPS.map((step, index) => {
@@ -106,10 +106,10 @@ export function HowItWorksPage() {
                   style={staggerStyle(Math.min(index, 6))}
                 >
                   <div className="flex flex-col items-center">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-brand-300 bg-white font-mono text-xs text-brand-700">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-brand-300 bg-cream font-mono text-xs text-brand-700">
                       {index + 1}
                     </span>
-                    {!last ? <span className="mt-2 w-px flex-1 bg-zinc-200" aria-hidden="true" /> : null}
+                    {!last ? <span className="mt-2 w-px flex-1 bg-sand" aria-hidden="true" /> : null}
                   </div>
                   <div className="min-w-0 pb-1">
                     <div className="flex flex-wrap items-baseline gap-3">
@@ -120,7 +120,7 @@ export function HowItWorksPage() {
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] ${
                           step.owner === 'You'
                             ? 'bg-brand-50 text-brand-700'
-                            : 'bg-zinc-100 text-zinc-500'
+                            : 'bg-parchment text-zinc-500'
                         }`}
                       >
                         {step.owner === 'You' ? 'You do this' : 'We do this'}
@@ -139,7 +139,7 @@ export function HowItWorksPage() {
             {SIDES.map((side, index) => (
               <div
                 key={side.heading}
-                className="stagger rounded-3xl border border-zinc-200 bg-white p-6 sm:p-7"
+                className="stagger rounded-2xl border border-sand bg-cream p-6 sm:p-7"
                 style={staggerStyle(index)}
               >
                 <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
@@ -159,7 +159,7 @@ export function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="border-b border-zinc-200/70 bg-white">
+      <section className="border-b border-sand/70 bg-cream">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <SectionHeading
             eyebrow="Ready?"

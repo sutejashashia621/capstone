@@ -52,13 +52,28 @@ Unknown paths render a 404 page.
 
 ```
 src/
-  components/   brand, ui kit, donation widgets, bits/ (motion), layouts (PublicLayout, AuthLayout, AppShell)
+  components/   brand (logo, garment icons/tags, hero + empty art), ui kit, donation widgets, bits/ (motion), layouts (PublicLayout, AuthLayout, AppShell)
   context/      auth-context.ts (context + useAuth), AuthProvider.tsx
   lib/          formatting, validation, storage, hooks, style helpers, garment artwork
   pages/        public/ (marketing + auth), app/ (dashboard, donations, donate wizard, profile)
   services/     api interface, mock implementation, seed data
   types/        shared domain types
 ```
+
+## Visual identity
+
+Editorial sustainable-fashion system, defined as Tailwind v4 tokens in `src/index.css`
+(`@theme`): warm paper surfaces (`paper`, `cream`, `parchment`, `sand`, `tag`), a deep
+muted green brand scale (`brand-*`), a single terracotta accent (`clay-*`), and a
+Fraunces serif (`font-display`) reserved for display headlines with Outfit for UI/body.
+
+Reusable primitives:
+
+- `SectionLabel` — numbered editorial labels (`01 / HOW IT WORKS`).
+- `GarmentIcon` — line-silhouette garment set keyed by `ClothingType` (+ box/hanger).
+- `GarmentTag` — punched-hole donation tag with mono metadata rows.
+- `WovenMark` / `WeaveRule` — the sashiko-weave signature mark and thread dividers.
+- `src/lib/impact.ts` — marketing impact figures; replace with a backend call later.
 
 ## Motion layer (React Bits)
 

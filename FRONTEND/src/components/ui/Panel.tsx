@@ -11,7 +11,7 @@ export function Panel({
   as?: 'div' | 'section' | 'aside'
 }) {
   return (
-    <Tag className={cn('rounded-3xl border border-zinc-200/80 bg-white', className)}>{children}</Tag>
+    <Tag className={cn('rounded-2xl border border-sand/70 bg-cream shadow-[0_1px_0_rgba(29,51,37,0.04)]', className)}>{children}</Tag>
   )
 }
 
@@ -38,5 +38,5 @@ export function PanelHeader({
 }
 
 export function Divider({ className }: { className?: string }) {
-  return <div className={cn('h-px w-full bg-zinc-200/80', className)} role="presentation" />
+  return <div className={cn('h-px w-full bg-sand/70', className)} role="presentation" />
 }

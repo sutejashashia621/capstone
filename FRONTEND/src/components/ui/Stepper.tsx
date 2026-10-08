@@ -7,6 +7,10 @@ interface StepperProps {
   onSelect?: (index: number) => void
 }
 
+/**
+ * Donation tag stepper: numbered tag plates joined by a stitched thread.
+ * Completed plates are clickable so donors can jump back to fix a section.
+ */
 export function Stepper({ steps, current, onSelect }: StepperProps) {
   return (
     <nav aria-label="Donation progress">
@@ -23,19 +27,19 @@ export function Stepper({ steps, current, onSelect }: StepperProps) {
                 disabled={!selectable}
                 aria-current={state === 'current' ? 'step' : undefined}
                 className={cn(
-                  'group flex items-center gap-2.5 rounded-full py-1 pr-3 text-left transition',
+                  'group flex items-center gap-2.5 rounded-lg py-1 pr-3 text-left transition',
                   selectable ? 'cursor-pointer' : 'cursor-default',
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-[0.75rem] transition-colors duration-300',
-                    state === 'done' && 'border-brand-700 bg-brand-700 text-white',
-                    state === 'current' && 'border-brand-700 bg-white text-brand-700 ring-4 ring-brand-100',
-                    state === 'todo' && 'border-zinc-300 bg-white text-zinc-400',
+                    'flex size-7 shrink-0 items-center justify-center rounded-lg border font-mono text-[0.75rem] transition-colors duration-300',
+                    state === 'done' && 'border-brand-700 bg-brand-700 text-cream',
+                    state === 'current' && 'border-brand-700 bg-brand-700 text-cream ring-4 ring-brand-100',
+                    state === 'todo' && 'border-sand bg-cream text-zinc-400',
                   )}
                 >
-                  {state === 'done' ? <Check className="size-4" weight="bold" aria-hidden="true" /> : index + 1}
+                  {state === 'done' ? <Check className="size-4" weight="bold" aria-hidden="true" /> : String(index + 1).padStart(2, '0')}
                 </span>
                 <span
                   className={cn(
@@ -51,8 +55,8 @@ export function Stepper({ steps, current, onSelect }: StepperProps) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'mx-2 h-px flex-1 transition-colors duration-300',
-                    index < current ? 'bg-brand-600' : 'bg-zinc-200',
+                    'mx-2 h-0 flex-1 border-t-2 border-dashed transition-colors duration-300',
+                    index < current ? 'border-brand-600' : 'border-sand',
                   )}
                 />
               ) : null}
@@ -73,7 +77,7 @@ export function Stepper({ steps, current, onSelect }: StepperProps) {
           <p className="text-xs text-zinc-500">Step {current + 1} of {steps.length}</p>
         </div>
         <div
-          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200"
+          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-parchment"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={steps.length}

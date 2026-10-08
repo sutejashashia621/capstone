@@ -15,10 +15,10 @@ const NAV_ITEMS = [
 
 function navItemClass(isActive: boolean): string {
   return cn(
-    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] transition-colors duration-200',
+    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] transition-colors duration-200',
     isActive
-      ? 'bg-brand-50 font-medium text-brand-800'
-      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900',
+      ? 'bg-brand-100 font-medium text-brand-800'
+      : 'text-zinc-600 hover:bg-parchment/60 hover:text-zinc-900',
   )
 }
 
@@ -59,7 +59,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       <button
         type="button"
         onClick={handleLogout}
-        className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] text-zinc-600 transition-colors duration-200 hover:bg-zinc-100 hover:text-zinc-900"
+        className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] text-zinc-600 transition-colors duration-200 hover:bg-parchment/60 hover:text-zinc-900"
       >
         <SignOut className="size-5 shrink-0 text-zinc-400" weight="regular" aria-hidden="true" />
         Logout
@@ -75,7 +75,7 @@ function UserChip({ onNavigate }: { onNavigate?: () => void }) {
     <Link
       to="/app/profile"
       onClick={onNavigate}
-      className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 transition-colors hover:border-zinc-300"
+      className="flex items-center gap-3 rounded-lg border border-sand/70 bg-paper p-3 transition-colors hover:border-brand-300"
     >
       <Avatar name={user.fullName} size="sm" />
       <span className="min-w-0">
@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [menuOpen])
 
   return (
-    <div className="min-h-[100dvh] bg-zinc-50 lg:grid lg:grid-cols-[16.5rem_1fr]">
+    <div className="min-h-[100dvh] bg-paper lg:grid lg:grid-cols-[16.5rem_1fr]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-[100dvh] flex-col border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-[100dvh] flex-col border-r border-sand/70 bg-cream px-4 py-6 lg:flex">
         <Link to="/" className="px-2" aria-label="Rewoven home">
           <Logo />
         </Link>
@@ -127,11 +127,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-sand/70 bg-cream/90 px-4 backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
-          className="inline-flex size-10 items-center justify-center rounded-full border border-zinc-200 text-zinc-700"
+                className="inline-flex size-10 items-center justify-center rounded-lg border border-sand text-zinc-700"
           aria-expanded={menuOpen}
           aria-controls="app-menu"
           aria-label="Open navigation menu"
@@ -155,13 +155,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="absolute inset-0 bg-zinc-950/40"
             onClick={() => setMenuOpen(false)}
           />
-          <div className="absolute left-0 top-0 flex h-full w-[19rem] max-w-[85vw] flex-col gap-6 bg-white px-4 py-6 shadow-2xl animate-fade">
+          <div className="absolute left-0 top-0 flex h-full w-[19rem] max-w-[85vw] flex-col gap-6 bg-cream px-4 py-6 shadow-2xl animate-fade">
             <div className="flex items-center justify-between">
               <Logo />
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-zinc-200 text-zinc-700"
+          className="inline-flex size-10 items-center justify-center rounded-lg border border-sand bg-paper text-zinc-700"
                 aria-label="Close navigation menu"
               >
                 <X className="size-5" weight="regular" aria-hidden="true" />

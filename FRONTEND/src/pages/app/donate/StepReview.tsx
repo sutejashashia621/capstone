@@ -24,8 +24,8 @@ function ReviewBlock({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-3xl border border-zinc-200 bg-white p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-4 border-b border-zinc-100 pb-4">
+    <section className="rounded-2xl border border-sand/70 bg-white p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-4 border-b border-dashed border-sand pb-4">
         <h3 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
           {title}
         </h3>
@@ -65,7 +65,8 @@ export function StepReview({
   return (
     <div className="flex flex-col gap-6">
       <StepIntro
-        title="Review your donation"
+        kicker="Rewoven donation / 04"
+        title="Review & submit"
         text="Check everything once. You can jump back to any section before submitting."
       />
 
@@ -76,7 +77,7 @@ export function StepReview({
       ) : null}
 
       <ReviewBlock title="Clothing information" step={0} onEdit={onEdit}>
-        <dl className="divide-y divide-zinc-100">
+        <dl className="divide-y divide-dashed divide-sand/70">
           <DetailRow label="Type" value={item.type} />
           <DetailRow label="Gender" value={item.gender} />
           <DetailRow label="Age group" value={item.ageGroup} />
@@ -96,7 +97,7 @@ export function StepReview({
             {images.map((src, index) => (
               <li
                 key={`${src.slice(-20)}-${index}`}
-                className="aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100"
+                className="aspect-square overflow-hidden rounded-xl border border-sand/70 bg-parchment"
               >
                 <img
                   src={src}
@@ -112,7 +113,7 @@ export function StepReview({
       </ReviewBlock>
 
       <ReviewBlock title="Pickup details" step={2} onEdit={onEdit}>
-        <dl className="divide-y divide-zinc-100">
+        <dl className="divide-y divide-dashed divide-sand/70">
           <DetailRow label="Address" value={formatAddress(pickup.address)} />
           <DetailRow label="Date" value={formatDateOnly(pickup.preferredDate)} />
           <DetailRow label="Time slot" value={pickup.timeSlot} />
@@ -121,7 +122,7 @@ export function StepReview({
         </dl>
       </ReviewBlock>
 
-      <section className="rounded-3xl border border-brand-200 bg-brand-50 p-5 sm:p-6">
+      <section className="rounded-2xl border border-brand-200 bg-brand-50 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h3 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-brand-700">

@@ -71,7 +71,7 @@ export function SignupPage() {
       <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
         Create your account
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tighter text-zinc-900">
+      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900">
         Start donating in under a minute.
       </h1>
       <p className="mt-3 text-sm leading-6 text-zinc-600">

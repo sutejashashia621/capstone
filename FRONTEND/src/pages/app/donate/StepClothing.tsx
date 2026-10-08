@@ -1,5 +1,7 @@
 import { ChipGroup } from '../../../components/ui/ChipGroup'
 import { TextareaField, TextField } from '../../../components/ui/Field'
+import { GarmentIcon } from '../../../components/brand/GarmentIcon'
+import { cn } from '../../../lib/format'
 import {
   AGE_GROUPS,
   CONDITIONS,
@@ -8,7 +10,62 @@ import {
   GENDERS,
   SIZES,
 } from '../../../lib/options'
+import type { ClothingType } from '../../../types'
 import { StepIntro, type DonateStepProps } from './shared'
+
+/** Garment-card radio grid for the clothing type — same data, tactile presentation. */
+function GarmentPicker({
+  value,
+  onChange,
+  error,
+}: {
+  value: ClothingType
+  onChange: (type: ClothingType) => void
+  error?: string
+}) {
+  return (
+    <fieldset aria-invalid={error ? true : undefined}>
+      <legend className="text-sm font-medium text-zinc-800">Clothing type</legend>
+      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5" role="presentation">
+        {CLOTHING_TYPES.map((option) => {
+          const active = option === value
+          return (
+            <label
+              key={option}
+              className={cn(
+                'flex cursor-pointer flex-col items-center gap-2 rounded-xl border px-3 py-4 text-center transition-all duration-200 ease-fluid focus-within:ring-4 focus-within:ring-brand-200',
+                active
+                  ? 'border-brand-700 bg-brand-50 shadow-[0_12px_24px_-16px_rgba(29,51,37,0.7)] ring-1 ring-brand-700'
+                  : 'border-sand/80 bg-cream text-zinc-700 hover:border-brand-300 hover:bg-white active:scale-[0.98]',
+              )}
+            >
+              <input
+                type="radio"
+                name="clothing-type"
+                value={option}
+                checked={active}
+                onChange={() => onChange(option)}
+                className="sr-only"
+              />
+              <GarmentIcon
+                name={option}
+                className={cn('size-10', active ? 'text-brand-800' : 'text-zinc-500')}
+              />
+              <span className={cn('text-sm', active ? 'font-medium text-brand-900' : undefined)}>
+                {option}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+      {error ? (
+        <p role="alert" className="mt-2 text-[0.8125rem] text-red-600">
+          {error}
+        </p>
+      ) : null}
+    </fieldset>
+  )
+}
 
 export function StepClothing({ draft, errors, updateItem }: DonateStepProps) {
   const { item } = draft
@@ -16,14 +73,12 @@ export function StepClothing({ draft, errors, updateItem }: DonateStepProps) {
   return (
     <div className="flex flex-col gap-7">
       <StepIntro
-        title="Clothing information"
+        kicker="Rewoven donation / 01"
+        title="What are you giving?"
         text="Tell us what you are giving. These tags decide which organisation the batch is routed to."
       />
 
-      <ChipGroup
-        label="Clothing type"
-        name="clothing-type"
-        options={CLOTHING_TYPES}
+      <GarmentPicker
         value={item.type}
         onChange={(type) => updateItem({ type })}
         error={errors.type}
@@ -81,7 +136,7 @@ export function StepClothing({ draft, errors, updateItem }: DonateStepProps) {
           onChange={(condition) => updateItem({ condition })}
           error={errors.condition}
         />
-        <p className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
+        <p className="rounded-xl border border-sand/70 bg-paper px-4 py-3 text-sm text-zinc-600">
           <span className="font-medium text-zinc-900">{item.condition} — </span>
           {CONDITION_NOTES[item.condition]}
         </p>

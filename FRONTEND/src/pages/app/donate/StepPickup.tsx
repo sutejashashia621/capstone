@@ -9,7 +9,8 @@ export function StepPickup({ draft, errors, updatePickup, update }: DonateStepPr
   return (
     <div className="flex flex-col gap-7">
       <StepIntro
-        title="Pickup information"
+        kicker="Rewoven donation / 03"
+        title="Where do we collect?"
         text="Where should the clothes be collected from, and when suits you? Your address stays private to your account."
       />
 

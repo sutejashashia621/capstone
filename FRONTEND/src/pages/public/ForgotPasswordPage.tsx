@@ -43,7 +43,7 @@ export function ForgotPasswordPage() {
         <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 text-brand-700">
           <EnvelopeSimple className="size-6" weight="regular" aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-3xl font-semibold tracking-tighter text-zinc-900">
+        <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight text-zinc-900">
           Check your inbox.
         </h1>
         <p className="mt-3 text-sm leading-6 text-zinc-600">
@@ -83,7 +83,7 @@ export function ForgotPasswordPage() {
       <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
         Account recovery
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tighter text-zinc-900">
+      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900">
         Reset your password.
       </h1>
       <p className="mt-3 text-sm leading-6 text-zinc-600">

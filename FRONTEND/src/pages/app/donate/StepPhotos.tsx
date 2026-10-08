@@ -11,7 +11,8 @@ export function StepPhotos({ draft, errors, update }: DonateStepProps) {
   return (
     <div className="flex flex-col gap-6">
       <StepIntro
-        title="Clothing photos"
+        kicker="Rewoven donation / 02"
+        title="Show us the batch"
         text="Attach one or two clear pictures of the batch. They are checked before a pickup is scheduled."
       />
 
@@ -22,7 +23,7 @@ export function StepPhotos({ draft, errors, update }: DonateStepProps) {
         error={errors.images}
       />
 
-      <ul className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
+      <ul className="rounded-xl border border-sand/70 bg-paper p-5">
         <li className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-zinc-400">
           What helps most
         </li>

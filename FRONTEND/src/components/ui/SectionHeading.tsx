@@ -40,7 +40,7 @@ export function SectionHeading({
     >
       <div className={cn(align === 'split' && 'max-w-2xl')}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h2 className={cn('mt-3 text-3xl font-semibold tracking-tighter text-zinc-900 sm:text-4xl')}>
+        <h2 className={cn('mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl')}>
           {title}
         </h2>
         {description ? (

@@ -8,10 +8,10 @@ export function NotFoundPage() {
   const navigate = useNavigate()
 
   return (
-    <section className="border-b border-zinc-200/70">
+    <section className="border-b border-sand/60">
       <div className="mx-auto flex min-h-[70vh] max-w-7xl flex-col justify-center px-4 py-16 sm:px-6 lg:px-8">
         <p className="font-mono text-sm uppercase tracking-[0.3em] text-brand-600">Error 404</p>
-        <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.06] tracking-tighter text-zinc-950 sm:text-5xl">
+        <h1 className="mt-5 max-w-2xl font-display text-4xl font-semibold leading-[1.06] tracking-tight text-zinc-950 sm:text-5xl">
           This page does not exist — and no donation is attached to it.
         </h1>
         <p className="mt-5 max-w-lg text-base leading-7 text-zinc-600">

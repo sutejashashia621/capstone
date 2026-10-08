@@ -59,7 +59,7 @@ export function LoginPage() {
       <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-600">
         Welcome back
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tighter text-zinc-900">
+      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900">
         Log in to your donations.
       </h1>
       <p className="mt-3 text-sm leading-6 text-zinc-600">
@@ -123,7 +123,7 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-4">
+      <div className="mt-6 rounded-xl border border-dashed border-sand bg-cream px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">

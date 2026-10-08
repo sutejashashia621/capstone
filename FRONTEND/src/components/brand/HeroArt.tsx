@@ -1,60 +1,97 @@
+import { GarmentTag } from './GarmentTag'
+
 /**
- * Layered hero composition: a sample pickup card with floating status chips.
- * All artwork is inline SVG — no external image requests.
+ * Editorial hero collage: folded garment stack on a paper card, an overlapping
+ * donation tag, and a circular "clothes connect people" stamp.
+ * All artwork is inline SVG/CSS — no external image requests.
  */
 export function HeroArt() {
   return (
-    <div className="relative mx-auto w-full max-w-[24rem] sm:max-w-[27rem] lg:max-w-none">
-      <div className="relative overflow-hidden rounded-[2rem] border border-zinc-200/80 bg-white p-5 shadow-[0_30px_60px_-32px_rgba(20,58,53,0.35)] sm:p-6">
+    <div
+      className="relative mx-auto w-full max-w-[26rem] lg:max-w-none"
+      aria-hidden="true"
+    >
+      {/* Backing paper patches */}
+      <div className="absolute -top-5 right-2 h-40 w-40 rotate-6 rounded-2xl bg-clay-200/70" />
+      <div className="absolute -bottom-6 left-0 h-44 w-44 -rotate-3 rounded-2xl bg-parchment" />
+      <div className="weave-bg absolute inset-x-6 top-10 bottom-0 rounded-2xl bg-cream/60" />
+
+      {/* Main stack card */}
+      <div className="relative rounded-2xl border border-sand/70 bg-cream p-5 shadow-[0_36px_70px_-40px_rgba(29,51,37,0.5)] sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-zinc-400">
-            Pickup card
+          <span className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-zinc-500">
+            Fold 04 · Mixed batch
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[0.6875rem] font-medium text-brand-700">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-brand-700">
             <span className="size-1.5 rounded-full bg-brand-500" />
-            Sample data
+            Sample
           </span>
         </div>
 
-        <div className="mt-4 rounded-[1.25rem] bg-zinc-50 px-4 pb-2 pt-6">
-          <svg viewBox="0 0 260 176" className="h-auto w-full" role="img" aria-label="Illustration of neatly folded clothes stacked in a pile">
-            <ellipse cx="130" cy="160" rx="104" ry="9" fill="#143a35" opacity="0.08" />
-            <rect x="44" y="118" width="172" height="40" rx="11" fill="#1a564d" />
-            <rect x="52" y="80" width="156" height="40" rx="11" fill="#8dbfba" />
-            <rect x="46" y="42" width="168" height="40" rx="11" fill="#ffffff" stroke="#dcecea" strokeWidth="3" />
-            <rect x="60" y="6" width="140" height="38" rx="11" fill="#37857e" />
-            <path d="M130 6v152" stroke="#0b2421" strokeOpacity="0.1" strokeWidth="9" />
-            <path d="M66 62h44M66 100h38M70 138h52" stroke="#0b2421" strokeOpacity="0.08" strokeWidth="5" strokeLinecap="round" />
-          </svg>
+        <svg viewBox="0 0 300 212" className="mt-3 h-auto w-full" role="presentation">
+          <ellipse cx="150" cy="198" rx="118" ry="9" fill="#1d3325" opacity="0.1" />
+          <rect x="40" y="150" width="220" height="42" rx="10" fill="#233d2b" />
+          <rect x="52" y="112" width="196" height="40" rx="10" fill="#b95c2e" />
+          <rect x="46" y="74" width="208" height="40" rx="10" fill="#fbf7ec" stroke="#d9cba8" strokeWidth="3" />
+          <rect x="62" y="36" width="176" height="40" rx="10" fill="#6d9370" />
+          <path d="M150 36v156" stroke="#101f15" strokeOpacity="0.14" strokeWidth="9" />
+          <g stroke="#101f15" strokeOpacity="0.12" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 7">
+            <path d="M70 93h52M70 131h44M74 169h60" />
+          </g>
+          <g stroke="#fbf7ec" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 6">
+            <path d="M88 55h50M92 131h40" />
+          </g>
+        </svg>
+
+        <div className="mt-4 flex items-center justify-between border-t border-dashed border-sand pt-3">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-500">
+            06 items · Slot AM
+          </span>
+          <span className="font-mono text-[0.6875rem] tracking-tight text-brand-700">
+            DON-1004
+          </span>
         </div>
-
-        <dl className="mt-5 grid grid-cols-3 divide-x divide-zinc-200 border-t border-zinc-100 pt-4 text-center">
-          <div className="px-1">
-            <dt className="text-[0.6875rem] uppercase tracking-wider text-zinc-400">Items</dt>
-            <dd className="mt-1 font-mono text-lg text-zinc-900">06</dd>
-          </div>
-          <div className="px-1">
-            <dt className="text-[0.6875rem] uppercase tracking-wider text-zinc-400">Slot</dt>
-            <dd className="mt-1 font-mono text-lg text-zinc-900">AM</dd>
-          </div>
-          <div className="px-1">
-            <dt className="text-[0.6875rem] uppercase tracking-wider text-zinc-400">Stage</dt>
-            <dd className="mt-1 font-mono text-lg text-zinc-900">03</dd>
-          </div>
-        </dl>
       </div>
 
-      <div className="absolute -left-6 top-24 hidden items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-2 shadow-[0_18px_30px_-22px_rgba(20,58,53,0.5)] sm:inline-flex">
-        <span className="size-2 rounded-full bg-brand-500 animate-pulse-dot" />
-        <span className="font-mono text-[0.6875rem] tracking-tight text-zinc-700">
-          Pickup assigned · 11:00
-        </span>
+      {/* Overlapping donation tag */}
+      <div className="absolute -left-3 top-16 w-40 -rotate-6 sm:-left-8 sm:w-44">
+        <GarmentTag
+          eyebrow="Rewoven"
+          rows={[
+            ['Item', 'Sweater'],
+            ['Size', 'M'],
+            ['Condition', 'Good'],
+          ]}
+          note="A second life looks good on you."
+          className="px-4 pb-4 text-left"
+        />
       </div>
 
-      <div className="absolute -right-4 bottom-6 hidden rounded-2xl border border-zinc-200 bg-white px-4 py-3 shadow-[0_18px_34px_-24px_rgba(20,58,53,0.55)] sm:block">
-        <p className="font-mono text-xs text-zinc-900">DON-1004</p>
-        <p className="mt-0.5 text-[0.75rem] text-zinc-500">5 items · Indiranagar</p>
+      {/* Circular stamp */}
+      <div className="absolute -bottom-8 right-2 size-28 sm:-right-4 sm:size-32">
+        <svg viewBox="0 0 120 120" className="size-full text-brand-800" role="presentation">
+          <defs>
+            <path id="rewoven-stamp" d="M60 14a46 46 0 1 1-0.01 0" fill="none" />
+          </defs>
+          <circle cx="60" cy="60" r="58" className="fill-cream" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 4" />
+          <text fontSize="11.5" letterSpacing="2.5" className="fill-current font-mono uppercase">
+            <textPath href="#rewoven-stamp">Clothes · Connect · People ·</textPath>
+          </text>
+          <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <path d="M46 54h28" strokeDasharray="3 2.4" />
+            <path d="M49 60.5h22" strokeDasharray="2.2 2.6" />
+            <path d="M46 67h28" strokeDasharray="3 2.4" />
+            <path d="M54 46v28" strokeDasharray="3 2.4" />
+            <path d="M66 46v28" strokeDasharray="3 2.4" />
+          </g>
+        </svg>
       </div>
+
+      <p className="relative mt-4 text-right font-display text-sm italic leading-6 text-zinc-500">
+        Reduce waste. Support communities.
+        <br />
+        Rewear tomorrow.
+      </p>
     </div>
   )
 }

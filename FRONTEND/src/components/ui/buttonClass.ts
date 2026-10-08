@@ -12,17 +12,17 @@ export type ButtonVariant =
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const BASE =
-  'relative inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-fluid active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
+  'relative inline-flex items-center justify-center gap-2 rounded-lg font-medium tracking-[-0.01em] whitespace-nowrap transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-fluid active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-700 text-white shadow-[0_14px_26px_-16px_rgba(20,58,53,0.9)] hover:bg-brand-800',
+    'bg-brand-700 text-white shadow-[0_14px_26px_-16px_rgba(29,51,37,0.9)] hover:bg-brand-800',
   secondary:
-    'border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50',
-  ghost: 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900',
+    'border border-sand bg-cream text-zinc-800 hover:border-brand-300 hover:bg-white',
+  ghost: 'text-zinc-600 hover:bg-parchment/60 hover:text-zinc-900',
   dark: 'bg-zinc-900 text-white hover:bg-zinc-800',
   danger: 'bg-red-600 text-white hover:bg-red-700',
-  light: 'bg-white text-brand-900 hover:bg-brand-50 shadow-[0_14px_26px_-18px_rgba(0,0,0,0.6)]',
+  light: 'bg-cream text-brand-900 hover:bg-white shadow-[0_14px_26px_-18px_rgba(0,0,0,0.6)]',
   'light-outline': 'border border-white/25 text-white hover:border-white/50 hover:bg-white/10',
 }
 

@@ -10,7 +10,7 @@ const PROMISES = [
 
 export function AuthLayout() {
   return (
-    <div className="grid min-h-[100dvh] bg-zinc-50 lg:grid-cols-[1fr_1fr]">
+    <div className="grid min-h-[100dvh] bg-paper lg:grid-cols-[1fr_1fr]">
       <div className="flex flex-col px-5 py-6 sm:px-10 lg:px-16">
         <div className="flex items-center justify-between gap-4">
           <Link to="/" aria-label="Rewoven home">
@@ -33,17 +33,18 @@ export function AuthLayout() {
       </div>
 
       <aside className="relative hidden overflow-hidden bg-brand-900 px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="weave-bg-light absolute inset-0" aria-hidden="true" />
         <div className="absolute -right-24 -top-24 size-72 rounded-full border border-white/10" />
         <div className="absolute -right-10 top-24 size-40 rounded-full border border-white/10" />
 
         <div className="relative max-w-md">
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-brand-200">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-clay-200">
             Rewoven · clothing redistribution
           </p>
-          <h2 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tighter text-white xl:text-5xl">
-            The clothes you outgrow still fit someone else.
+          <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-cream xl:text-5xl">
+            The clothes you outgrow still fit <span className="italic text-clay-200">someone else</span>.
           </h2>
-          <p className="mt-5 max-w-sm text-base leading-7 text-brand-100/80">
+          <p className="mt-5 max-w-sm text-base leading-7 text-white/70">
             Rewoven keeps the whole journey in one place: what you donated, when it gets picked up,
             and where it ends up. This prototype runs entirely in your browser.
           </p>
@@ -51,17 +52,17 @@ export function AuthLayout() {
 
         <ol className="relative grid gap-6">
           {PROMISES.map((item) => (
-            <li key={item.index} className="flex gap-4 border-t border-white/15 pt-4">
-              <span className="font-mono text-xs text-brand-200">{item.index}</span>
+            <li key={item.index} className="flex gap-4 border-t border-dashed border-white/20 pt-4">
+              <span className="font-mono text-xs text-clay-200">{item.index}</span>
               <div>
-                <p className="text-sm font-medium text-white">{item.title}</p>
-                <p className="mt-1 text-sm text-brand-100/70">{item.text}</p>
+                <p className="text-sm font-medium text-cream">{item.title}</p>
+                <p className="mt-1 text-sm text-white/65">{item.text}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <p className="relative font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-brand-200/60">
+        <p className="relative font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-white/45">
           Prototype — no emails are sent, no data leaves this device
         </p>
       </aside>

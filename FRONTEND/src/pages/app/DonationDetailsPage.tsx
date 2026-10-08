@@ -2,6 +2,8 @@ import { ArrowRight, LockKey, MapPin, Truck } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { StatusBadge, StatusTimeline } from '../../components/donation/StatusDisplay'
+import { GarmentIcon } from '../../components/brand/GarmentIcon'
+import { GarmentTag } from '../../components/brand/GarmentTag'
 import { Reveal } from '../../components/bits/Reveal'
 import { Button } from '../../components/ui/Button'
 import { buttonClass } from '../../components/ui/buttonClass'
@@ -27,8 +29,8 @@ function ItemCard({ item }: { item: ClothingItem }) {
   ]
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-5">
-      <dl className="divide-y divide-zinc-100">
+    <div className="rounded-xl border border-sand/70 bg-paper p-4 sm:p-5">
+      <dl className="divide-y divide-dashed divide-sand/70">
         {rows.map(([label, value]) => (
           <div key={label} className="grid gap-1 py-2 sm:grid-cols-[8rem_1fr] sm:gap-4">
             <dt className="text-xs uppercase tracking-wider text-zinc-400">{label}</dt>
@@ -87,8 +89,8 @@ export function DonationDetailsPage() {
       <div className="flex flex-col gap-6">
         <Skeleton className="h-8 w-56" />
         <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <Skeleton className="h-64 w-full rounded-3xl" />
-          <Skeleton className="h-64 w-full rounded-3xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       </div>
     )
@@ -137,13 +139,18 @@ export function DonationDetailsPage() {
             </h2>
             <div className="mt-4 flex flex-col gap-4">
               {donation.items.map((item, index) => (
-                <div key={`${item.type}-${index}`}>
-                  {donation.items.length > 1 ? (
-                    <p className="mb-2 font-mono text-[0.6875rem] text-brand-700">
-                      Group {String(index + 1).padStart(2, '0')}
-                    </p>
-                  ) : null}
-                  <ItemCard item={item} />
+                <div key={`${item.type}-${index}`} className="flex gap-4">
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-sand/70 bg-paper text-brand-800">
+                    <GarmentIcon name={item.type} className="size-9" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    {donation.items.length > 1 ? (
+                      <p className="mb-2 font-mono text-[0.6875rem] text-brand-700">
+                        Group {String(index + 1).padStart(2, '0')}
+                      </p>
+                    ) : null}
+                    <ItemCard item={item} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -163,7 +170,7 @@ export function DonationDetailsPage() {
                 {donation.images.map((src, index) => (
                   <li
                     key={`${src.slice(-20)}-${index}`}
-                    className="aspect-[4/3] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100"
+                    className="aspect-[4/3] overflow-hidden rounded-xl border border-sand/70 bg-parchment"
                   >
                     <img
                       src={src}
@@ -174,7 +181,7 @@ export function DonationDetailsPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-4 py-6 text-center text-sm text-zinc-500">
+              <p className="mt-4 rounded-xl border border-dashed border-sand bg-paper px-4 py-6 text-center text-sm text-zinc-500">
                 No photos were attached to this donation.
               </p>
             )}
@@ -198,7 +205,7 @@ export function DonationDetailsPage() {
             </h2>
             <p className="mt-3 text-sm leading-6 text-zinc-800">{formatAddress(donation.pickup.address)}</p>
 
-            <dl className="mt-4 divide-y divide-zinc-100 border-t border-zinc-100">
+            <dl className="mt-4 divide-y divide-dashed divide-sand/70 border-t border-dashed border-sand/70">
               <div className="grid gap-1 py-3 sm:grid-cols-[7rem_1fr] sm:gap-4">
                 <dt className="text-xs uppercase tracking-wider text-zinc-400">Date</dt>
                 <dd className="text-sm text-zinc-800">{formatDateOnly(donation.pickup.preferredDate)}</dd>
@@ -213,7 +220,7 @@ export function DonationDetailsPage() {
               </div>
             </dl>
 
-            <p className="mt-4 flex items-start gap-2.5 rounded-xl bg-zinc-50 px-3.5 py-3 text-xs leading-5 text-zinc-500">
+            <p className="mt-4 flex items-start gap-2.5 rounded-xl bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
               <LockKey className="mt-0.5 size-3.5 shrink-0 text-brand-600" weight="regular" aria-hidden="true" />
               This address is visible only to you and the coordinator assigned to this pickup.
             </p>
@@ -226,7 +233,7 @@ export function DonationDetailsPage() {
                   <Truck className="size-4 text-brand-600" weight="regular" aria-hidden="true" />
                   Status timeline
                 </h2>
-                <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[0.6875rem] text-zinc-500">
+                <span className="rounded-md border border-sand/70 bg-paper px-2.5 py-1 text-[0.6875rem] text-zinc-500">
                   {STATUS_DESCRIPTIONS[donation.status]}
                 </span>
               </div>
@@ -242,7 +249,7 @@ export function DonationDetailsPage() {
               ) : null}
 
               {!complete ? (
-                <div className="mt-5 border-t border-zinc-100 pt-4">
+                <div className="mt-5 border-t border-dashed border-sand pt-4">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -257,7 +264,7 @@ export function DonationDetailsPage() {
                   </p>
                 </div>
               ) : (
-                <p className="mt-5 border-t border-zinc-100 pt-4 text-sm text-zinc-500">
+                <p className="mt-5 border-t border-dashed border-sand pt-4 text-sm text-zinc-500">
                   This donation has completed its journey.{' '}
                   <Link to="/app/donate" className="font-medium text-brand-700 underline-offset-4 hover:underline">
                     Start another one
@@ -267,6 +274,12 @@ export function DonationDetailsPage() {
               )}
             </Panel>
           </Reveal>
+
+          <GarmentTag
+            eyebrow="Rewoven"
+            title="Thank you"
+            note="For making a difference, one garment at a time."
+          />
         </div>
       </div>
 
