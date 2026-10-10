@@ -1,4 +1,3 @@
-import { GARMENT_PHOTOS } from '../lib/garmentArt'
 import { STORAGE_KEYS, writeJson } from '../lib/storage'
 import type { Address, Donation, User } from '../types'
 
@@ -20,7 +19,7 @@ const DEMO_ADDRESS: Address = {
 }
 
 function daysAgo(days: number): string {
-  const d = new Date()
+  const d = new Date()       
   d.setDate(d.getDate() - days)
   return d.toISOString()
 }
@@ -72,7 +71,7 @@ export function buildSeedData(): { users: SeedUser[]; donations: Donation[] } {
           description: 'Office trousers with light wear at the hem.',
         },
       ],
-      images: [GARMENT_PHOTOS.shirt(), GARMENT_PHOTOS.stack()],
+      images: ['/assets/garment-shirts.jpg', '/assets/garment-trousers.jpg'],
       pickup: {
         address: DEMO_ADDRESS,
         instructions: 'Ring the bell twice. If there is no answer, leave with the security desk.',
@@ -104,7 +103,7 @@ export function buildSeedData(): { users: SeedUser[]; donations: Donation[] } {
           description: 'Cotton and georgette sarees, worn once each.',
         },
       ],
-      images: [GARMENT_PHOTOS.stack()],
+      images: ['/assets/garment-dresses.jpg'],
       pickup: {
         address: DEMO_ADDRESS,
         instructions: 'Please call before arriving.',
@@ -143,7 +142,7 @@ export function buildSeedData(): { users: SeedUser[]; donations: Donation[] } {
           description: 'Wool sweater with a small pull at the left sleeve.',
         },
       ],
-      images: [GARMENT_PHOTOS.shirt()],
+      images: ['/assets/garment-dresses.jpg', '/assets/garment-sweaters.jpg'],
       pickup: {
         address: DEMO_ADDRESS,
         instructions: 'Leave with the apartment watchman if unavailable.',
@@ -173,7 +172,7 @@ export function buildSeedData(): { users: SeedUser[]; donations: Donation[] } {
           description: 'School and casual t-shirts, outgrown but clean.',
         },
       ],
-      images: [GARMENT_PHOTOS.shirt(), GARMENT_PHOTOS.trousers()],
+      images: ['/assets/detail-shirt.jpg', '/assets/garment-shirts.jpg'],
       pickup: {
         address: DEMO_ADDRESS,
         instructions: '',

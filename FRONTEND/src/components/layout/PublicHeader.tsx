@@ -1,4 +1,4 @@
-import { List, X } from '@phosphor-icons/react'
+import { ArrowRight, List, X } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/how-it-works', label: 'How It Works' },
   { to: '/about', label: 'About' },
+  { to: '/#impact', label: 'Impact' },
   { to: '/contact', label: 'Contact' },
 ]
 
@@ -55,7 +56,8 @@ export function PublicHeader() {
                 Log in
               </Link>
               <Link to="/signup" className={buttonClass('primary', 'sm')}>
-                Sign up
+                Donate Clothes
+                <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
               </Link>
             </>
           )}
@@ -108,7 +110,7 @@ export function PublicHeader() {
           ) : (
             <>
               <Link to="/signup" onClick={() => setOpen(false)} className={buttonClass('primary', 'md')}>
-                Sign up
+                Donate Clothes
               </Link>
               <Link to="/login" onClick={() => setOpen(false)} className={buttonClass('secondary', 'md')}>
                 Log in

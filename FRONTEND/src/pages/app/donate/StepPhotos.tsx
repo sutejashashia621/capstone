@@ -10,11 +10,7 @@ const TIPS = [
 export function StepPhotos({ draft, errors, update }: DonateStepProps) {
   return (
     <div className="flex flex-col gap-6">
-      <StepIntro
-        kicker="Rewoven donation / 02"
-        title="Show us the batch"
-        text="Attach one or two clear pictures of the batch. They are checked before a pickup is scheduled."
-      />
+      <StepIntro text="Attach one or two clear pictures of the batch. They are checked before a pickup is scheduled." />
 
       <PhotoUploader
         images={draft.images}

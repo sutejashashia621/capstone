@@ -1,9 +1,8 @@
 import { ArrowRight, LockKey, MapPin, Truck } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { StatusBadge, StatusTimeline } from '../../components/donation/StatusDisplay'
+import { StatusTimeline } from '../../components/donation/StatusDisplay'
 import { GarmentIcon } from '../../components/brand/GarmentIcon'
-import { GarmentTag } from '../../components/brand/GarmentTag'
 import { Reveal } from '../../components/bits/Reveal'
 import { Button } from '../../components/ui/Button'
 import { buttonClass } from '../../components/ui/buttonClass'
@@ -12,11 +11,69 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Panel } from '../../components/ui/Panel'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { formatAddress, formatDate, formatDateOnly, pluralise, relativePast } from '../../lib/format'
+import { formatAddress, formatDateOnly, pluralise } from '../../lib/format'
 import { STATUS_DESCRIPTIONS } from '../../lib/options'
 import { usePageTitle } from '../../lib/hooks'
 import { api } from '../../services'
-import type { ClothingItem, Donation } from '../../types'
+import type { ClothingItem, ClothingType, Donation, Gender } from '../../types'
+
+const TYPE_PLURAL: Record<ClothingType, string> = {
+  Shirt: 'Shirts',
+  'T-shirt': 'T-shirts',
+  Trousers: 'Trousers',
+  Jeans: 'Jeans',
+  Jacket: 'Jackets',
+  Sweater: 'Sweaters',
+  Dress: 'Dresses',
+  Saree: 'Sarees',
+  Kurta: 'Kurtas',
+  Other: 'Mixed batch',
+}
+
+const GENDER_OWNER: Record<Gender, string> = {
+  Male: "Men's",
+  Female: "Women's",
+  Unisex: 'Unisex',
+}
+
+/** Garment summary card: photograph, batch title, metadata, photo shortcut. */
+function DonationSummaryCard({ donation }: { donation: Donation }) {
+  const first = donation.items[0]
+  const quantity = donation.items.reduce((sum, item) => sum + item.quantity, 0)
+  const title =
+    first.type === 'Other'
+      ? 'Mixed batch'
+      : `${GENDER_OWNER[first.gender]} ${TYPE_PLURAL[first.type]}`
+  const conditions = [...new Set(donation.items.map((item) => item.condition))].join(', ')
+
+  return (
+    <Panel className="p-5 sm:p-6">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <img
+          src={donation.images[0] ?? '/assets/detail-shirt.jpg'}
+          alt={
+            donation.images[0]
+              ? `First photo attached to donation ${donation.id}`
+              : 'Donated shirt photographed for the batch record'
+          }
+          loading="lazy"
+          className="h-32 w-28 shrink-0 rounded-2xl border border-sand/70 bg-paper object-cover object-top"
+        />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-zinc-900">
+            {title}
+          </h2>
+          <p className="mt-1 text-sm text-zinc-600">
+            {quantity} {pluralise(quantity, 'item')} · {conditions}
+          </p>
+          <a href="#donation-photos" className={buttonClass('secondary', 'sm', 'mt-4')}>
+            View Photos
+          </a>
+        </div>
+      </div>
+    </Panel>
+  )
+}
 
 function ItemCard({ item }: { item: ClothingItem }) {
   const rows: [string, string][] = [
@@ -111,28 +168,24 @@ export function DonationDetailsPage() {
     )
   }
 
-  const quantity = donation.items.reduce((sum, item) => sum + item.quantity, 0)
   const complete = donation.status === 'Delivered'
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        back={{ to: '/app/donations', label: 'My donations' }}
-        title={<span className="font-mono">{donation.id}</span>}
-        description={`Listed ${relativePast(donation.createdAt)} · ${quantity} ${pluralise(
-          quantity,
-          'item',
-        )} · ${donation.items.map((item) => item.type).join(', ')}`}
-        meta={
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
-            Created {formatDate(donation.createdAt)}
-          </p>
+        back={{ to: '/app/donations', label: 'Back to My Donations' }}
+        title="Donation Details"
+        description={
+          <span className="font-mono text-[0.6875rem] uppercase tracking-[0.16em]">
+            {donation.id} · {formatDateOnly(donation.createdAt)}
+          </span>
         }
-        action={<StatusBadge status={donation.status} className="px-4 py-1.5 text-sm" />}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-6">
+          <DonationSummaryCard donation={donation} />
+
           <Panel className="p-5 sm:p-6">
             <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
               Clothing information
@@ -156,7 +209,7 @@ export function DonationDetailsPage() {
             </div>
           </Panel>
 
-          <Panel className="p-5 sm:p-6">
+          <Panel id="donation-photos" className="scroll-mt-20 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
                 Photos
@@ -198,7 +251,7 @@ export function DonationDetailsPage() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <Panel className="p-5 sm:p-6">
+          <Panel className="order-last p-5 sm:p-6">
             <h2 className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
               <MapPin className="size-4 text-brand-600" weight="regular" aria-hidden="true" />
               Pickup
@@ -275,10 +328,11 @@ export function DonationDetailsPage() {
             </Panel>
           </Reveal>
 
-          <GarmentTag
-            eyebrow="Rewoven"
-            title="Thank you"
-            note="For making a difference, one garment at a time."
+          <img
+            src="/assets/thanks-card.jpg"
+            alt="Rewoven thank-you card — thank you for making a difference"
+            loading="lazy"
+            className="w-full max-w-[15rem] mix-blend-multiply"
           />
         </div>
       </div>

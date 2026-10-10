@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/auth-context'
 import { Reveal } from '../../../components/bits/Reveal'
 import { SectionLabel } from '../../../components/ui/SectionLabel'
+import { TornEdge } from '../../../components/brand/TornEdge'
 import { WovenMark } from '../../../components/brand/WovenMark'
 import { buttonClass } from '../../../components/ui/buttonClass'
 
@@ -10,7 +11,9 @@ export function CallToAction() {
   const { user } = useAuth()
 
   return (
-    <section className="bg-brand-900 text-white">
+    <>
+      <TornEdge className="text-brand-900" />
+      <section className="bg-brand-900 text-white">
       <div className="weave-bg-light mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <Reveal>
           <SectionLabel index="04" title="Make a difference" tone="light" />
@@ -43,5 +46,6 @@ export function CallToAction() {
         </div>
       </div>
     </section>
+    </>
   )
 }

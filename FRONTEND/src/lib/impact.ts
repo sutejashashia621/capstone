@@ -14,7 +14,7 @@ export interface ImpactStat {
 }
 
 export const IMPACT_STATS: ImpactStat[] = [
-  { label: 'Items pledged', value: 1284 },
-  { label: 'Pickups scheduled this week', value: 36 },
-  { label: 'Batches sorted last month', value: 218 },
+  { label: 'Clothes donated', value: 1284 },
+  { label: 'Communities supported', value: 36 },
+  { label: 'People impacted', value: 218 },
 ]

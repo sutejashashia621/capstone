@@ -1,6 +1,6 @@
+import { Check } from '@phosphor-icons/react'
 import { ChipGroup } from '../../../components/ui/ChipGroup'
 import { TextareaField, TextField } from '../../../components/ui/Field'
-import { GarmentIcon } from '../../../components/brand/GarmentIcon'
 import { cn } from '../../../lib/format'
 import {
   AGE_GROUPS,
@@ -13,7 +13,21 @@ import {
 import type { ClothingType } from '../../../types'
 import { StepIntro, type DonateStepProps } from './shared'
 
-/** Garment-card radio grid for the clothing type — same data, tactile presentation. */
+/** Reference garment photography per clothing type. */
+const TYPE_PHOTO: Record<ClothingType, string> = {
+  Shirt: '/assets/garment-shirts.jpg',
+  'T-shirt': '/assets/detail-shirt.jpg',
+  Trousers: '/assets/garment-trousers.jpg',
+  Jeans: '/assets/garment-trousers.jpg',
+  Jacket: '/assets/garment-jackets.jpg',
+  Sweater: '/assets/garment-sweaters.jpg',
+  Dress: '/assets/garment-dresses.jpg',
+  Saree: '/assets/garment-dresses.jpg',
+  Kurta: '/assets/garment-dresses.jpg',
+  Other: '/assets/garment-others.jpg',
+}
+
+/** Garment-card radio grid for the clothing type — same data, photographic presentation. */
 function GarmentPicker({
   value,
   onChange,
@@ -33,12 +47,21 @@ function GarmentPicker({
             <label
               key={option}
               className={cn(
-                'flex cursor-pointer flex-col items-center gap-2 rounded-xl border px-3 py-4 text-center transition-all duration-200 ease-fluid focus-within:ring-4 focus-within:ring-brand-200',
+                'relative flex cursor-pointer flex-col overflow-hidden rounded-xl border text-center transition-all duration-200 ease-fluid focus-within:ring-4 focus-within:ring-brand-200',
                 active
                   ? 'border-brand-700 bg-brand-50 shadow-[0_12px_24px_-16px_rgba(29,51,37,0.7)] ring-1 ring-brand-700'
                   : 'border-sand/80 bg-cream text-zinc-700 hover:border-brand-300 hover:bg-white active:scale-[0.98]',
               )}
             >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute right-2 top-2 z-10 flex size-4 items-center justify-center rounded-[4px] border transition-colors',
+                  active ? 'border-brand-700 bg-brand-700 text-cream' : 'border-zinc-300 bg-white text-transparent',
+                )}
+              >
+                <Check className="size-3" weight="bold" />
+              </span>
               <input
                 type="radio"
                 name="clothing-type"
@@ -47,11 +70,13 @@ function GarmentPicker({
                 onChange={() => onChange(option)}
                 className="sr-only"
               />
-              <GarmentIcon
-                name={option}
-                className={cn('size-10', active ? 'text-brand-800' : 'text-zinc-500')}
+              <img
+                src={TYPE_PHOTO[option]}
+                alt=""
+                loading="lazy"
+                className="h-28 w-full object-cover object-top"
               />
-              <span className={cn('text-sm', active ? 'font-medium text-brand-900' : undefined)}>
+              <span className={cn('px-2 py-2 text-sm', active ? 'font-medium text-brand-900' : undefined)}>
                 {option}
               </span>
             </label>
@@ -72,11 +97,7 @@ export function StepClothing({ draft, errors, updateItem }: DonateStepProps) {
 
   return (
     <div className="flex flex-col gap-7">
-      <StepIntro
-        kicker="Rewoven donation / 01"
-        title="What are you giving?"
-        text="Tell us what you are giving. These tags decide which organisation the batch is routed to."
-      />
+      <StepIntro text="Tell us what you are giving. These tags decide which organisation the batch is routed to." />
 
       <GarmentPicker
         value={item.type}

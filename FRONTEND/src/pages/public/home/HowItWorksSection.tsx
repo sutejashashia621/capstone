@@ -1,28 +1,40 @@
-import { ArrowRight } from '@phosphor-icons/react'
-import { Link } from 'react-router-dom'
-import { GarmentIcon } from '../../../components/brand/GarmentIcon'
 import { Reveal } from '../../../components/bits/Reveal'
-import { buttonClass } from '../../../components/ui/buttonClass'
 import { SectionLabel } from '../../../components/ui/SectionLabel'
+
+function StepArrow() {
+  return (
+    <svg
+      viewBox="0 0 48 16"
+      aria-hidden="true"
+      focusable="false"
+      className="absolute -right-7 top-10 hidden w-10 text-zinc-400 md:block lg:-right-9"
+    >
+      <path d="M2 8h40M34 2.5 41 8l-7 5.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 const STEPS = [
   {
     index: '01',
     title: 'Tell us what you have',
     text: 'Share details and photos of the clothes you want to donate.',
-    icon: 'Other' as const,
+    image: '/assets/step-fold.jpg',
+    alt: 'A neatly folded stack of donated clothes',
   },
   {
     index: '02',
     title: 'We pick it up',
     text: 'We coordinate a convenient collection from your location.',
-    icon: 'Box' as const,
+    image: '/assets/step-box.jpg',
+    alt: 'An open cardboard donation box ready for collection',
   },
   {
     index: '03',
     title: 'It finds a home',
     text: 'Your clothes are delivered to people and communities in need.',
-    icon: 'Hanger' as const,
+    image: '/assets/step-hands.jpg',
+    alt: 'Hands passing a folded stack of clothes to its next home',
   },
 ]
 
@@ -34,34 +46,30 @@ export function HowItWorksSection() {
           <SectionLabel index="01" title="How it works" note="Simple steps. Real impact." />
         </Reveal>
 
-        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6 lg:gap-10">
+        <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
           {STEPS.map((step, index) => (
             <Reveal key={step.index} as="li" delay={index * 90} className="relative">
-              <div className="flex items-center gap-4">
-                <span className="flex size-16 items-center justify-center rounded-2xl border border-sand bg-cream text-brand-800 shadow-[0_10px_24px_-18px_rgba(29,51,37,0.5)]">
-                  <GarmentIcon name={step.icon} className="size-9" />
-                </span>
-                <span className="font-display text-5xl font-semibold tracking-tight text-clay-500/80">
+              <img
+                src={step.image}
+                alt={step.alt}
+                loading="lazy"
+                className="h-28 w-auto max-w-[13rem] rounded-lg object-cover"
+              />
+              {index < STEPS.length - 1 ? <StepArrow /> : null}
+              <div className="mt-5 flex items-start gap-3.5">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-800 font-mono text-[0.6875rem] text-cream">
                   {step.index}
                 </span>
+                <div>
+                  <h3 className="font-display text-lg font-semibold tracking-tight text-zinc-900">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-xs text-sm leading-6 text-zinc-600">{step.text}</p>
+                </div>
               </div>
-              {index < STEPS.length - 1 ? (
-                <span aria-hidden="true" className="rule-stitch absolute left-[4.5rem] right-0 top-8 hidden md:block" />
-              ) : null}
-              <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-zinc-900">
-                {step.title}
-              </h3>
-              <p className="mt-2 max-w-xs text-[0.9375rem] leading-7 text-zinc-600">{step.text}</p>
             </Reveal>
           ))}
         </ol>
-
-        <Reveal delay={120} className="mt-12">
-          <Link to="/how-it-works" className={buttonClass('secondary', 'md')}>
-            See the full process
-            <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
-          </Link>
-        </Reveal>
       </div>
     </section>
   )

@@ -1,4 +1,4 @@
-import { List, SignOut, SquaresFour, TShirt, UserCircle, X, ClipboardText } from '@phosphor-icons/react'
+import { Bell, List, SignOut, SquaresFour, TShirt, UserCircle, X, ClipboardText } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
@@ -8,7 +8,7 @@ import { Avatar } from '../ui/Avatar'
 
 const NAV_ITEMS = [
   { to: '/app', label: 'Dashboard', icon: SquaresFour, end: true },
-  { to: '/app/donate', label: 'Donate Clothes', icon: TShirt },
+  { to: '/app/donate', label: 'Donate', icon: TShirt },
   { to: '/app/donations', label: 'My Donations', icon: ClipboardText },
   { to: '/app/profile', label: 'Profile', icon: UserCircle },
 ]
@@ -85,6 +85,38 @@ function UserChip({ onNavigate }: { onNavigate?: () => void }) {
         <span className="block truncate text-xs text-zinc-500">{user.email}</span>
       </span>
     </Link>
+  )
+}
+
+function greetingFor(date = new Date()) {
+  const hour = date.getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+function GreetingCluster() {
+  const { user } = useAuth()
+  if (!user) return null
+  return (
+    <div className="mx-auto hidden w-full max-w-6xl justify-end px-4 pt-6 sm:px-6 lg:flex lg:px-8 lg:pt-8">
+      <div className="flex items-center gap-3">
+        <Link
+          to="/app/donations"
+          aria-label="Donation updates"
+          className="flex size-9 items-center justify-center rounded-full border border-sand/70 bg-cream text-zinc-500 transition-colors hover:border-brand-300 hover:text-brand-700"
+        >
+          <Bell className="size-[1.125rem]" weight="regular" aria-hidden="true" />
+        </Link>
+        <Link to="/app/profile" className="flex items-center gap-2.5" aria-label="Your profile">
+          <Avatar name={user.fullName} size="sm" />
+          <span className="leading-tight">
+            <span className="block text-[0.6875rem] text-zinc-500">{greetingFor()},</span>
+            <span className="block text-sm font-medium text-zinc-900">{firstName(user.fullName)}</span>
+          </span>
+        </Link>
+      </div>
+    </div>
   )
 }
 
@@ -181,7 +213,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
 
       <div className="min-w-0">
-        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <GreetingCluster />
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-5">
           {children}
         </main>
       </div>

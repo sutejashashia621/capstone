@@ -21,11 +21,32 @@ import type { DonateErrors } from './donate/shared'
 const STEPS = ['Clothing', 'Photos', 'Pickup', 'Review']
 
 const STEP_TITLES = [
-  'Log a new donation tag',
-  'Attach the photo record',
-  'Pin the collection',
-  'Tie the tag & submit',
+  'What are you giving?',
+  'Show us the batch',
+  'Where do we collect?',
+  'Review & submit',
 ]
+
+const STEP_SUBS = [
+  'Select the type(s) of clothing you want to donate.',
+  'Attach one or two clear pictures of the batch.',
+  'Tell us where and when to collect the batch.',
+  'Check the tag once, then tie it off by submitting.',
+]
+
+/** Editorial photographic rail beside the wizard. */
+function DonateRail() {
+  return (
+    <aside className="hidden overflow-hidden rounded-2xl border border-sand/70 xl:block">
+      <img
+        src="/assets/rail-donate.jpg"
+        alt="Rewoven editorial collage — good clothes, great communities"
+        loading="lazy"
+        className="h-auto w-full"
+      />
+    </aside>
+  )
+}
 
 const EMPTY_ADDRESS: Address = { house: '', area: '', city: '', state: '', pincode: '' }
 
@@ -186,15 +207,15 @@ export function DonatePage() {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-clay-700">
-              <WovenMark className="size-4" />
-              Rewoven · Donation {String(step + 1).padStart(2, '0')} — {STEPS[step]}
+            <p className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-zinc-500">
+              <WovenMark className="size-4 text-brand-800" />
+              Donation / {String(step + 1).padStart(2, '0')}
             </p>
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
               {STEP_TITLES[step]}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
-              Four short sections. Nothing is submitted until you review and confirm on the last step.
+              {STEP_SUBS[step]}
             </p>
           </div>
           <p className="shrink-0 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
@@ -211,7 +232,8 @@ export function DonatePage() {
         </Alert>
       ) : null}
 
-      <Panel className="p-5 sm:p-7 lg:p-8">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_13rem]">
+        <Panel className="min-w-0 p-5 sm:p-7 lg:p-8">
         <div ref={stepRef} tabIndex={-1} className="outline-none">
           {step === 0 ? <StepClothing {...stepProps} /> : null}
           {step === 1 ? <StepPhotos {...stepProps} /> : null}
@@ -226,7 +248,9 @@ export function DonatePage() {
             />
           ) : null}
         </div>
-      </Panel>
+        </Panel>
+        <DonateRail />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button

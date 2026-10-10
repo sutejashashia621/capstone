@@ -1,92 +1,57 @@
-import { CountUp } from '../../../components/bits/CountUp'
 import { Reveal } from '../../../components/bits/Reveal'
-import { GarmentTag } from '../../../components/brand/GarmentTag'
 import { SectionLabel } from '../../../components/ui/SectionLabel'
-import { IMPACT_STATS } from '../../../lib/impact'
 
-/** Sorted-pile illustration — the journey's end, ready for matching. */
-function PileArt() {
-  return (
-    <svg viewBox="0 0 320 240" className="h-auto w-full" role="presentation">
-      <rect x="10" y="10" width="300" height="220" rx="14" fill="#eae0c9" />
-      <ellipse cx="160" cy="200" rx="110" ry="10" fill="#1d3325" opacity="0.12" />
-      <g strokeLinejoin="round">
-        <rect x="55" y="160" width="210" height="36" rx="9" fill="#233d2b" />
-        <rect x="66" y="126" width="188" height="36" rx="9" fill="#fbf7ec" stroke="#d9cba8" strokeWidth="2.5" />
-        <rect x="58" y="92" width="204" height="36" rx="9" fill="#b95c2e" />
-        <rect x="74" y="58" width="172" height="36" rx="9" fill="#6d9370" />
-        <rect x="92" y="26" width="136" height="34" rx="9" fill="#f1e7d0" stroke="#d9cba8" strokeWidth="2.5" />
-      </g>
-      <path d="M160 26v170" stroke="#101f15" strokeOpacity="0.12" strokeWidth="8" />
-      <g stroke="#101f15" strokeOpacity="0.14" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 6">
-        <path d="M84 109h48M90 143h40M82 177h56" />
-      </g>
-      <g stroke="#fbf7ec" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 6">
-        <path d="M104 75h44M116 43h40" />
-      </g>
-    </svg>
-  )
-}
+const FRAMES = [
+  { src: '/assets/impact-boy.jpg', alt: 'A smiling boy wearing a donated shirt' },
+  { src: '/assets/impact-pile.jpg', alt: 'A sorted pile of donated clothes ready for new homes' },
+  { src: '/assets/impact-girl.jpg', alt: 'A smiling girl wearing a donated top' },
+]
 
 export function ImpactSection() {
   return (
-    <section className="border-b border-sand/60">
+    <section id="impact" className="scroll-mt-20 border-b border-sand/60">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <Reveal>
-          <SectionLabel
-            index="03"
-            title="Real impact"
-            note="Clothes today. Brighter tomorrows."
-          />
+          <SectionLabel index="03" title="Real impact" />
         </Reveal>
 
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
-          <Reveal className="relative">
-            <PileArt />
-            <div className="absolute -bottom-6 left-4 w-48 -rotate-3 sm:left-8">
-              <GarmentTag
-                eyebrow="Sorted"
-                title="Ready to match"
-                note="Every batch finds its shelf."
-                className="px-4 pb-4"
-              />
-            </div>
-          </Reveal>
-
-          <div className="pt-2 lg:pt-8">
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-12">
+          <div>
             <Reveal>
-              <blockquote className="font-display text-3xl font-medium leading-[1.2] tracking-tight text-zinc-900 sm:text-4xl">
-                “Your donated clothes bring warmth, dignity and{" "}
-                <span className="italic text-brand-800">new beginnings</span>.”
-              </blockquote>
-              <p className="mt-4 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-zinc-400">
-                — Rewoven
+              <p className="font-mono text-[0.6875rem] uppercase leading-5 tracking-[0.2em] text-zinc-500">
+                Clothes today.
+                <br />
+                Brighter tomorrows.
               </p>
             </Reveal>
 
-            <dl className="mt-10">
-              {IMPACT_STATS.map((stat, index) => (
-                <Reveal key={stat.label} as="div" delay={index * 80}>
-                  <div className="flex items-baseline justify-between gap-6 border-t border-dashed border-sand py-5">
-                    <dt className="max-w-[14rem] text-sm leading-6 text-zinc-600">{stat.label}</dt>
-                    <dd className="font-display text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl">
-                      <CountUp
-                        value={stat.value}
-                        format={(n) => n.toLocaleString('en-US')}
-                      />
-                    </dd>
-                  </div>
+            <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+              {FRAMES.map((frame, index) => (
+                <Reveal
+                  key={frame.src}
+                  delay={index * 80}
+                  className="overflow-hidden rounded-md"
+                >
+                  <img
+                    src={frame.src}
+                    alt={frame.alt}
+                    loading="lazy"
+                    className="aspect-[88/98] h-auto w-full object-cover"
+                  />
                 </Reveal>
               ))}
-            </dl>
-
-            <Reveal delay={120}>
-              <p className="mt-6 text-xs leading-5 text-zinc-500">
-                Illustrative figures used to demonstrate layout — they will be replaced by
-                backend-driven values.
-              </p>
-            </Reveal>
+            </div>
           </div>
+
+          <Reveal delay={100} className="lg:pt-14">
+            <blockquote className="font-display text-2xl font-medium leading-[1.25] tracking-tight text-zinc-900 sm:text-[1.75rem]">
+              “Your donated clothes bring warmth, dignity and new beginnings.”
+            </blockquote>
+            <p className="mt-4 flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-zinc-400">
+              <span aria-hidden="true" className="inline-block h-px w-6 bg-sand" />
+              Rewoven
+            </p>
+          </Reveal>
         </div>
       </div>
     </section>

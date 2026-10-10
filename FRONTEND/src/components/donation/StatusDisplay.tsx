@@ -46,14 +46,17 @@ export function StatusTimeline({
   timeline: { status: DonationStatus; at: string; note?: string }[]
   status: DonationStatus
 }) {
+  const activeIndex = STATUS_ORDER.indexOf(status)
+
   return (
     <ol className="relative">
-      {timeline.map((event, index) => {
-        const last = index === timeline.length - 1
-        const current = event.status === status && last
-        const delivered = event.status === 'Delivered'
+      {STATUS_ORDER.map((stage, index) => {
+        const last = index === STATUS_ORDER.length - 1
+        const event = timeline.find((entry) => entry.status === stage)
+        const done = index < activeIndex || (stage === 'Delivered' && status === 'Delivered')
+        const current = index === activeIndex && !done
         return (
-          <li key={`${event.status}-${event.at}`} className="relative flex gap-4 pb-6 last:pb-0">
+          <li key={stage} className="relative flex gap-4 pb-6 last:pb-0">
             {!last ? (
               <span
                 aria-hidden="true"
@@ -64,7 +67,7 @@ export function StatusTimeline({
               aria-hidden="true"
               className={cn(
                 'relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[0.625rem]',
-                delivered
+                done
                   ? 'border-brand-700 bg-brand-700 text-cream'
                   : current
                     ? 'border-brand-700 bg-cream text-brand-800 animate-pulse-dot'
@@ -75,19 +78,23 @@ export function StatusTimeline({
             </span>
             <div className="-mt-0.5 min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className="text-sm font-medium text-zinc-900">{event.status}</p>
-                <time
-                  dateTime={event.at}
-                  className="font-mono text-[0.6875rem] uppercase tracking-wider text-zinc-400"
-                >
-                  {formatDate(event.at)}
-                </time>
+                <p className={cn('text-sm', done || current ? 'font-medium text-zinc-900' : 'text-zinc-400')}>
+                  {stage}
+                  {current ? <span className="sr-only">(current stage)</span> : null}
+                </p>
+                <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-zinc-400">
+                  {event ? (
+                    <time dateTime={event.at}>{formatDate(event.at)}</time>
+                  ) : (
+                    'Pending'
+                  )}
+                </span>
               </div>
-              {event.note ? (
-                <p className="mt-1 text-sm leading-6 text-zinc-500">{event.note}</p>
-              ) : (
-                <p className="mt-1 text-sm leading-6 text-zinc-500">{STATUS_DESCRIPTIONS[event.status]}</p>
-              )}
+              {done || current ? (
+                <p className="mt-1 text-sm leading-6 text-zinc-500">
+                  {event?.note ?? STATUS_DESCRIPTIONS[stage]}
+                </p>
+              ) : null}
             </div>
           </li>
         )

@@ -5,13 +5,15 @@ export function Panel({
   className,
   children,
   as: Tag = 'div',
+  id,
 }: {
   className?: string
   children: ReactNode
   as?: 'div' | 'section' | 'aside'
+  id?: string
 }) {
   return (
-    <Tag className={cn('rounded-2xl border border-sand/70 bg-cream shadow-[0_1px_0_rgba(29,51,37,0.04)]', className)}>{children}</Tag>
+    <Tag id={id} className={cn('rounded-2xl border border-sand/70 bg-cream shadow-[0_1px_0_rgba(29,51,37,0.04)]', className)}>{children}</Tag>
   )
 }
 

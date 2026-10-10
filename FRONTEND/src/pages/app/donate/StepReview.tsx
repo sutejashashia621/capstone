@@ -64,11 +64,7 @@ export function StepReview({
 
   return (
     <div className="flex flex-col gap-6">
-      <StepIntro
-        kicker="Rewoven donation / 04"
-        title="Review & submit"
-        text="Check everything once. You can jump back to any section before submitting."
-      />
+      <StepIntro text="Check everything once. You can jump back to any section before submitting." />
 
       {submitError ? (
         <Alert tone="error" title="Submission failed">
