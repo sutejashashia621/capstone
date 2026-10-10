@@ -12,7 +12,7 @@ export function HeroSection() {
   return (
     <section className="overflow-hidden border-b border-sand/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[0.94fr_1.06fr] lg:gap-6 lg:py-20">
+        <div className="grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-2 lg:py-20 lg:pb-16">
           <div>
             <Eyebrow>People × Clothes × Brighter tomorrows</Eyebrow>
             <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.02] tracking-tight text-zinc-950 sm:text-6xl lg:text-[4.25rem]">
@@ -44,13 +44,21 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="relative pb-8 lg:-ml-8 lg:-mr-6 lg:-mt-14 lg:pb-0">
-            <img
-              src="/assets/hero-collage-cutout.png"
-              alt="Folded donated sweaters with a Rewoven garment tag, botanicals and paper-collage background"
-              className="mx-auto h-auto w-full max-w-[30rem] object-contain lg:max-w-none"
-              loading="eager"
-            />
+          <div className="relative pb-8 lg:-ml-10 lg:-mr-10 lg:-mt-20 lg:pb-0">
+            {/* The artwork carries its own paper textures, botanicals, paint,
+                garment tag and stamp on a cream ground matching the page, so
+                it renders plainly with no mask, blend mode or filter. */}
+            <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
+              <img
+                src="/assets/hero-rewoven-cutout.png"
+                alt="Folded donated sweaters with a Rewoven kraft-paper garment tag, botanical illustrations, torn paper, paint textures and a circular clothes-connect-people stamp"
+                className="h-auto w-full"
+                loading="eager"
+              />
+            </div>
+            <p className="mt-2 text-right font-display text-xs italic leading-snug text-zinc-600 sm:text-sm">
+              Reduce waste. Support communities. Rewear tomorrow.
+            </p>
           </div>
         </div>
 
