@@ -10,7 +10,7 @@ export function HeroSection() {
   const { user } = useAuth()
 
   return (
-    <section className="overflow-hidden border-b border-sand/60">
+    <section className="overflow-hidden border-b border-sand/60 bg-hero-beige">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-2 lg:py-20 lg:pb-16">
           <div>
@@ -44,7 +44,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="relative pb-8 lg:-ml-10 lg:-mr-10 lg:-mt-20 lg:pb-0">
+          <div className="relative pb-8 lg:-ml-10 lg:-mr-10 lg:mt-0 lg:translate-y-10 lg:pb-0">
             {/* The artwork carries its own paper textures, botanicals, paint,
                 garment tag and stamp on a cream ground matching the page, so
                 it renders plainly with no mask, blend mode or filter. */}

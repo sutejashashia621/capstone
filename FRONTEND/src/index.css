@@ -43,6 +43,9 @@
   --color-sand: #d9cba8;
   --color-tag: #f1e7d0;
 
+  /* Warm recycled-paper beige, scoped to the homepage hero. */
+  --color-hero-beige: #ede2cf;
+
   --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-reveal: reveal-up 0.7s var(--ease-fluid) both;
