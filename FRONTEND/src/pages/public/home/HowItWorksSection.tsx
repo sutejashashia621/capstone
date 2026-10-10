@@ -40,7 +40,7 @@ const STEPS = [
 
 export function HowItWorksSection() {
   return (
-    <section className="border-b border-sand/60">
+    <section className="border-b border-sand/60 bg-hero-beige">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <Reveal>
           <SectionLabel index="01" title="How it works" note="Simple steps. Real impact." />

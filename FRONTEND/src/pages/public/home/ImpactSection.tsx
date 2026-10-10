@@ -2,9 +2,9 @@ import { Reveal } from '../../../components/bits/Reveal'
 import { SectionLabel } from '../../../components/ui/SectionLabel'
 
 const FRAMES = [
-  { src: '/assets/impact-boy.jpg', alt: 'A smiling boy wearing a donated shirt' },
-  { src: '/assets/impact-pile.jpg', alt: 'A sorted pile of donated clothes ready for new homes' },
-  { src: '/assets/impact-girl.jpg', alt: 'A smiling girl wearing a donated top' },
+  { src: '/assets/impact-child-boy.png', alt: 'A smiling boy wearing a donated shirt' },
+  { src: '/assets/impact-donated-clothes.png', alt: 'A sorted pile of donated clothes ready for new homes' },
+  { src: '/assets/impact-child-girl.png', alt: 'A smiling girl wearing a donated top' },
 ]
 
 export function ImpactSection() {
@@ -43,7 +43,7 @@ export function ImpactSection() {
             </div>
           </div>
 
-          <Reveal delay={100} className="lg:pt-14">
+          <Reveal delay={100} className="lg:pt-38">
             <blockquote className="font-display text-2xl font-medium leading-[1.25] tracking-tight text-zinc-900 sm:text-[1.75rem]">
               “Your donated clothes bring warmth, dignity and new beginnings.”
             </blockquote>
