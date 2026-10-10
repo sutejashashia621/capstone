@@ -19,21 +19,21 @@ const STEPS = [
     index: '01',
     title: 'Tell us what you have',
     text: 'Share details and photos of the clothes you want to donate.',
-    image: '/assets/step-fold.jpg',
+    image: '/assets/how-step-clothes.png',
     alt: 'A neatly folded stack of donated clothes',
   },
   {
     index: '02',
     title: 'We pick it up',
     text: 'We coordinate a convenient collection from your location.',
-    image: '/assets/step-box.jpg',
+    image: '/assets/how-step-pickup.png',
     alt: 'An open cardboard donation box ready for collection',
   },
   {
     index: '03',
     title: 'It finds a home',
     text: 'Your clothes are delivered to people and communities in need.',
-    image: '/assets/step-hands.jpg',
+    image: '/assets/how-step-community.png',
     alt: 'Hands passing a folded stack of clothes to its next home',
   },
 ]
@@ -53,7 +53,7 @@ export function HowItWorksSection() {
                 src={step.image}
                 alt={step.alt}
                 loading="lazy"
-                className="h-28 w-auto max-w-[13rem] rounded-lg object-cover"
+                className="h-40 w-auto max-w-[15rem] rounded-lg object-cover"
               />
               {index < STEPS.length - 1 ? <StepArrow /> : null}
               <div className="mt-5 flex items-start gap-3.5">
