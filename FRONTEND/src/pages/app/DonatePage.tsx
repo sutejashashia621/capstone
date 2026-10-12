@@ -34,20 +34,6 @@ const STEP_SUBS = [
   'Check the tag once, then tie it off by submitting.',
 ]
 
-/** Editorial photographic rail beside the wizard. */
-function DonateRail() {
-  return (
-    <aside className="hidden overflow-hidden rounded-2xl border border-sand/70 xl:block">
-      <img
-        src="/assets/rail-donate.jpg"
-        alt="Rewoven editorial collage — good clothes, great communities"
-        loading="lazy"
-        className="h-auto w-full"
-      />
-    </aside>
-  )
-}
-
 const EMPTY_ADDRESS: Address = { house: '', area: '', city: '', state: '', pincode: '' }
 
 function initialDraft(preferred: Address | null): DonationDraft {
@@ -232,7 +218,7 @@ export function DonatePage() {
         </Alert>
       ) : null}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_13rem]">
+      <div className="grid items-start gap-6">
         <Panel className="min-w-0 p-5 sm:p-7 lg:p-8">
         <div ref={stepRef} tabIndex={-1} className="outline-none">
           {step === 0 ? <StepClothing {...stepProps} /> : null}
@@ -249,7 +235,6 @@ export function DonatePage() {
           ) : null}
         </div>
         </Panel>
-        <DonateRail />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
