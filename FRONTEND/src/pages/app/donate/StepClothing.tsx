@@ -13,18 +13,18 @@ import {
 import type { ClothingType } from '../../../types'
 import { StepIntro, type DonateStepProps } from './shared'
 
-/** Reference garment photography per clothing type. */
+/** Garment photography per clothing type (one image each, cropped from the category reference sheet). */
 const TYPE_PHOTO: Record<ClothingType, string> = {
-  Shirt: '/assets/garment-shirts.jpg',
-  'T-shirt': '/assets/detail-shirt.jpg',
-  Trousers: '/assets/garment-trousers.jpg',
-  Jeans: '/assets/garment-trousers.jpg',
-  Jacket: '/assets/garment-jackets.jpg',
-  Sweater: '/assets/garment-sweaters.jpg',
-  Dress: '/assets/garment-dresses.jpg',
-  Saree: '/assets/garment-dresses.jpg',
-  Kurta: '/assets/garment-dresses.jpg',
-  Other: '/assets/garment-others.jpg',
+  Shirt: '/assets/category-shirt.jpg',
+  'T-shirt': '/assets/category-tshirt.jpg',
+  Trousers: '/assets/category-trousers.jpg',
+  Jeans: '/assets/category-jeans.jpg',
+  Jacket: '/assets/category-jacket.jpg',
+  Sweater: '/assets/category-sweater.jpg',
+  Dress: '/assets/category-dress.jpg',
+  Saree: '/assets/category-saree.jpg',
+  Kurta: '/assets/category-kurta.jpg',
+  Other: '/assets/category-other.jpg',
 }
 
 /** Garment-card radio grid for the clothing type — same data, photographic presentation. */
@@ -74,7 +74,7 @@ function GarmentPicker({
                 src={TYPE_PHOTO[option]}
                 alt=""
                 loading="lazy"
-                className="h-28 w-full object-cover object-top"
+                className="h-28 w-full object-cover object-center"
               />
               <span className={cn('px-2 py-2 text-sm', active ? 'font-medium text-brand-900' : undefined)}>
                 {option}
