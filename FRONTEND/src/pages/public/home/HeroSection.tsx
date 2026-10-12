@@ -1,13 +1,18 @@
+import { useState } from 'react'
 import { ArrowRight, Play } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/auth-context'
 import { CountUp } from '../../../components/bits/CountUp'
+import WarpText from '../../../components/bits/WarpText'
 import { buttonClass } from '../../../components/ui/buttonClass'
 import { Eyebrow } from '../../../components/ui/SectionHeading'
 import { IMPACT_STATS } from '../../../lib/impact'
 
 export function HeroSection() {
   const { user } = useAuth()
+  // The static <em> always renders (a11y, layout, no-WebGL / reduced-motion
+  // fallback) and only turns transparent once the WebGL overlay has drawn.
+  const [warped, setWarped] = useState(false)
 
   return (
     <section className="overflow-hidden border-b border-sand/60 bg-hero-beige">
@@ -20,7 +25,45 @@ export function HeroSection() {
               <br />
               unused clothes
               <br />
-              <em className="font-medium italic text-brand-800">a second life.</em>
+              <span className="relative inline-block">
+                <em
+                  className={`font-medium italic ${warped ? 'text-transparent' : 'text-brand-800'}`}
+                >
+                  a second life.
+                </em>
+                <span aria-hidden="true">
+                  <WarpText
+                    text="a second life."
+                    color="currentColor"
+                    className="text-brand-800"
+                    fontSize="inherit"
+                    fontFamily="inherit"
+                    fontWeight={500}
+                    fontStyle="italic"
+                    letterSpacing="inherit"
+                    lineHeight="inherit"
+                    fitWidth={1}
+                    fitHeight={1}
+                    warpStrength={0.06}
+                    warpScale={1.7}
+                    speed={0.2}
+                    pointerInfluence={0.5}
+                    pointerStrength={0.45}
+                    refraction={0.015}
+                    ripple
+                    // Overlay the static line (with padding so the warp isn't
+                    // clipped) and drop the component's 220px min-height.
+                    style={{
+                      position: 'absolute',
+                      inset: '-0.2em -0.15em',
+                      width: 'auto',
+                      minHeight: 0,
+                    }}
+                    onReady={() => setWarped(true)}
+                    onError={() => setWarped(false)}
+                  />
+                </span>
+              </span>
             </h1>
             <p className="mt-6 max-w-[23rem] text-lg leading-8 text-zinc-600">
               Donate. We collect. They find a home. Together, we reduce waste and
