@@ -2,6 +2,7 @@ import { Check } from '@phosphor-icons/react'
 import { ChipGroup } from '../../../components/ui/ChipGroup'
 import { TextareaField, TextField } from '../../../components/ui/Field'
 import { cn } from '../../../lib/format'
+import { TYPE_PHOTO } from '../../../lib/garmentPhotos'
 import {
   AGE_GROUPS,
   CONDITIONS,
@@ -12,20 +13,6 @@ import {
 } from '../../../lib/options'
 import type { ClothingType } from '../../../types'
 import { StepIntro, type DonateStepProps } from './shared'
-
-/** Garment photography per clothing type (one image each, cropped from the category reference sheet). */
-const TYPE_PHOTO: Record<ClothingType, string> = {
-  Shirt: '/assets/category-shirt.jpg',
-  'T-shirt': '/assets/category-tshirt.jpg',
-  Trousers: '/assets/category-trousers.jpg',
-  Jeans: '/assets/category-jeans.jpg',
-  Jacket: '/assets/category-jacket.jpg',
-  Sweater: '/assets/category-sweater.jpg',
-  Dress: '/assets/category-dress.jpg',
-  Saree: '/assets/category-saree.jpg',
-  Kurta: '/assets/category-kurta.jpg',
-  Other: '/assets/category-other.jpg',
-}
 
 /** Garment-card radio grid for the clothing type — same data, photographic presentation. */
 function GarmentPicker({

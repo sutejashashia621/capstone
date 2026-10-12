@@ -1,6 +1,7 @@
 import { ArrowRight, CaretRight, TShirt } from '@phosphor-icons/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { GarmentThumbs } from '../../components/donation/GarmentThumbs'
 import { StatusBadge } from '../../components/donation/StatusDisplay'
 import { CountUp } from '../../components/bits/CountUp'
 import { GarmentIcon, type GarmentIconName } from '../../components/brand/GarmentIcon'
@@ -11,10 +12,11 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { DonationRowSkeleton, Skeleton } from '../../components/ui/Skeleton'
 import { formatDate, formatLongDate, pluralise } from '../../lib/format'
+import { typesOf } from '../../lib/garmentPhotos'
 import { usePageTitle } from '../../lib/hooks'
 import { listEntranceStyle } from '../../lib/style'
 import { api } from '../../services'
-import type { ClothingType, Donation, DonationStats } from '../../types'
+import type { Donation, DonationStats } from '../../types'
 
 function computeStats(donations: Donation[]): DonationStats {
   const pending = donations.filter((d) => d.status !== 'Delivered').length
@@ -29,10 +31,6 @@ function itemSummary(donation: Donation): string {
   const quantity = donation.items.reduce((sum, item) => sum + item.quantity, 0)
   const types = [...new Set(donation.items.map((item) => item.type))].slice(0, 3).join(', ')
   return `${quantity} ${pluralise(quantity, 'item')} · ${types}`
-}
-
-function iconFor(type: ClothingType | undefined): GarmentIconName {
-  return type ?? 'Other'
 }
 
 const STAT_CELLS: { label: string; icon: GarmentIconName; pick: (stats: DonationStats) => number }[] = [
@@ -164,18 +162,7 @@ export function DashboardPage() {
                     className="rb-item group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-paper"
                     style={listEntranceStyle(index)}
                   >
-                    {donation.images[0] ? (
-                      <img
-                        src={donation.images[0]}
-                        alt=""
-                        loading="lazy"
-                        className="size-12 shrink-0 rounded-xl border border-sand/70 bg-paper object-cover object-top"
-                      />
-                    ) : (
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-sand/70 bg-paper text-brand-800 transition-colors group-hover:border-brand-300">
-                        <GarmentIcon name={iconFor(donation.items[0]?.type)} className="size-7" />
-                      </span>
-                    )}
+                    <GarmentThumbs types={typesOf(donation)} />
                     <div className="min-w-0 flex-1">
                       <p className="font-mono text-sm text-zinc-900">{donation.id}</p>
                       <p className="mt-0.5 truncate text-xs text-zinc-500">

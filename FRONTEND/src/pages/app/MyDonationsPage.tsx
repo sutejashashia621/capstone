@@ -1,8 +1,8 @@
 import { CaretRight, Funnel, TShirt } from '@phosphor-icons/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { GarmentThumbs } from '../../components/donation/GarmentThumbs'
 import { StatusBadge } from '../../components/donation/StatusDisplay'
-import { GarmentIcon } from '../../components/brand/GarmentIcon'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Alert } from '../../components/ui/Alert'
@@ -10,6 +10,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Panel } from '../../components/ui/Panel'
 import { DonationRowSkeleton } from '../../components/ui/Skeleton'
 import { cn, formatDate, pluralise } from '../../lib/format'
+import { typesOf } from '../../lib/garmentPhotos'
 import { usePageTitle } from '../../lib/hooks'
 import { listEntranceStyle } from '../../lib/style'
 import { api } from '../../services'
@@ -20,7 +21,7 @@ type Filter = 'All' | 'Active' | 'Delivered'
 const FILTERS: Filter[] = ['All', 'Active', 'Delivered']
 
 function categoriesOf(donation: Donation): string {
-  return [...new Set(donation.items.map((item) => item.type))].join(', ')
+  return typesOf(donation).join(', ')
 }
 
 function matchesFilter(donation: Donation, filter: Filter): boolean {
@@ -125,9 +126,7 @@ export function MyDonationsPage() {
                 className="rb-item group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-paper sm:px-6"
                 style={listEntranceStyle(index)}
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-sand/70 bg-paper text-brand-800 transition-colors group-hover:border-brand-300">
-                  <GarmentIcon name={donation.items[0]?.type ?? 'Other'} className="size-7" />
-                </span>
+                <GarmentThumbs types={typesOf(donation)} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-mono text-sm text-zinc-900">{donation.id}</span>
