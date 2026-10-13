@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextField, TextareaField } from '../../components/ui/Field'
-import { api } from '../../services'
+import { api, isMockApi } from '../../services'
 import { usePageTitle } from '../../lib/hooks'
 import { hasErrors, validateContact, type Errors } from '../../lib/validation'
 import type { ContactInput } from '../../types'
@@ -87,8 +87,9 @@ export function ContactPage() {
                     Message received.
                   </h2>
                   <p className="mt-2 max-w-md text-sm leading-6 text-zinc-600">
-                    Your message is logged under the reference below. In this prototype nothing is
-                    emailed — the confirmation demonstrates what a real submission would return.
+                    {isMockApi
+                      ? 'Your message is logged under the reference below. In this prototype nothing is emailed — the confirmation demonstrates what a real submission would return.'
+                      : 'Your message has been saved under the reference below. Please quote it if you follow up.'}
                   </p>
                   <p className="mt-5 inline-block rounded-xl border border-brand-200 bg-white px-4 py-2.5 font-mono text-sm text-brand-800">
                     {reference}

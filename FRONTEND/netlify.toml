@@ -5,6 +5,15 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Real-backend mode (VITE_API_MODE=http): forward /api/* to the separately hosted backend so the browser
+# talks to a single origin (first-party session cookie, private photos render). Uncomment, set your
+# backend host, and keep it ABOVE the SPA fallback below. See README "Using the real backend".
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR-BACKEND-HOST/api/:splat"
+#   status = 200
+#   force = true
+
 # SPA fallback so React Router works on deep links after deployment.
 [[redirects]]
   from = "/*"

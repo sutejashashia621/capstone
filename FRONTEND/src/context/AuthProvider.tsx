@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api } from '../services'
+import { api, onSessionExpired } from '../services'
 import type { LoginInput, ProfileInput, SignupInput, User } from '../types'
 import { AuthContext } from './auth-context'
 
@@ -14,15 +14,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
-    api.getCurrentUser().then((current) => {
-      if (cancelled) return
-      setUser(current)
-      setLoading(false)
-    })
+    api
+      .getCurrentUser()
+      .then((current) => {
+        if (cancelled) return
+        setUser(current)
+        setLoading(false)
+      })
+      .catch(() => {
+        // The backend could not be reached: show the signed-out screens (where a login attempt
+        // will report the real problem) instead of an endless loading splash.
+        if (cancelled) return
+        setUser(null)
+        setLoading(false)
+      })
     return () => {
       cancelled = true
     }
   }, [])
+
+  // The server ended the session (expired, revoked, password changed elsewhere): drop the user,
+  // and RequireAuth sends them to the login page.
+  useEffect(() => onSessionExpired(() => setUser(null)), [])
 
   const login = useCallback(async (input: LoginInput) => {
     const account = await api.login(input)

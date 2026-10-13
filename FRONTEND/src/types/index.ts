@@ -80,6 +80,22 @@ export interface StatusEvent {
   note?: string
 }
 
+/** A donor's contact details. Only ever present in responses to pickup staff and admins. */
+export interface DonorContact {
+  fullName: string
+  phone: string
+}
+
+/**
+ * What the signed-in staff member may do next with a donation, decided by the server.
+ * `status` is the next stage; `permitted` says whether THIS user's role may perform it.
+ * `null` once the donation is delivered. Absent for donors.
+ */
+export interface NextAction {
+  status: DonationStatus
+  permitted: boolean
+}
+
 export interface Donation {
   id: string
   userId: string
@@ -92,6 +108,28 @@ export interface Donation {
   status: DonationStatus
   timeline: StatusEvent[]
   notes?: string
+  /** Staff/admin responses only. */
+  donor?: DonorContact
+  /** Staff/admin responses only. */
+  nextAction?: NextAction | null
+}
+
+export interface StaffDonationFilter {
+  status?: DonationStatus
+  /** 1-100; the server defaults to 50. */
+  limit?: number
+}
+
+/** The operations worklist: matching donations (oldest first), the full match count, and per-status totals. */
+export interface StaffDonationList {
+  donations: Donation[]
+  total: number
+  counts: Record<DonationStatus, number>
+}
+
+export interface AdvanceDetails {
+  /** Required when the next stage is "Delivered"; recorded in that event's note. */
+  recipientOrganisation?: string
 }
 
 export interface DonationDraft {

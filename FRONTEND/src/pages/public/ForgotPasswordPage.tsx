@@ -1,7 +1,7 @@
 import { ArrowLeft, EnvelopeSimple } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../../services'
+import { api, isMockApi } from '../../services'
 import { usePageTitle } from '../../lib/hooks'
 import { isValidEmail } from '../../lib/validation'
 import { Alert } from '../../components/ui/Alert'
@@ -52,8 +52,9 @@ export function ForgotPasswordPage() {
         </p>
 
         <Alert tone="info" title="Prototype note" className="mt-6">
-          This frontend does not send real emails. The reset flow is simulated so the interface can
-          be demonstrated end to end.
+          {isMockApi
+            ? 'This frontend does not send real emails. The reset flow is simulated so the interface can be demonstrated end to end.'
+            : 'Reset links are delivered by email once an email service is configured for this deployment. Until then no email is sent.'}
         </Alert>
 
         <div className="mt-7 flex flex-col gap-3">

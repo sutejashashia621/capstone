@@ -12,7 +12,7 @@ import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
 import { INDIAN_STATES } from '../../lib/options'
 import { hasErrors, isValidEmail, validateAddress } from '../../lib/validation'
-import { api } from '../../services'
+import { api, isMockApi } from '../../services'
 import type { Address, ProfileInput } from '../../types'
 
 const EMPTY_ADDRESS: Address = { house: '', area: '', city: '', state: '', pincode: '' }
@@ -146,7 +146,7 @@ export function ProfilePage() {
           <form onSubmit={handleProfileSubmit} noValidate className="mt-6 flex flex-col gap-5">
             {saved ? (
               <Alert tone="success" title="Profile saved" onDismiss={() => setSaved(false)}>
-                Your details have been updated in this browser.
+                {isMockApi ? 'Your details have been updated in this browser.' : 'Your details have been updated.'}
               </Alert>
             ) : null}
             {profileError ? (
@@ -348,8 +348,9 @@ export function ProfilePage() {
               recipient organisations.
             </p>
             <p className="mt-3 rounded-xl border border-sand/70 bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
-              In this prototype, profile data and the mock password are stored in this browser's
-              local storage. Nothing is transmitted anywhere.
+              {isMockApi
+                ? "In this prototype, profile data and the mock password are stored in this browser's local storage. Nothing is transmitted anywhere."
+                : 'Your profile is stored on the Rewoven server. Your password is kept only as a salted hash and cannot be read back.'}
             </p>
           </Panel>
         </div>

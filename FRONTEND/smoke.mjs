@@ -84,20 +84,18 @@ try {
     filtered.includes('don-1004') && !filtered.includes('don-1001'),
   )
 
-  // 6. Donation details + prototype status advance
+  // 6. Donation details: a donor sees the timeline but is not offered a status control
   await page.goto(BASE + '/app/donations/DON-1004', { waitUntil: 'networkidle' })
   await waitForMain(page, 'status timeline')
   const before = await main(page)
   check('details renders timeline', before.includes('status timeline') && before.includes('pickup'))
-  const advance = page.locator('button:has-text("advance to next stage")')
-  if (await advance.count()) {
-    await advance.click()
-    await page.waitForTimeout(600)
-    const after = await main(page)
-    check('advance moves status to Verified', after.includes('verified') && after !== before)
-  } else {
-    check('advance moves status to Verified', false, 'button missing')
-  }
+  check('a donor is not offered the staff-only status control', (await page.locator('button:has-text("advance to next stage")').count()) === 0)
+  check('a donor sees no donor-contact panel', !before.includes('contact details are shown to pickup staff'))
+  check(
+    'a donor has no Operations menu item (and the menu itself is present, so this is not vacuous)',
+    (await page.locator('nav[aria-label="Dashboard"] a:has-text("My Donations")').count()) > 0 &&
+      (await page.locator('nav[aria-label="Dashboard"] a:has-text("Operations")').count()) === 0,
+  )
 
   // 7. Donate flow end to end
   await page.goto(BASE + '/app/donate', { waitUntil: 'networkidle' })
@@ -145,6 +143,31 @@ try {
   await page.click('button:has-text("Save changes")')
   await waitForMain(page, 'profile saved')
   check('profile saves', (await main(page)).includes('profile saved'))
+
+  // 8b. Operations (mock mode): an administrator sees every donor's donations and can verify one
+  await page.click('button:has-text("Logout")')
+  await page.waitForTimeout(500)
+  await page.goto(BASE + '/login', { waitUntil: 'networkidle' })
+  await page.fill('#login-email', 'admin@rewoven.demo')
+  await page.fill('input[type=password]', 'admin1234')
+  await page.click('button[type=submit]')
+  await page.waitForURL('**/app', { timeout: 8000 })
+  await page.waitForSelector('nav[aria-label="Dashboard"] a:has-text("My Donations")', { timeout: 5000 }).catch(() => {})
+  check('an administrator sees the Operations menu item', (await page.locator('nav[aria-label="Dashboard"] a:has-text("Operations")').count()) > 0)
+  await page.goto(BASE + '/app/operations', { waitUntil: 'networkidle' })
+  await waitForMain(page, 'don-1004')
+  const ops = await main(page)
+  check('operations lists all donors’ donations with donor contact', ops.includes('don-1001') && ops.includes('don-1004') && ops.includes('meera iyer'))
+  await page.click('button:has-text("Submitted")')
+  await page.waitForTimeout(400)
+  const queue = await main(page)
+  check('stage filter narrows the queue', queue.includes('don-1004') && !queue.includes('don-1001'))
+  await page.goto(BASE + '/app/donations/DON-1004', { waitUntil: 'networkidle' })
+  await waitForMain(page, 'status timeline')
+  check('an administrator sees the donor contact panel', (await main(page)).includes('meera iyer'))
+  await page.click('button:has-text("advance to next stage")')
+  await page.waitForTimeout(600)
+  check('the administrator can verify the donation', (await main(page)).includes('item list and photos reviewed'))
 
   // 9. 404
   await page.goto(BASE + '/totally-unknown', { waitUntil: 'networkidle' })

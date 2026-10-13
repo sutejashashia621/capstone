@@ -8,7 +8,7 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { formatAddress, formatDateOnly, pluralise } from '../../lib/format'
 import { STATUS_DESCRIPTIONS } from '../../lib/options'
 import { usePageTitle } from '../../lib/hooks'
-import { api } from '../../services'
+import { api, isMockApi } from '../../services'
 import type { Donation } from '../../types'
 
 export function DonationConfirmationPage() {
@@ -136,7 +136,7 @@ export function DonationConfirmationPage() {
 
       <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-zinc-400">
         <Spinner className="size-3.5" weight="regular" aria-hidden="true" />
-        Prototype: this donation lives in your browser storage only.
+        {isMockApi ? 'Prototype: this donation lives in your browser storage only.' : 'Saved to your account. Track its progress from your dashboard.'}
       </p>
     </div>
   )

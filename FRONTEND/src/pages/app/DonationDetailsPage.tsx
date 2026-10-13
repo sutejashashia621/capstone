@@ -1,4 +1,4 @@
-import { ArrowRight, LockKey, MapPin, Truck } from '@phosphor-icons/react'
+import { ArrowRight, LockKey, MapPin, Truck, UserCircle } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { StatusTimeline } from '../../components/donation/StatusDisplay'
@@ -10,10 +10,12 @@ import { Alert } from '../../components/ui/Alert'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Panel } from '../../components/ui/Panel'
+import { TextField } from '../../components/ui/Field'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { formatAddress, formatDateOnly, pluralise } from '../../lib/format'
 import { STATUS_DESCRIPTIONS } from '../../lib/options'
 import { usePageTitle } from '../../lib/hooks'
+import { RECIPIENT_MAX, validateRecipientOrganisation } from '../../lib/operations'
 import { api } from '../../services'
 import type { ClothingItem, ClothingType, Donation, Gender } from '../../types'
 
@@ -112,6 +114,8 @@ export function DonationDetailsPage() {
   const [record, setRecord] = useState<{ id: string; donation: Donation | null } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [advancing, setAdvancing] = useState(false)
+  const [recipient, setRecipient] = useState('')
+  const [recipientError, setRecipientError] = useState<string | undefined>()
 
   const load = useCallback(() => {
     api
@@ -130,9 +134,17 @@ export function DonationDetailsPage() {
 
   const advance = async () => {
     setActionError(null)
+    // Delivery needs the recipient organisation. (The server checks it too; this just saves a round trip.)
+    const needsRecipient = donation?.nextAction?.status === 'Delivered'
+    if (needsRecipient) {
+      const problem = validateRecipientOrganisation(recipient)
+      setRecipientError(problem)
+      if (problem) return
+    }
     setAdvancing(true)
     try {
-      const updated = await api.advanceDonationStatus(id)
+      const updated = await api.advanceDonationStatus(id, needsRecipient ? { recipientOrganisation: recipient } : undefined)
+      setRecipient('')
       setRecord({ id, donation: updated })
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not update the status.')
@@ -173,7 +185,7 @@ export function DonationDetailsPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        back={{ to: '/app/donations', label: 'Back to My Donations' }}
+        back={donation.donor ? { to: '/app/operations', label: 'Back to Operations' } : { to: '/app/donations', label: 'Back to My Donations' }}
         title="Donation Details"
         description={
           <span className="font-mono text-[0.6875rem] uppercase tracking-[0.16em]">
@@ -251,6 +263,25 @@ export function DonationDetailsPage() {
         </div>
 
         <div className="flex flex-col gap-6">
+          {donation.donor ? (
+            <Panel className="p-5 sm:p-6">
+              <h2 className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
+                <UserCircle className="size-4 text-brand-600" weight="regular" aria-hidden="true" />
+                Donor
+              </h2>
+              <p className="mt-3 text-sm font-medium text-zinc-900">{donation.donor.fullName}</p>
+              <p className="mt-1 text-sm text-zinc-700">
+                <a href={`tel:${donation.donor.phone.replace(/[^+\d]/g, '')}`} className="underline-offset-4 hover:underline">
+                  {donation.donor.phone}
+                </a>
+              </p>
+              <p className="mt-4 flex items-start gap-2.5 rounded-xl bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
+                <LockKey className="mt-0.5 size-3.5 shrink-0 text-brand-600" weight="regular" aria-hidden="true" />
+                Contact details are shown to pickup staff and administrators only, to arrange this pickup.
+              </p>
+            </Panel>
+          ) : null}
+
           <Panel className="order-last p-5 sm:p-6">
             <h2 className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
               <MapPin className="size-4 text-brand-600" weight="regular" aria-hidden="true" />
@@ -301,8 +332,26 @@ export function DonationDetailsPage() {
                 </Alert>
               ) : null}
 
-              {!complete ? (
+              {!complete && donation.nextAction?.permitted ? (
                 <div className="mt-5 border-t border-dashed border-sand pt-4">
+                  {donation.nextAction.status === 'Delivered' ? (
+                    <div className="mb-4">
+                      <TextField
+                        id="recipient-organisation"
+                        label="Recipient organisation"
+                        hint="Who received this donation? It is recorded in the timeline."
+                        value={recipient}
+                        onChange={(event) => {
+                          setRecipient(event.target.value)
+                          setRecipientError(undefined)
+                        }}
+                        error={recipientError}
+                        maxLength={RECIPIENT_MAX}
+                        autoComplete="off"
+                        required
+                      />
+                    </div>
+                  ) : null}
                   <Button
                     variant="secondary"
                     size="sm"
@@ -310,13 +359,17 @@ export function DonationDetailsPage() {
                     onClick={advance}
                     leadingIcon={<ArrowRight className="size-4" weight="regular" aria-hidden="true" />}
                   >
-                    {advancing ? 'Updating…' : 'Prototype: advance to next stage'}
+                    {advancing ? 'Updating…' : 'Advance to next stage'}
                   </Button>
                   <p className="mt-2 text-xs leading-5 text-zinc-400">
-                    Demo control — simulates the next status update a real backend would send.
+                    Next stage: {donation.nextAction.status}. Staff action: you are allowed to perform this step.
                   </p>
                 </div>
-              ) : (
+              ) : !complete && donation.nextAction ? (
+                <p className="mt-5 border-t border-dashed border-sand pt-4 text-sm text-zinc-500">
+                  Next stage: {donation.nextAction.status}. Your role cannot perform this step.
+                </p>
+              ) : complete ? (
                 <p className="mt-5 border-t border-dashed border-sand pt-4 text-sm text-zinc-500">
                   This donation has completed its journey.{' '}
                   <Link to="/app/donate" className="font-medium text-brand-700 underline-offset-4 hover:underline">
@@ -324,7 +377,7 @@ export function DonationDetailsPage() {
                   </Link>
                   .
                 </p>
-              )}
+              ) : null}
             </Panel>
           </Reveal>
 

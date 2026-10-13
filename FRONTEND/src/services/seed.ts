@@ -6,6 +6,12 @@ export const DEMO_CREDENTIALS = {
   password: 'demo1234',
 }
 
+/** Mock-mode operations accounts; the real backend's dev seed has the same two (BACKEND/scripts/seed.ts). */
+export const DEMO_OPERATIONS_ACCOUNTS = [
+  { email: 'admin@rewoven.demo', password: 'admin1234', fullName: 'Rewoven Admin', phone: '+91 98000 00001', role: 'admin' },
+  { email: 'staff@rewoven.demo', password: 'staff1234', fullName: 'Rewoven Pickup Staff', phone: '+91 98000 00002', role: 'pickup_staff' },
+] as const
+
 export interface SeedUser extends User {
   password: string
 }
@@ -186,7 +192,18 @@ export function buildSeedData(): { users: SeedUser[]; donations: Donation[] } {
     },
   ]
 
-  return { users: [demoUser], donations }
+  const operations: SeedUser[] = DEMO_OPERATIONS_ACCOUNTS.map((account, index) => ({
+    id: `usr_demo_ops_${index + 1}`,
+    fullName: account.fullName,
+    email: account.email,
+    phone: account.phone,
+    role: account.role,
+    defaultAddress: null,
+    createdAt: daysAgo(70),
+    password: account.password,
+  }))
+
+  return { users: [demoUser, ...operations], donations }
 }
 
 /** Called once per browser so the demo account always has history to show. */

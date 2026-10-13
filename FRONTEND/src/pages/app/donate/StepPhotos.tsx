@@ -1,10 +1,13 @@
 import { PhotoUploader } from '../../../components/donation/PhotoUploader'
+import { isMockApi } from '../../../services'
 import { StepIntro, type DonateStepProps } from './shared'
 
 const TIPS = [
   'Use daylight so colours and stains are visible.',
   'One wide shot of the whole batch, plus a close-up of any damage.',
-  'Photos stay on this device — nothing is uploaded to a server.',
+  isMockApi
+    ? 'Photos stay on this device — nothing is uploaded to a server.'
+    : 'Photos are uploaded privately when you submit. Only you and the Rewoven pickup team can see them.',
 ]
 
 export function StepPhotos({ draft, errors, update }: DonateStepProps) {

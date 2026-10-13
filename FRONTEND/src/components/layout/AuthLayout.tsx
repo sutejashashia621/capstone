@@ -1,6 +1,7 @@
 import { ArrowLeft } from '@phosphor-icons/react'
 import { Link, Outlet } from 'react-router-dom'
 import { Logo } from '../brand/Logo'
+import { isMockApi } from '../../services'
 
 const PROMISES = [
   { index: '01', title: 'List what you have', text: 'Add clothing, photos and a pickup address.' },
@@ -46,7 +47,7 @@ export function AuthLayout() {
           </h2>
           <p className="mt-5 max-w-sm text-base leading-7 text-white/70">
             Rewoven keeps the whole journey in one place: what you donated, when it gets picked up,
-            and where it ends up. This prototype runs entirely in your browser.
+            and where it ends up.{isMockApi ? ' This prototype runs entirely in your browser.' : ''}
           </p>
         </div>
 
@@ -63,7 +64,7 @@ export function AuthLayout() {
         </ol>
 
         <p className="relative font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-white/45">
-          Prototype — no emails are sent, no data leaves this device
+          {isMockApi ? 'Prototype — no emails are sent, no data leaves this device' : 'Capstone prototype — your data is stored on the Rewoven server'}
         </p>
       </aside>
     </div>

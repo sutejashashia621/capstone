@@ -1,17 +1,23 @@
 import { STORAGE_KEYS, readJson, readSession, removeKey, removeSession, writeJson, writeSession } from '../lib/storage'
 import { isValidEmail } from '../lib/validation'
 import { STATUS_ORDER } from '../lib/options'
+import { cleanRecipientOrganisation, validateRecipientOrganisation } from '../lib/operations'
 import type {
+  AdvanceDetails,
   ChangePasswordInput,
   ContactInput,
   CreateDonationInput,
   Donation,
+  DonationStatus,
   ProfileInput,
+  Role,
+  StaffDonationFilter,
+  StaffDonationList,
   StatusEvent,
   User,
 } from '../types'
 import { ApiError, type RewovenApi } from './api'
-import { seedIfNeeded } from './seed'
+import { DEMO_OPERATIONS_ACCOUNTS, seedIfNeeded } from './seed'
 
 /** Mock-only user record. The password field never leaves this module. */
 interface StoredUser extends User {
@@ -32,9 +38,56 @@ function sanitize(user: StoredUser): User {
   return rest
 }
 
+/**
+ * Mirrors the backend's role split (BACKEND/src/modules/donations/transitions.ts) so mock mode
+ * behaves like the real thing. This is mock-only; the real UI asks the server (`nextAction`).
+ */
+const MOCK_ROLES_FOR_TARGET: Record<DonationStatus, readonly Role[]> = {
+  Submitted: [],
+  Verified: ['admin'],
+  'Pickup Assigned': ['admin'],
+  'Picked Up': ['pickup_staff', 'admin'],
+  Delivered: ['pickup_staff', 'admin'],
+}
+
+const isStaffRole = (role: Role): boolean => role === 'pickup_staff' || role === 'admin'
+
+function mockNextAction(status: DonationStatus, role: Role): { status: DonationStatus; permitted: boolean } | null {
+  const next = STATUS_ORDER[STATUS_ORDER.indexOf(status) + 1]
+  return next ? { status: next, permitted: MOCK_ROLES_FOR_TARGET[next].includes(role) } : null
+}
+
+/** Donor contact and next action are added for staff viewers only, exactly like the real API. */
+function present(donation: Donation, viewer: StoredUser, users: StoredUser[]): Donation {
+  const { donor: _donor, nextAction: _next, ...plain } = donation
+  if (!isStaffRole(viewer.role)) return plain
+  const owner = users.find((u) => u.id === donation.userId)
+  return {
+    ...plain,
+    donor: { fullName: owner?.fullName ?? 'Unknown donor', phone: owner?.phone ?? '' },
+    nextAction: mockNextAction(donation.status, viewer.role),
+  }
+}
+
 function loadUsers(): StoredUser[] {
   seedIfNeeded()
-  return readJson<StoredUser[]>(STORAGE_KEYS.users, [])
+  const users = readJson<StoredUser[]>(STORAGE_KEYS.users, [])
+  // Browsers seeded before the operations accounts existed get them added, without touching anything else.
+  const missing = DEMO_OPERATIONS_ACCOUNTS.filter((account) => !users.some((u) => u.email === account.email))
+  if (missing.length === 0) return users
+  const added: StoredUser[] = missing.map((account, index) => ({
+    id: `usr_demo_ops_${users.length + index + 1}`,
+    fullName: account.fullName,
+    email: account.email,
+    phone: account.phone,
+    role: account.role,
+    defaultAddress: null,
+    createdAt: new Date().toISOString(),
+    password: account.password,
+  }))
+  const merged = [...users, ...added]
+  writeJson(STORAGE_KEYS.users, merged)
+  return merged
 }
 
 function saveUsers(users: StoredUser[]): void {
@@ -196,17 +249,20 @@ export const mockApi: RewovenApi = {
   async getDonations() {
     await delay()
     const user = requireUser()
+    const users = loadUsers()
     return loadDonations()
       .filter((d) => d.userId === user.id)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((d) => present(d, user, users))
   },
 
   async getDonation(id: string) {
     await delay()
     const user = requireUser()
     const donation = loadDonations().find((d) => d.id === id)
-    if (!donation || donation.userId !== user.id) return null
-    return donation
+    // Owners, and pickup staff / admins (like the real API); nobody else.
+    if (!donation || (donation.userId !== user.id && !isStaffRole(user.role))) return null
+    return present(donation, user, loadUsers())
   },
 
   async createDonation(input: CreateDonationInput) {
@@ -227,35 +283,58 @@ export const mockApi: RewovenApi = {
     }
     donations.push(donation)
     saveDonations(donations)
-    return donation
+    return present(donation, user, loadUsers())
   },
 
-  async advanceDonationStatus(id: string) {
+  async advanceDonationStatus(id: string, details?: AdvanceDetails) {
     await delay()
     const user = requireUser()
+    // Same order of checks as the real API: the role first, then the donation, then the step.
+    if (!isStaffRole(user.role)) throw new ApiError('forbidden', 'You do not have permission to do that.')
     const donations = loadDonations()
-    const index = donations.findIndex((d) => d.id === id && d.userId === user.id)
+    const index = donations.findIndex((d) => d.id === id)
     if (index < 0) throw new ApiError('not_found', 'This donation could not be found.')
 
     const donation = donations[index]
-    const position = STATUS_ORDER.indexOf(donation.status)
-    if (position >= STATUS_ORDER.length - 1) return donation
+    const action = mockNextAction(donation.status, user.role)
+    if (!action) return present(donation, user, loadUsers())
+    if (!action.permitted) throw new ApiError('forbidden', 'You do not have permission to do that.')
 
-    const next = STATUS_ORDER[position + 1]
-    const notes: Record<string, string> = {
+    const next = action.status
+    let note = {
       Verified: 'Item list and photos reviewed.',
       'Pickup Assigned': 'Pickup slot reserved for your address.',
       'Picked Up': 'Collected and moved to the sorting centre.',
-      Delivered: 'Sample record — handed to a recipient organisation.',
+      Delivered: '',
+    }[next as 'Verified' | 'Pickup Assigned' | 'Picked Up' | 'Delivered']
+    if (next === 'Delivered') {
+      const recipient = details?.recipientOrganisation ?? ''
+      const problem = validateRecipientOrganisation(recipient)
+      if (problem) throw new ApiError('validation', problem, { recipientOrganisation: problem })
+      note = `Delivered to ${cleanRecipientOrganisation(recipient)}`
     }
     const updated: Donation = {
       ...donation,
       status: next,
-      timeline: [...donation.timeline, makeEvent(next, notes[next] ?? 'Status updated.')],
+      timeline: [...donation.timeline, makeEvent(next, note || 'Status updated.')],
     }
     donations[index] = updated
     saveDonations(donations)
-    return updated
+    return present(updated, user, loadUsers())
+  },
+
+  async listStaffDonations(filter: StaffDonationFilter = {}) {
+    await delay()
+    const user = requireUser()
+    if (!isStaffRole(user.role)) throw new ApiError('forbidden', 'You do not have permission to do that.')
+    const users = loadUsers()
+    const all = loadDonations()
+    const matching = all
+      .filter((d) => !filter.status || d.status === filter.status)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+    const limit = Math.min(Math.max(filter.limit ?? 50, 1), 100)
+    const counts = Object.fromEntries(STATUS_ORDER.map((status) => [status, all.filter((d) => d.status === status).length])) as StaffDonationList['counts']
+    return { donations: matching.slice(0, limit).map((d) => present(d, user, users)), total: matching.length, counts }
   },
 
   async submitContact(input: ContactInput) {

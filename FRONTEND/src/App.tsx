@@ -4,6 +4,8 @@ import { AppShell } from './components/layout/AppShell'
 import { AuthLayout } from './components/layout/AuthLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { RequireAuth } from './components/layout/RequireAuth'
+import { RequireRole } from './components/layout/RequireRole'
+import { OPERATIONS_ROLES } from './lib/operations'
 
 const HomePage = lazy(() =>
   import('./pages/public/HomePage').then((m) => ({ default: m.HomePage })),
@@ -46,6 +48,9 @@ const DonationDetailsPage = lazy(() =>
 )
 const MyDonationsPage = lazy(() =>
   import('./pages/app/MyDonationsPage').then((m) => ({ default: m.MyDonationsPage })),
+)
+const OperationsPage = lazy(() =>
+  import('./pages/app/OperationsPage').then((m) => ({ default: m.OperationsPage })),
 )
 const ProfilePage = lazy(() =>
   import('./pages/app/ProfilePage').then((m) => ({ default: m.ProfilePage })),
@@ -95,6 +100,14 @@ export default function App() {
         <Route path="donate/confirmation/:id" element={<Page><DonationConfirmationPage /></Page>} />
         <Route path="donations" element={<Page><MyDonationsPage /></Page>} />
         <Route path="donations/:id" element={<Page><DonationDetailsPage /></Page>} />
+        <Route
+          path="operations"
+          element={
+            <RequireRole roles={OPERATIONS_ROLES}>
+              <Page><OperationsPage /></Page>
+            </RequireRole>
+          }
+        />
         <Route path="profile" element={<Page><ProfilePage /></Page>} />
       </Route>
     </Routes>

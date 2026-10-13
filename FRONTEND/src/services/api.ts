@@ -1,4 +1,5 @@
 import type {
+  AdvanceDetails,
   ChangePasswordInput,
   ContactInput,
   CreateDonationInput,
@@ -6,6 +7,8 @@ import type {
   LoginInput,
   ProfileInput,
   SignupInput,
+  StaffDonationFilter,
+  StaffDonationList,
   User,
 } from '../types'
 
@@ -15,14 +18,26 @@ export type ApiErrorCode =
   | 'not_found'
   | 'storage_full'
   | 'validation'
+  // Added for the real backend (the mock never raises these):
+  | 'unauthenticated'
+  | 'forbidden'
+  | 'rate_limited'
+  | 'conflict'
+  | 'invalid_transition'
+  | 'invalid_token'
+  | 'network'
+  | 'server'
 
 export class ApiError extends Error {
   code: ApiErrorCode
+  /** Per-field messages from the backend's validation errors, keyed like "pickup.address.pincode". */
+  fieldErrors: Record<string, string> | undefined
 
-  constructor(code: ApiErrorCode, message: string) {
+  constructor(code: ApiErrorCode, message: string, fieldErrors?: Record<string, string>) {
     super(message)
     this.name = 'ApiError'
     this.code = code
+    this.fieldErrors = fieldErrors
   }
 }
 
@@ -43,7 +58,10 @@ export interface RewovenApi {
   getDonations(): Promise<Donation[]>
   getDonation(id: string): Promise<Donation | null>
   createDonation(input: CreateDonationInput): Promise<Donation>
-  advanceDonationStatus(id: string): Promise<Donation>
+  /** Pickup staff / admins only (the server enforces it). "Delivered" needs `details.recipientOrganisation`. */
+  advanceDonationStatus(id: string, details?: AdvanceDetails): Promise<Donation>
+  /** Pickup staff / admins only: every donor's donations, oldest first. */
+  listStaffDonations(filter?: StaffDonationFilter): Promise<StaffDonationList>
 
   submitContact(input: ContactInput): Promise<{ reference: string }>
 }

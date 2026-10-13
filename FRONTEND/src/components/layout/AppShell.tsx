@@ -1,13 +1,17 @@
-import { Bell, List, SignOut, SquaresFour, TShirt, UserCircle, X, ClipboardText } from '@phosphor-icons/react'
+import { Bell, List, ListChecks, SignOut, SquaresFour, TShirt, UserCircle, X, ClipboardText } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
 import { cn, firstName } from '../../lib/format'
+import { OPERATIONS_ROLES, isNavItemVisible } from '../../lib/operations'
+import type { Role } from '../../types'
 import { Logo } from '../brand/Logo'
 import { Avatar } from '../ui/Avatar'
 
-const NAV_ITEMS = [
+const NAV_ITEMS: { to: string; label: string; icon: typeof SquaresFour; end?: boolean; roles?: readonly Role[] }[] = [
   { to: '/app', label: 'Dashboard', icon: SquaresFour, end: true },
+  // Shown to pickup staff and admins only. (A convenience: the server enforces access itself.)
+  { to: '/app/operations', label: 'Operations', icon: ListChecks, roles: OPERATIONS_ROLES },
   { to: '/app/donate', label: 'Donate', icon: TShirt },
   { to: '/app/donations', label: 'My Donations', icon: ClipboardText },
   { to: '/app/profile', label: 'Profile', icon: UserCircle },
@@ -23,7 +27,7 @@ function navItemClass(isActive: boolean): string {
 }
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
@@ -34,7 +38,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <nav aria-label="Dashboard" className="flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => (
+        {NAV_ITEMS.filter((item) => isNavItemVisible(item.roles, user?.role)).map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

@@ -2,6 +2,7 @@ import { Images, Plus, Spinner, Trash, UploadSimple } from '@phosphor-icons/reac
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { fileToDataUrl, isImageFile } from '../../lib/image'
 import { cn } from '../../lib/format'
+import { isMockApi } from '../../services'
 
 const MAX_IMAGES = 6
 
@@ -84,7 +85,7 @@ export function PhotoUploader({ images, onAdd, onRemove, error }: PhotoUploaderP
           </button>
         </p>
         <p className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-zinc-400">
-          JPG, PNG or WebP · up to {MAX_IMAGES} photos · stays in this browser
+          JPG, PNG or WebP · up to {MAX_IMAGES} photos{isMockApi ? ' · stays in this browser' : ''}
         </p>
         <input
           ref={inputRef}

@@ -9,6 +9,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { CheckboxField, TextField } from '../../components/ui/Field'
 import { PasswordField } from '../../components/ui/PasswordField'
+import { isMockApi } from '../../services'
 
 type FormState = SignupInput & { confirm: string; terms: boolean }
 
@@ -153,8 +154,8 @@ export function SignupPage() {
           error={errors.terms}
           label={
             <>
-              I agree to share the details above with Rewoven for donation coordination, and I
-              understand this is a prototype that stores data only in this browser.
+              I agree to share the details above with Rewoven for donation coordination
+              {isMockApi ? ', and I understand this is a prototype that stores data only in this browser.' : '.'}
             </>
           }
         />

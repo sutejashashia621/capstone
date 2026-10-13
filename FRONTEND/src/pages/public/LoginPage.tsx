@@ -1,7 +1,7 @@
 import { ArrowRight } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { DEMO_CREDENTIALS } from '../../services'
+import { DEMO_CREDENTIALS, SHOW_DEMO_LOGIN } from '../../services'
 import { useAuth } from '../../context/auth-context'
 import { usePageTitle } from '../../lib/hooks'
 import { hasErrors, validateLogin, type Errors } from '../../lib/validation'
@@ -123,22 +123,24 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <div className="mt-6 rounded-xl border border-dashed border-sand bg-cream px-4 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
-              Demo account
-            </p>
-            <p className="mt-2 break-all font-mono text-xs text-zinc-700">{DEMO_CREDENTIALS.email}</p>
-            <p className="mt-1 break-all font-mono text-xs text-zinc-700">
-              password · {DEMO_CREDENTIALS.password}
-            </p>
+      {SHOW_DEMO_LOGIN ? (
+        <div className="mt-6 rounded-xl border border-dashed border-sand bg-cream px-4 py-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
+                Demo account
+              </p>
+              <p className="mt-2 break-all font-mono text-xs text-zinc-700">{DEMO_CREDENTIALS.email}</p>
+              <p className="mt-1 break-all font-mono text-xs text-zinc-700">
+                password · {DEMO_CREDENTIALS.password}
+              </p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={useDemo}>
+              Use demo
+            </Button>
           </div>
-          <Button variant="secondary" size="sm" onClick={useDemo}>
-            Use demo
-          </Button>
         </div>
-      </div>
+      ) : null}
 
       <p className="mt-6 text-center text-sm text-zinc-600">
         New here?{' '}

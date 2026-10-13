@@ -26,3 +26,10 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+
+
+# Local database correction scripts
+BACKEND/scripts/dev-timestamp-correction.sql
+
+# Claude local launch configuration
+FRONTEND/.claude/
