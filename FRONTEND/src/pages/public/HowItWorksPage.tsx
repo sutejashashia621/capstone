@@ -2,7 +2,9 @@ import { ArrowRight } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { SectionHeading } from '../../components/ui/SectionHeading'
+import { useAuth } from '../../context/auth-context'
 import { usePageTitle } from '../../lib/hooks'
+import { donateCta } from '../../lib/navigation'
 import { staggerStyle } from '../../lib/style'
 
 const STEPS = [
@@ -71,6 +73,7 @@ const SIDES = [
 
 export function HowItWorksPage() {
   usePageTitle('How it works · Rewoven')
+  const { user } = useAuth()
 
   return (
     <>
@@ -167,8 +170,8 @@ export function HowItWorksPage() {
             description="The prototype runs entirely in your browser — create an account, submit a donation and watch the status trail move."
           />
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link to="/signup" className={buttonClass('primary', 'lg')}>
-              Donate Clothes
+            <Link to={donateCta(user?.role, Boolean(user)).to} className={buttonClass('primary', 'lg')}>
+              {donateCta(user?.role, Boolean(user)).label}
               <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
             </Link>
             <Link to="/contact" className={buttonClass('secondary', 'lg')}>

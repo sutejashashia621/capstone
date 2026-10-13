@@ -5,6 +5,7 @@ import { AuthLayout } from './components/layout/AuthLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { RequireRole } from './components/layout/RequireRole'
+import { DONOR_ROLES } from './lib/navigation'
 import { OPERATIONS_ROLES } from './lib/operations'
 
 const HomePage = lazy(() =>
@@ -96,9 +97,13 @@ export default function App() {
         }
       >
         <Route index element={<Page><DashboardPage /></Page>} />
-        <Route path="donate" element={<Page><DonatePage /></Page>} />
-        <Route path="donate/confirmation/:id" element={<Page><DonationConfirmationPage /></Page>} />
-        <Route path="donations" element={<Page><MyDonationsPage /></Page>} />
+        {/* Donor-only screens: everyone else is sent to their own dashboard. (The backend enforces roles too.) */}
+        <Route path="donate" element={<RequireRole roles={DONOR_ROLES}><Page><DonatePage /></Page></RequireRole>} />
+        <Route
+          path="donate/confirmation/:id"
+          element={<RequireRole roles={DONOR_ROLES}><Page><DonationConfirmationPage /></Page></RequireRole>}
+        />
+        <Route path="donations" element={<RequireRole roles={DONOR_ROLES}><Page><MyDonationsPage /></Page></RequireRole>} />
         <Route path="donations/:id" element={<Page><DonationDetailsPage /></Page>} />
         <Route
           path="operations"

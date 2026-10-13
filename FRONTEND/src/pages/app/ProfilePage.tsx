@@ -8,6 +8,7 @@ import { Panel } from '../../components/ui/Panel'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { SelectField, TextField } from '../../components/ui/Field'
 import { useAuth } from '../../context/auth-context'
+import { accountLabel } from '../../lib/navigation'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
 import { INDIAN_STATES } from '../../lib/options'
@@ -126,7 +127,7 @@ export function ProfilePage() {
         description="Your contact details and default pickup address. Only you can see this information."
         meta={
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
-            Donor account · joined {user ? formatDate(user.createdAt) : '—'}
+            {accountLabel(user?.role)} · joined {user ? formatDate(user.createdAt) : '—'}
           </p>
         }
       />

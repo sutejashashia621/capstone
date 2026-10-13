@@ -13,19 +13,14 @@ import { Alert } from '../../components/ui/Alert'
 import { DonationRowSkeleton, Skeleton } from '../../components/ui/Skeleton'
 import { formatDate, formatLongDate, pluralise } from '../../lib/format'
 import { typesOf } from '../../lib/garmentPhotos'
+import { useAuth } from '../../context/auth-context'
+import { computeDonorStats, dashboardKindFor } from '../../lib/dashboard'
 import { usePageTitle } from '../../lib/hooks'
 import { listEntranceStyle } from '../../lib/style'
 import { api } from '../../services'
 import type { Donation, DonationStats } from '../../types'
-
-function computeStats(donations: Donation[]): DonationStats {
-  const pending = donations.filter((d) => d.status !== 'Delivered').length
-  const completed = donations.filter((d) => d.status === 'Delivered').length
-  const itemsShared = donations
-    .filter((d) => d.status === 'Delivered')
-    .reduce((sum, d) => sum + d.items.reduce((n, item) => n + item.quantity, 0), 0)
-  return { total: donations.length, pendingPickups: pending, completed, itemsShared }
-}
+import { AdminDashboard } from './AdminDashboard'
+import { StaffDashboard } from './StaffDashboard'
 
 function itemSummary(donation: Donation): string {
   const quantity = donation.items.reduce((sum, item) => sum + item.quantity, 0)
@@ -40,7 +35,19 @@ const STAT_CELLS: { label: string; icon: GarmentIconName; pick: (stats: Donation
   { label: 'Items delivered', icon: 'Shirt', pick: (stats) => stats.itemsShared },
 ]
 
+/**
+ * One route, three dashboards: donors see their own donation overview (below, unchanged), pickup
+ * staff see pickups and deliveries, and administrators see operational totals.
+ */
 export function DashboardPage() {
+  const { user } = useAuth()
+  const kind = dashboardKindFor(user?.role)
+  if (kind === 'staff') return <StaffDashboard />
+  if (kind === 'admin') return <AdminDashboard />
+  return <DonorDashboard />
+}
+
+function DonorDashboard() {
   usePageTitle('Dashboard · Rewoven')
 
   const [donations, setDonations] = useState<Donation[] | null>(null)
@@ -64,7 +71,7 @@ export function DashboardPage() {
   }, [load])
 
   const stats = useMemo(
-    () => computeStats(donations ?? []),
+    () => computeDonorStats(donations ?? []),
     [donations],
   )
 

@@ -78,6 +78,8 @@ export interface StatusEvent {
   status: DonationStatus
   at: string
   note?: string
+  /** Only on an administrator's correction: the stage the donation was returned FROM (`status` is where it went). */
+  revertedFrom?: DonationStatus
 }
 
 /** A donor's contact details. Only ever present in responses to pickup staff and admins. */
@@ -112,6 +114,11 @@ export interface Donation {
   donor?: DonorContact
   /** Staff/admin responses only. */
   nextAction?: NextAction | null
+  /**
+   * Staff/admin responses only: the stage the donation could be returned to (`null` at "Submitted").
+   * `permitted` is true for administrators only.
+   */
+  previousAction?: NextAction | null
 }
 
 export interface StaffDonationFilter {
@@ -125,6 +132,12 @@ export interface StaffDonationList {
   donations: Donation[]
   total: number
   counts: Record<DonationStatus, number>
+}
+
+export interface RevertDetails {
+  /** The stage the administrator was looking at. The server refuses the request if the donation has moved since. */
+  expectedStatus: DonationStatus
+  reason?: string
 }
 
 export interface AdvanceDetails {

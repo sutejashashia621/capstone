@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DONATION_STATUSES, type Role } from '../types'
 import {
   OPERATIONS_ROLES, RECIPIENT_MAX, STATUS_FILTERS, canUseOperations, cleanRecipientOrganisation,
-  filterToQuery, isNavItemVisible, validateRecipientOrganisation,
+  filterToQuery, isNavItemVisible, reversalSummary, validateRecipientOrganisation,
 } from './operations'
 
 const ROLES: Role[] = ['donor', 'pickup_staff', 'recipient_org', 'admin']
@@ -56,5 +56,24 @@ describe('recipient organisation validation', () => {
 
   it('tidies whitespace the way the server does', () => {
     expect(cleanRecipientOrganisation('  Asha \t  Foundation \n')).toBe('Asha Foundation')
+  })
+})
+
+describe('the "Return to previous stage" confirmation', () => {
+  it('shows an administrator the current stage and the previous one it would return to', () => {
+    expect(reversalSummary({ status: 'Picked Up', previousAction: { status: 'Pickup Assigned', permitted: true } })).toEqual({ from: 'Picked Up', to: 'Pickup Assigned' })
+    expect(reversalSummary({ status: 'Delivered', previousAction: { status: 'Picked Up', permitted: true } })).toEqual({ from: 'Delivered', to: 'Picked Up' })
+  })
+
+  it('offers nothing to pickup staff (the server says not permitted)', () => {
+    expect(reversalSummary({ status: 'Picked Up', previousAction: { status: 'Pickup Assigned', permitted: false } })).toBeNull()
+  })
+
+  it('offers nothing to donors (the server sends no previousAction)', () => {
+    expect(reversalSummary({ status: 'Verified' })).toBeNull()
+  })
+
+  it('offers nothing at the first stage (the server sends null)', () => {
+    expect(reversalSummary({ status: 'Submitted', previousAction: null })).toBeNull()
   })
 })

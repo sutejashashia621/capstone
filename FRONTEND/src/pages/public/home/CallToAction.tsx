@@ -6,6 +6,7 @@ import { SectionLabel } from '../../../components/ui/SectionLabel'
 import { TornEdge } from '../../../components/brand/TornEdge'
 import { WovenMark } from '../../../components/brand/WovenMark'
 import { buttonClass } from '../../../components/ui/buttonClass'
+import { donateCta } from '../../../lib/navigation'
 
 export function CallToAction() {
   const { user } = useAuth()
@@ -33,8 +34,8 @@ export function CallToAction() {
 
           <Reveal delay={140}>
             <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-              <Link to={user ? '/app/donate' : '/signup'} className={buttonClass('light', 'lg')}>
-                Donate Clothes
+              <Link to={donateCta(user?.role, Boolean(user)).to} className={buttonClass('light', 'lg')}>
+                {donateCta(user?.role, Boolean(user)).label}
                 <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
               </Link>
               <Link to="/how-it-works" className={buttonClass('light-outline', 'lg')}>

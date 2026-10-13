@@ -7,6 +7,7 @@ import WarpText from '../../../components/bits/WarpText'
 import { buttonClass } from '../../../components/ui/buttonClass'
 import { Eyebrow } from '../../../components/ui/SectionHeading'
 import { IMPACT_STATS } from '../../../lib/impact'
+import { donateCta } from '../../../lib/navigation'
 
 export function HeroSection() {
   const { user } = useAuth()
@@ -71,8 +72,8 @@ export function HeroSection() {
             </p>
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-              <Link to={user ? '/app/donate' : '/signup'} className={buttonClass('primary', 'lg')}>
-                Donate Clothes
+              <Link to={donateCta(user?.role, Boolean(user)).to} className={buttonClass('primary', 'lg')}>
+                {donateCta(user?.role, Boolean(user)).label}
                 <ArrowRight className="size-4" weight="regular" aria-hidden="true" />
               </Link>
               <Link

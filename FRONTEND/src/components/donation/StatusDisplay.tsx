@@ -1,5 +1,6 @@
 import { cn, formatDate } from '../../lib/format'
 import { STATUS_DESCRIPTIONS, STATUS_ORDER } from '../../lib/options'
+import { buildTimeline, type TimelineEvent } from '../../lib/timeline'
 import type { DonationStatus } from '../../types'
 
 const STYLES: Record<DonationStatus, string> = {
@@ -43,63 +44,75 @@ export function StatusTimeline({
   timeline,
   status,
 }: {
-  timeline: { status: DonationStatus; at: string; note?: string }[]
+  timeline: TimelineEvent[]
   status: DonationStatus
 }) {
-  const activeIndex = STATUS_ORDER.indexOf(status)
+  const { stages, corrections } = buildTimeline(timeline, status)
 
   return (
-    <ol className="relative">
-      {STATUS_ORDER.map((stage, index) => {
-        const last = index === STATUS_ORDER.length - 1
-        const event = timeline.find((entry) => entry.status === stage)
-        const done = index < activeIndex || (stage === 'Delivered' && status === 'Delivered')
-        const current = index === activeIndex && !done
-        return (
-          <li key={stage} className="relative flex gap-4 pb-6 last:pb-0">
-            {!last ? (
+    <>
+      <ol className="relative">
+        {stages.map(({ stage, state, event }, index) => {
+          const last = index === stages.length - 1
+          const done = state === 'done'
+          const current = state === 'current'
+          return (
+            <li key={stage} className="relative flex gap-4 pb-6 last:pb-0">
+              {!last ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[11px] top-7 h-[calc(100%-1.5rem)] border-l-2 border-dashed border-sand"
+                />
+              ) : null}
               <span
                 aria-hidden="true"
-                className="absolute left-[11px] top-7 h-[calc(100%-1.5rem)] border-l-2 border-dashed border-sand"
-              />
-            ) : null}
-            <span
-              aria-hidden="true"
-              className={cn(
-                'relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[0.625rem]',
-                done
-                  ? 'border-brand-700 bg-brand-700 text-cream'
-                  : current
-                    ? 'border-brand-700 bg-cream text-brand-800 animate-pulse-dot'
-                    : 'border-sand bg-cream text-zinc-400',
-              )}
-            >
-              {index + 1}
-            </span>
-            <div className="-mt-0.5 min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className={cn('text-sm', done || current ? 'font-medium text-zinc-900' : 'text-zinc-400')}>
-                  {stage}
-                  {current ? <span className="sr-only">(current stage)</span> : null}
-                </p>
-                <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-zinc-400">
-                  {event ? (
-                    <time dateTime={event.at}>{formatDate(event.at)}</time>
-                  ) : (
-                    'Pending'
-                  )}
-                </span>
+                className={cn(
+                  'relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-[0.625rem]',
+                  done
+                    ? 'border-brand-700 bg-brand-700 text-cream'
+                    : current
+                      ? 'border-brand-700 bg-cream text-brand-800 animate-pulse-dot'
+                      : 'border-sand bg-cream text-zinc-400',
+                )}
+              >
+                {index + 1}
+              </span>
+              <div className="-mt-0.5 min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <p className={cn('text-sm', done || current ? 'font-medium text-zinc-900' : 'text-zinc-400')}>
+                    {stage}
+                    {current ? <span className="sr-only">(current stage)</span> : null}
+                  </p>
+                  <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-zinc-400">
+                    {event ? <time dateTime={event.at}>{formatDate(event.at)}</time> : 'Pending'}
+                  </span>
+                </div>
+                {done || current ? (
+                  <p className="mt-1 text-sm leading-6 text-zinc-500">{event?.note ?? STATUS_DESCRIPTIONS[stage]}</p>
+                ) : null}
               </div>
-              {done || current ? (
-                <p className="mt-1 text-sm leading-6 text-zinc-500">
-                  {event?.note ?? STATUS_DESCRIPTIONS[stage]}
-                </p>
-              ) : null}
-            </div>
-          </li>
-        )
-      })}
-    </ol>
+            </li>
+          )
+        })}
+      </ol>
+
+      {corrections.length > 0 ? (
+        <div className="mt-5 border-t border-dashed border-sand pt-4">
+          <h3 className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-zinc-400">Corrections</h3>
+          <ul className="mt-2 flex flex-col gap-2">
+            {corrections.map((entry) => (
+              <li key={`${entry.at}-${entry.status}`} className="text-xs leading-5 text-zinc-500">
+                <time dateTime={entry.at} className="font-mono uppercase tracking-wider text-zinc-400">
+                  {formatDate(entry.at)}
+                </time>
+                {' · '}
+                {entry.note ?? `Returned to ${entry.status}`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </>
   )
 }
 

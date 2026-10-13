@@ -1,5 +1,7 @@
 import { EnvelopeSimple, Phone } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/auth-context'
+import { canDonate } from '../../lib/navigation'
 import { Logo } from '../brand/Logo'
 import { WeaveRule } from '../brand/WovenMark'
 
@@ -23,6 +25,9 @@ const COLUMNS = [
 ]
 
 export function PublicFooter() {
+  const { user } = useAuth()
+  // Signed-in staff and admins cannot donate, so the donation link is not offered to them.
+  const hideDonate = Boolean(user) && !canDonate(user?.role)
   return (
     <footer className="bg-brand-950 text-white">
       <WeaveRule light />
@@ -49,7 +54,9 @@ export function PublicFooter() {
                 {column.title}
               </h2>
               <ul className="mt-4 space-y-2.5">
-                {column.links.map((link) => (
+                {column.links
+                  .filter((link) => !(hideDonate && link.to === '/app/donate'))
+                  .map((link) => (
                   <li key={link.to}>
                     <Link
                       to={link.to}

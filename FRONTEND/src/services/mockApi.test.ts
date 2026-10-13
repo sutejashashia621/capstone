@@ -172,3 +172,103 @@ describe('mock mode: the role split matches the real backend', () => {
     expect(await code(mockApi.advanceDonationStatus('DON-1004'))).toBeInstanceOf(ApiError)
   })
 })
+
+describe('mock mode: returning a donation to its previous stage (mock-only)', () => {
+  /** DON-1004 is Submitted; as admin, walk it to `stage`. */
+  async function advanceDon1004To(stage: 'Verified' | 'Pickup Assigned') {
+    await as(ADMIN)
+    await mockApi.advanceDonationStatus('DON-1004')
+    if (stage === 'Pickup Assigned') await mockApi.advanceDonationStatus('DON-1004')
+  }
+
+  it('lets an administrator return a donation to the immediately previous stage', async () => {
+    await advanceDon1004To('Pickup Assigned')
+    const updated = await mockApi.revertDonationStatus('DON-1004', { expectedStatus: 'Pickup Assigned' })
+    expect(updated.status).toBe('Verified')
+    expect(updated.nextAction).toEqual({ status: 'Pickup Assigned', permitted: true })
+    expect(updated.previousAction).toEqual({ status: 'Submitted', permitted: true })
+  })
+
+  it('works from every stage the donation can be returned from', async () => {
+    await as(ADMIN)
+    expect((await mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned' })).status).toBe('Verified')
+    expect((await mockApi.revertDonationStatus('DON-1002', { expectedStatus: 'Picked Up' })).status).toBe('Pickup Assigned')
+    expect((await mockApi.revertDonationStatus('DON-1001', { expectedStatus: 'Delivered' })).status).toBe('Picked Up')
+  })
+
+  it('refuses to go back from Submitted', async () => {
+    await as(ADMIN)
+    expect((await code(mockApi.revertDonationStatus('DON-1004', { expectedStatus: 'Submitted' })))?.code).toBe('invalid_transition')
+    expect((await mockApi.getDonation('DON-1004'))?.status).toBe('Submitted')
+  })
+
+  it('refuses a stale request, and changes nothing', async () => {
+    await advanceDon1004To('Verified')
+    const stale = await code(mockApi.revertDonationStatus('DON-1004', { expectedStatus: 'Submitted' }))
+    expect(stale?.code).toBe('invalid_transition')
+    expect(stale?.message).toMatch(/Refresh the page/)
+    expect((await mockApi.getDonation('DON-1004'))?.status).toBe('Verified')
+  })
+
+  it('is for administrators only: pickup staff and donors are refused, at any stage', async () => {
+    await as(STAFF)
+    expect((await code(mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned' })))?.code).toBe('forbidden')
+    await as(DONOR)
+    expect((await code(mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned' })))?.code).toBe('forbidden')
+    expect((await code(mockApi.revertDonationStatus('DON-9999', { expectedStatus: 'Verified' })))?.code).toBe('forbidden') // role first
+    expect((await mockApi.getDonation('DON-1003'))?.status).toBe('Pickup Assigned')
+  })
+
+  it('reports an unknown donation to an administrator as not found', async () => {
+    await as(ADMIN)
+    expect((await code(mockApi.revertDonationStatus('DON-9999', { expectedStatus: 'Verified' })))?.code).toBe('not_found')
+  })
+
+  it('appends a correction and leaves every earlier timeline entry untouched', async () => {
+    await as(ADMIN)
+    const before = (await mockApi.getDonation('DON-1003'))!.timeline
+    const updated = await mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned', reason: '  Wrong   pickup slot ' })
+    expect(updated.timeline.slice(0, before.length)).toEqual(before)
+    expect(updated.timeline).toHaveLength(before.length + 1)
+    expect(updated.timeline.at(-1)).toMatchObject({
+      status: 'Verified',
+      revertedFrom: 'Pickup Assigned',
+      note: 'Returned to Verified from Pickup Assigned by an administrator. Reason: Wrong pickup slot',
+    })
+  })
+
+  it('lets the donation move forward again, extending the same history', async () => {
+    await as(ADMIN)
+    await mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned' })
+    const again = await mockApi.advanceDonationStatus('DON-1003')
+    expect(again.status).toBe('Pickup Assigned')
+    expect(again.timeline.map((e) => e.status)).toEqual(['Submitted', 'Verified', 'Pickup Assigned', 'Verified', 'Pickup Assigned'])
+  })
+
+  it('updates the stage counts and queues', async () => {
+    await as(ADMIN)
+    await mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned' })
+    const list = await mockApi.listStaffDonations()
+    expect(list.counts).toEqual({ Submitted: 1, Verified: 1, 'Pickup Assigned': 0, 'Picked Up': 1, Delivered: 1 })
+    expect((await mockApi.listStaffDonations({ status: 'Verified' })).donations.map((d) => d.id)).toEqual(['DON-1003'])
+  })
+
+  it('tells each viewer whether they may do it: admins yes, pickup staff no, donors nothing', async () => {
+    await as(ADMIN)
+    expect((await mockApi.getDonation('DON-1003'))?.previousAction).toEqual({ status: 'Verified', permitted: true })
+    expect((await mockApi.getDonation('DON-1004'))?.previousAction).toBeNull()
+    await as(STAFF)
+    expect((await mockApi.getDonation('DON-1003'))?.previousAction).toEqual({ status: 'Verified', permitted: false })
+    await as(DONOR)
+    expect(await mockApi.getDonation('DON-1003')).not.toHaveProperty('previousAction')
+  })
+
+  it('shows the donor the earlier stage again, with the correction in their timeline', async () => {
+    await as(ADMIN)
+    await mockApi.revertDonationStatus('DON-1003', { expectedStatus: 'Pickup Assigned' })
+    await as(DONOR)
+    const mine = await mockApi.getDonation('DON-1003')
+    expect(mine?.status).toBe('Verified')
+    expect(mine?.timeline.at(-1)?.revertedFrom).toBe('Pickup Assigned')
+  })
+})

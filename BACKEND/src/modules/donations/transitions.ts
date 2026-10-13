@@ -39,6 +39,31 @@ export function nextActionFor(status: DonationStatus, role: Role): { status: Don
   return next ? { status: next, permitted: ROLES_FOR_TARGET[next].includes(role) } : null
 }
 
+/**
+ * The stage an administrator can return a donation to, if it was advanced by mistake: always the
+ * immediately previous one. A donation at "Submitted" cannot go back any further. This is the
+ * exact inverse of NEXT_STATUS (a test enforces it), so a reversal can never skip a stage.
+ */
+export const PREVIOUS_STATUS: Record<DonationStatus, DonationStatus | null> = {
+  SUBMITTED: null,
+  VERIFIED: 'SUBMITTED',
+  PICKUP_ASSIGNED: 'VERIFIED',
+  PICKED_UP: 'PICKUP_ASSIGNED',
+  DELIVERED: 'PICKED_UP',
+}
+
+/** Only administrators may return a donation to a previous stage (pickup staff and donors may not). */
+export const REVERT_ROLES: readonly Role[] = ['ADMIN']
+
+/**
+ * What the given role may do to undo the last step: the stage it would return to, and whether THIS
+ * role may do it. `null` when there is nothing to return to (the donation is at "Submitted").
+ */
+export function previousActionFor(status: DonationStatus, role: Role): { status: DonationStatus; permitted: boolean } | null {
+  const previous = PREVIOUS_STATUS[status]
+  return previous ? { status: previous, permitted: REVERT_ROLES.includes(role) } : null
+}
+
 export type TransitionCheck = 'ok' | 'invalid' | 'forbidden'
 
 /** `invalid`: not the next step. `forbidden`: the next step, but not for this role. */

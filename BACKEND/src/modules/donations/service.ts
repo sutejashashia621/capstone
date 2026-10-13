@@ -1,8 +1,9 @@
 import type { DonationStatus, PrismaClient, User } from '../../generated/prisma/client.js'
 import { AppError, errors } from '../../lib/errors.js'
 import { donationInclude, parsePublicId, type DonationWithRelations } from './serializers.js'
-import type { CreateDonationInput, StaffListQuery, StatusChangeInput } from './schemas.js'
-import { STAFF_ROLES, checkTransition } from './transitions.js'
+import type { CreateDonationInput, RevertStatusInput, StaffListQuery, StatusChangeInput } from './schemas.js'
+import { PREVIOUS_STATUS, REVERT_ROLES, STAFF_ROLES, checkTransition } from './transitions.js'
+import { STATUS_LABELS } from '../../constants/labels.js'
 
 /** Timeline notes for each step; same wording as the existing mock service. */
 const DEFAULT_NOTES = {
@@ -148,6 +149,53 @@ export function createDonationService(prisma: PrismaClient) {
             donationId: current.id,
             status: input.status,
             note: deliveryAwareNote(input),
+            actorId: actor.id,
+          },
+        })
+      })
+      return prisma.donation.findUniqueOrThrow({ where: { id: current.id }, include: donationInclude })
+    },
+
+    /**
+     * Returns a donation to its immediately previous stage (an administrator's correction).
+     *
+     * Safety rules, all enforced here and not by the caller:
+     *  - administrators only (the route also checks this before anything is read);
+     *  - the request must name the stage the administrator saw (`expectedStatus`); if the donation
+     *    has since moved, nothing is changed and the caller is told to refresh;
+     *  - the update itself is conditional on that stage, so two simultaneous requests (two reversals,
+     *    or a reversal racing an advance) cannot both succeed or overwrite each other;
+     *  - history is append-only: a new event records who returned it, from which stage, and why.
+     *    No earlier event is edited or removed.
+     */
+    async revertStatus(actor: User, publicId: string, input: RevertStatusInput): Promise<DonationWithRelations> {
+      if (!REVERT_ROLES.includes(actor.role)) throw errors.forbidden()
+      const current = await findVisible(actor, publicId)
+
+      if (current.status !== input.expectedStatus) {
+        throw errors.invalidTransition(
+          `This donation is now "${STATUS_LABELS[current.status]}", not "${STATUS_LABELS[input.expectedStatus]}". Refresh the page and review it before returning it to a previous stage.`,
+        )
+      }
+      const previous = PREVIOUS_STATUS[current.status]
+      if (!previous) {
+        throw errors.invalidTransition(`A donation at "${STATUS_LABELS[current.status]}" has no earlier stage to return to.`)
+      }
+
+      await prisma.$transaction(async (tx) => {
+        const moved = await tx.donation.updateMany({
+          where: { id: current.id, status: current.status },
+          data: { status: previous },
+        })
+        if (moved.count !== 1) {
+          throw errors.invalidTransition('This donation was updated by someone else. Refresh the page and review it before returning it to a previous stage.')
+        }
+        await tx.statusEvent.create({
+          data: {
+            donationId: current.id,
+            status: previous,
+            revertedFrom: current.status,
+            note: `Returned to ${STATUS_LABELS[previous]} from ${STATUS_LABELS[current.status]} by an administrator${input.reason ? `. Reason: ${input.reason}` : ''}`,
             actorId: actor.id,
           },
         })

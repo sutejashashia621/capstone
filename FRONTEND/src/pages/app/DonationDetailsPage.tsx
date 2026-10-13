@@ -1,10 +1,11 @@
-import { ArrowRight, LockKey, MapPin, Truck, UserCircle } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowRight, Leaf, LockKey, MapPin, Truck, UserCircle } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { StatusTimeline } from '../../components/donation/StatusDisplay'
+import { StatusBadge, StatusTimeline } from '../../components/donation/StatusDisplay'
 import { GarmentIcon } from '../../components/brand/GarmentIcon'
 import { Reveal } from '../../components/bits/Reveal'
 import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { Alert } from '../../components/ui/Alert'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -15,8 +16,10 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { formatAddress, formatDateOnly, pluralise } from '../../lib/format'
 import { STATUS_DESCRIPTIONS } from '../../lib/options'
 import { usePageTitle } from '../../lib/hooks'
-import { RECIPIENT_MAX, validateRecipientOrganisation } from '../../lib/operations'
-import { api } from '../../services'
+import { useAuth } from '../../context/auth-context'
+import { canDonate, donationListLink } from '../../lib/navigation'
+import { RECIPIENT_MAX, reversalSummary, validateRecipientOrganisation, type ReversalSummary } from '../../lib/operations'
+import { ApiError, api } from '../../services'
 import type { ClothingItem, ClothingType, Donation, Gender } from '../../types'
 
 const TYPE_PLURAL: Record<ClothingType, string> = {
@@ -110,12 +113,19 @@ function ItemCard({ item }: { item: ClothingItem }) {
 export function DonationDetailsPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const listLink = donationListLink(user?.role)
 
   const [record, setRecord] = useState<{ id: string; donation: Donation | null } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [advancing, setAdvancing] = useState(false)
   const [recipient, setRecipient] = useState('')
   const [recipientError, setRecipientError] = useState<string | undefined>()
+  // The correction being confirmed. The stages are captured when the dialog opens, so a page that
+  // refreshes underneath can never change what the administrator agreed to.
+  const [returning, setReturning] = useState<ReversalSummary | null>(null)
+  const [reason, setReason] = useState('')
+  const [reverting, setReverting] = useState(false)
 
   const load = useCallback(() => {
     api
@@ -153,6 +163,25 @@ export function DonationDetailsPage() {
     }
   }
 
+  const confirmReturn = async () => {
+    if (!returning) return
+    setActionError(null)
+    setReverting(true)
+    try {
+      // Sends the stage that was confirmed; the server refuses the change if the donation has moved since.
+      const updated = await api.revertDonationStatus(id, { expectedStatus: returning.from, reason })
+      setRecord({ id, donation: updated })
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not return the donation to the previous stage.')
+      // The donation changed under us: show its real, current state.
+      if (error instanceof ApiError && (error.code === 'invalid_transition' || error.code === 'conflict')) load()
+    } finally {
+      setReverting(false)
+      setReturning(null)
+      setReason('')
+    }
+  }
+
   if (donation === undefined) {
     return (
       <div className="flex flex-col gap-6">
@@ -168,19 +197,24 @@ export function DonationDetailsPage() {
   if (donation === null) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader back={{ to: '/app/donations', label: 'My donations' }} title="Donation not found" />
+        <PageHeader
+          back={{ to: listLink.to, label: canDonate(user?.role) ? 'My donations' : listLink.label }}
+          title="Donation not found"
+        />
         <EmptyState
           size="page"
           title="We could not find this donation"
           description="It may have been removed, or the reference number does not belong to your account."
-          actionLabel="Back to my donations"
-          onAction={() => navigate('/app/donations')}
+          actionLabel={canDonate(user?.role) ? 'Back to my donations' : 'Back to Operations'}
+          onAction={() => navigate(listLink.to)}
         />
       </div>
     )
   }
 
   const complete = donation.status === 'Delivered'
+  // Present only for administrators, and only when there is an earlier stage (decided by the server).
+  const summary = reversalSummary(donation)
 
   return (
     <div className="flex flex-col gap-8">
@@ -194,7 +228,7 @@ export function DonationDetailsPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-stretch">
         <div className="flex flex-col gap-6">
           <DonationSummaryCard donation={donation} />
 
@@ -371,33 +405,108 @@ export function DonationDetailsPage() {
                 </p>
               ) : complete ? (
                 <p className="mt-5 border-t border-dashed border-sand pt-4 text-sm text-zinc-500">
-                  This donation has completed its journey.{' '}
-                  <Link to="/app/donate" className="font-medium text-brand-700 underline-offset-4 hover:underline">
-                    Start another one
-                  </Link>
-                  .
+                  This donation has completed its journey.
+                  {canDonate(user?.role) ? (
+                    <>
+                      {' '}
+                      <Link to="/app/donate" className="font-medium text-brand-700 underline-offset-4 hover:underline">
+                        Start another one
+                      </Link>
+                      .
+                    </>
+                  ) : null}
                 </p>
+              ) : null}
+
+              {summary ? (
+                <div className="mt-6 rounded-xl border border-dashed border-red-200 bg-red-50/40 px-4 py-4">
+                  <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-red-700/80">Correct a mistake</p>
+                  <p className="mt-1.5 text-xs leading-5 text-zinc-600">
+                    Advanced this donation by mistake? You can return it to <span className="font-medium">{summary.to}</span>. The
+                    timeline keeps a record of the correction; nothing is deleted.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="mt-3"
+                    leadingIcon={<ArrowCounterClockwise className="size-4" weight="regular" aria-hidden="true" />}
+                    onClick={() => {
+                      setActionError(null)
+                      setReturning(summary)
+                    }}
+                  >
+                    Return to previous stage
+                  </Button>
+                </div>
               ) : null}
             </Panel>
           </Reveal>
 
-          <img
-            src="/assets/thanks-card.jpg"
-            alt="Rewoven thank-you card — thank you for making a difference"
-            loading="lazy"
-            className="w-full max-w-[15rem] mix-blend-multiply"
-          />
+          {/* Takes whatever height the grid leaves between the cards above and below on lg. */}
+          <Panel className="flex flex-col items-center justify-center gap-3 p-5 text-center sm:p-6 lg:flex-1">
+            <Leaf className="size-7 text-brand-600" weight="duotone" aria-hidden="true" />
+            <p className="font-display text-xl font-semibold tracking-tight text-zinc-900">
+              Thank you for making a difference.
+            </p>
+            <span className="h-px w-10 bg-sand" aria-hidden="true" />
+          </Panel>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Link to="/app/donations" className={buttonClass('secondary', 'md')}>
-          All donations
+        <Link to={listLink.to} className={buttonClass('secondary', 'md')}>
+          {listLink.label}
         </Link>
         <Link to="/app" className={buttonClass('ghost', 'md')}>
           Dashboard
         </Link>
       </div>
+
+      <ConfirmDialog
+        open={returning !== null}
+        title="Return to previous stage?"
+        confirmLabel={returning ? `Return to ${returning.to}` : 'Return'}
+        busy={reverting}
+        onConfirm={confirmReturn}
+        onCancel={() => {
+          setReturning(null)
+          setReason('')
+        }}
+      >
+        {returning ? (
+          <>
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-sand/70 bg-paper px-4 py-3">
+              <div>
+                <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-zinc-400">Current stage</p>
+                <div className="mt-1.5">
+                  <StatusBadge status={returning.from} />
+                </div>
+              </div>
+              <ArrowRight className="size-4 text-zinc-400" weight="regular" aria-hidden="true" />
+              <div>
+                <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-zinc-400">Return to</p>
+                <div className="mt-1.5">
+                  <StatusBadge status={returning.to} />
+                </div>
+              </div>
+            </div>
+            <p className="mt-3">
+              This adds a correction to the timeline. Earlier entries stay on record, and the donor will see the
+              donation at <span className="font-medium text-zinc-800">{returning.to}</span> again.
+            </p>
+            <div className="mt-4">
+              <TextField
+                id="reversal-reason"
+                label="Reason (optional)"
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                maxLength={500}
+                autoComplete="off"
+              />
+            </div>
+          </>
+        ) : null}
+      </ConfirmDialog>
     </div>
   )
 }

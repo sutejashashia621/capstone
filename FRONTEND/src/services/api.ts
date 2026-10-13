@@ -6,6 +6,7 @@ import type {
   Donation,
   LoginInput,
   ProfileInput,
+  RevertDetails,
   SignupInput,
   StaffDonationFilter,
   StaffDonationList,
@@ -60,6 +61,11 @@ export interface RewovenApi {
   createDonation(input: CreateDonationInput): Promise<Donation>
   /** Pickup staff / admins only (the server enforces it). "Delivered" needs `details.recipientOrganisation`. */
   advanceDonationStatus(id: string, details?: AdvanceDetails): Promise<Donation>
+  /**
+   * Administrators only: returns a donation to its immediately previous stage (a correction for a
+   * mistaken advance). Must carry the stage the admin saw; a stale request is refused, never applied.
+   */
+  revertDonationStatus(id: string, details: RevertDetails): Promise<Donation>
   /** Pickup staff / admins only: every donor's donations, oldest first. */
   listStaffDonations(filter?: StaffDonationFilter): Promise<StaffDonationList>
 

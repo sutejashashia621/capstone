@@ -10,6 +10,7 @@ import type {
   Donation,
   DonationStatus,
   ProfileInput,
+  RevertDetails,
   Role,
   StaffDonationFilter,
   StaffDonationList,
@@ -52,6 +53,20 @@ const MOCK_ROLES_FOR_TARGET: Record<DonationStatus, readonly Role[]> = {
 
 const isStaffRole = (role: Role): boolean => role === 'pickup_staff' || role === 'admin'
 
+/** Mock-only mirror of the backend's reverse order (BACKEND/src/modules/donations/transitions.ts). */
+const MOCK_PREVIOUS: Record<DonationStatus, DonationStatus | null> = {
+  Submitted: null,
+  Verified: 'Submitted',
+  'Pickup Assigned': 'Verified',
+  'Picked Up': 'Pickup Assigned',
+  Delivered: 'Picked Up',
+}
+
+function mockPreviousAction(status: DonationStatus, role: Role): { status: DonationStatus; permitted: boolean } | null {
+  const previous = MOCK_PREVIOUS[status]
+  return previous ? { status: previous, permitted: role === 'admin' } : null
+}
+
 function mockNextAction(status: DonationStatus, role: Role): { status: DonationStatus; permitted: boolean } | null {
   const next = STATUS_ORDER[STATUS_ORDER.indexOf(status) + 1]
   return next ? { status: next, permitted: MOCK_ROLES_FOR_TARGET[next].includes(role) } : null
@@ -59,13 +74,14 @@ function mockNextAction(status: DonationStatus, role: Role): { status: DonationS
 
 /** Donor contact and next action are added for staff viewers only, exactly like the real API. */
 function present(donation: Donation, viewer: StoredUser, users: StoredUser[]): Donation {
-  const { donor: _donor, nextAction: _next, ...plain } = donation
+  const { donor: _donor, nextAction: _next, previousAction: _previous, ...plain } = donation
   if (!isStaffRole(viewer.role)) return plain
   const owner = users.find((u) => u.id === donation.userId)
   return {
     ...plain,
     donor: { fullName: owner?.fullName ?? 'Unknown donor', phone: owner?.phone ?? '' },
     nextAction: mockNextAction(donation.status, viewer.role),
+    previousAction: mockPreviousAction(donation.status, viewer.role),
   }
 }
 
@@ -318,6 +334,39 @@ export const mockApi: RewovenApi = {
       status: next,
       timeline: [...donation.timeline, makeEvent(next, note || 'Status updated.')],
     }
+    donations[index] = updated
+    saveDonations(donations)
+    return present(updated, user, loadUsers())
+  },
+
+  async revertDonationStatus(id: string, details: RevertDetails) {
+    await delay()
+    const user = requireUser()
+    // Same order of checks as the real API: role first, then the donation, then the stage.
+    if (user.role !== 'admin') throw new ApiError('forbidden', 'You do not have permission to do that.')
+    const donations = loadDonations()
+    const index = donations.findIndex((d) => d.id === id)
+    if (index < 0) throw new ApiError('not_found', 'This donation could not be found.')
+
+    const donation = donations[index]
+    if (donation.status !== details.expectedStatus) {
+      throw new ApiError(
+        'invalid_transition',
+        `This donation is now "${donation.status}", not "${details.expectedStatus}". Refresh the page and review it before returning it to a previous stage.`,
+      )
+    }
+    const previous = MOCK_PREVIOUS[donation.status]
+    if (!previous) {
+      throw new ApiError('invalid_transition', `A donation at "${donation.status}" has no earlier stage to return to.`)
+    }
+
+    const reason = details.reason?.replace(/\s+/g, ' ').trim()
+    // History is append-only: the correction is a NEW event; no earlier event is changed or removed.
+    const event: StatusEvent = {
+      ...makeEvent(previous, `Returned to ${previous} from ${donation.status} by an administrator${reason ? `. Reason: ${reason}` : ''}`),
+      revertedFrom: donation.status,
+    }
+    const updated: Donation = { ...donation, status: previous, timeline: [...donation.timeline, event] }
     donations[index] = updated
     saveDonations(donations)
     return present(updated, user, loadUsers())

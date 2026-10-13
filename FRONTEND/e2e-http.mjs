@@ -295,9 +295,45 @@ try {
     await waitMain('status timeline')
   }
   const opsLink = 'nav[aria-label="Dashboard"] a:has-text("Operations")'
+  const navLabels = async () => (await page.locator('nav[aria-label="Dashboard"] a').allInnerTexts()).map((t) => t.trim())
+  const pad = (n) => String(n).padStart(2, '0')
+  const dbCount = (status) => Number(psql(`select count(*) from "Donation" where status='${status}'`))
+  /** Reads a dashboard stat card by its label, waiting for the count-up animation to settle on the expected value. */
+  async function statValue(label, expected) {
+    for (let i = 0; i < 30; i++) {
+      const value = await page.evaluate((l) => {
+        const el = [...document.querySelectorAll('main p')].find((p) => p.textContent.trim().toLowerCase() === l)
+        return el?.parentElement?.querySelector('p.font-display')?.textContent?.trim() ?? null
+      }, label.toLowerCase())
+      if (value === expected) return value
+      await sleep(150)
+    }
+    return await page.evaluate((l) => [...document.querySelectorAll('main p')].find((p) => p.textContent.trim().toLowerCase() === l)?.parentElement?.querySelector('p.font-display')?.textContent?.trim() ?? null, label.toLowerCase())
+  }
   const roleChain = (n) =>
     psql(`select string_agg(e.status::text||':'||coalesce(u.role::text,'-'), ',' order by e.at) from "StatusEvent" e join "Donation" d on d.id=e."donationId" left join "User" u on u.id=e."actorId" where d."publicNumber"=${n}`)
   const apiBase = DIRECT ? API : WEB
+
+  // Direct-URL access to donor-only screens, and what an operator must (not) see (real backend).
+  const checkOperatorAccess = async (who, workspace, dashboardText) => {
+    check(`${who}: sidebar says "${workspace}"`, (await body()).includes(workspace.toLowerCase()))
+    for (const path of ['/app/donate', '/app/donations', '/app/donate/confirmation/DON-1001']) {
+      await page.goto(`${WEB}${path}`, { waitUntil: 'networkidle' })
+      await waitMain(dashboardText)
+      check(`${who}: ${path} redirects to their own dashboard`, page.url().endsWith('/app') && (await main()).includes(dashboardText), page.url())
+    }
+    await page.goto(`${WEB}/app/donations/DON-1001`, { waitUntil: 'networkidle' })
+    await waitMain('status timeline')
+    const delivered = await main()
+    check(`${who}: a delivered donation offers no "Start another one"`, delivered.includes('completed its journey') && !delivered.includes('start another one'))
+    check(`${who}: the donation page links back to Operations, not to donor lists`, (await page.locator('main a[href="/app/donations"]').count()) === 0 && (await page.locator('main a[href="/app/operations"]').count()) > 0)
+    await page.goto(`${WEB}/`, { waitUntil: 'networkidle' })
+    const home = (await page.locator('main').innerText()).toLowerCase()
+    check(`${who}: the home page offers no "Donate Clothes" button`, !home.includes('donate clothes') && home.includes('go to dashboard'))
+    check(`${who}: no link to /app/donate anywhere on the home page`, (await page.locator('a[href="/app/donate"]').count()) === 0)
+    await page.goto(`${WEB}/app`, { waitUntil: 'networkidle' })
+    await waitMain(dashboardText)
+  }
 
   // 1. A donor submits a donation (with a photo, so staff can inspect it later).
   const lifeId = await donate({ photo: photoPath })
@@ -322,6 +358,12 @@ try {
   await page.waitForURL('**/app', { timeout: 10000 })
   await page.waitForSelector(opsLink, { timeout: 8000 })
   check('pickup staff see the Operations menu item', (await page.locator(opsLink).count()) === 1)
+  await waitMain('pickups & deliveries')
+  check('pickup staff navigation is Dashboard, Operations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Operations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
+  check('DASHBOARD staff: "To collect" equals the database’s Pickup Assigned count', (await statValue('To collect', pad(dbCount('PICKUP_ASSIGNED')))) === pad(dbCount('PICKUP_ASSIGNED')))
+  check('DASHBOARD staff: "To deliver" equals the database’s Picked Up count', (await statValue('To deliver', pad(dbCount('PICKED_UP')))) === pad(dbCount('PICKED_UP')))
+  await checkOperatorAccess('pickup staff', 'Pickup staff workspace', 'pickups & deliveries')
+  check('DASHBOARD staff: the donations to handle show the donor’s contact', (await main()).includes('meera iyer') || dbCount('PICKUP_ASSIGNED') + dbCount('PICKED_UP') === 0)
   await page.click(opsLink)
   await waitMain(lifeId.toLowerCase())
   check('the operations queue shows donations from every donor, with the donor’s name', (await main()).includes(lifeId.toLowerCase()) && (await main()).includes('meera iyer'))
@@ -340,12 +382,23 @@ try {
   const staffVerify = await page.request.post(`${apiBase}/api/v1/donations/${lifeId}/status`, { data: { status: 'Verified' }, headers: { Origin: WEB } })
   check('...and the server itself refuses pickup staff the verification (403)', staffVerify.status() === 403, `status ${staffVerify.status()}`)
   check('...status unchanged', psql(`select status from "Donation" where "publicNumber"=1007`) === 'SUBMITTED')
+  check('RETURN: pickup staff never see the "Return to previous stage" control', (await page.locator('button:has-text("Return to previous stage")').count()) === 0 && !(await main()).includes('correct a mistake'))
+  const staffRevert = await page.request.post(`${apiBase}/api/v1/donations/${lifeId}/revert`, { data: { expectedStatus: 'Submitted' }, headers: { Origin: WEB } })
+  check('RETURN: the server refuses pickup staff a hand-built reversal (403)', staffRevert.status() === 403, `status ${staffRevert.status()}`)
   await logout()
 
   // 4. The administrator verifies and assigns the pickup.
   await login('admin@rewoven.demo', 'admin1234')
   await page.waitForURL('**/app', { timeout: 10000 })
   await page.waitForSelector(opsLink, { timeout: 8000 })
+  await waitMain('operations overview')
+  check('admin navigation is Dashboard, Operations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Operations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
+  const totalDonations = Number(psql(`select count(*) from "Donation"`))
+  check('DASHBOARD admin: "Total donations" equals the database’s donation count', (await statValue('Total donations', pad(totalDonations))) === pad(totalDonations))
+  check('DASHBOARD admin: "To verify" equals the database’s Submitted count', (await statValue('To verify', pad(dbCount('SUBMITTED')))) === pad(dbCount('SUBMITTED')))
+  check('DASHBOARD admin: "Delivered" equals the database’s Delivered count', (await statValue('Delivered', pad(dbCount('DELIVERED')))) === pad(dbCount('DELIVERED')))
+  await checkOperatorAccess('admin', 'Admin workspace', 'operations overview')
+  check('DASHBOARD admin: a clear link to Operations', (await page.locator('main a:has-text("Open Operations")').count()) > 0)
   await page.click(opsLink)
   await waitMain(lifeId.toLowerCase())
   await page.click('button:has-text("Submitted")')
@@ -359,6 +412,58 @@ try {
   await page.click('button:has-text("Advance to next stage")')
   await waitMain('pickup slot reserved')
   check('LIFECYCLE 3: the administrator assigns the pickup', psql(`select status from "Donation" where "publicNumber"=1007`) === 'PICKUP_ASSIGNED')
+
+  // ---- 4b. THE ADMIN CORRECTS A MISTAKE: "Return to previous stage" --------------------------------
+  const dbStatus = () => psql(`select status from "Donation" where "publicNumber"=1007`)
+  const eventsOf = () => psql(`select count(*) from "StatusEvent" e join "Donation" d on d.id=e."donationId" where d."publicNumber"=1007`)
+  const dialog = page.locator('div[role="alertdialog"]')
+  const returnButton = page.locator('button:has-text("Return to previous stage")')
+  check('RETURN: an administrator sees the clearly separated "Correct a mistake" section', (await main()).includes('correct a mistake') && (await returnButton.count()) === 1)
+  await returnButton.click()
+  await dialog.waitFor({ timeout: 5000 })
+  const dialogText = (await dialog.innerText()).toLowerCase()
+  check('RETURN: the confirmation shows the current and the target stage', dialogText.includes('current stage') && dialogText.includes('pickup assigned') && dialogText.includes('return to') && dialogText.includes('verified'), dialogText.replace(/\s+/g, ' ').slice(0, 160))
+  check('RETURN: focus starts on the safe choice (Cancel)', await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Cancel'))
+  await page.click('div[role="alertdialog"] button:has-text("Cancel")')
+  check('RETURN: Cancel closes the dialog and changes nothing', (await dialog.count()) === 0 && dbStatus() === 'PICKUP_ASSIGNED')
+  await returnButton.click()
+  await dialog.waitFor({ timeout: 5000 })
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(300)
+  check('RETURN: Escape also closes it without changing anything', (await dialog.count()) === 0 && dbStatus() === 'PICKUP_ASSIGNED')
+
+  // A STALE page: another administrator advances the donation while this dialog is open.
+  await returnButton.click()
+  await dialog.waitFor({ timeout: 5000 })
+  psql(`update "Donation" set status='PICKED_UP' where "publicNumber"=1007`) // simulates a concurrent change by someone else
+  const eventsBeforeStale = eventsOf()
+  await page.click('div[role="alertdialog"] button:has-text("Return to Verified")')
+  await waitMain('refresh the page and review it')
+  check('RETURN (stale): the server refuses and explains, instead of overwriting the newer status', (await main()).includes('refresh the page and review it') && dbStatus() === 'PICKED_UP' && eventsOf() === eventsBeforeStale)
+  await page.waitForTimeout(600)
+  check('RETURN (stale): the page then shows the donation’s real, current stage', (await main()).includes('collected and moved') || (await page.locator('button:has-text("Return to previous stage")').count()) === 1)
+  psql(`update "Donation" set status='PICKUP_ASSIGNED' where "publicNumber"=1007`) // restore the scenario
+  await openDetails(lifeId)
+
+  // The real return, with a reason.
+  const eventsBefore = Number(eventsOf())
+  await returnButton.click()
+  await dialog.waitFor({ timeout: 5000 })
+  await page.fill('#reversal-reason', '  Assigned the   wrong slot ')
+  await page.click('div[role="alertdialog"] button:has-text("Return to Verified")')
+  await waitMain('returned to verified from pickup assigned')
+  check('RETURN: the donation is back at Verified', dbStatus() === 'VERIFIED')
+  check('RETURN: the timeline shows the correction, with the cleaned reason', (await main()).includes('corrections') && (await main()).includes('reason: assigned the wrong slot'))
+  check('RETURN: history is appended, never rewritten (one more event, the original ones intact)', Number(eventsOf()) === eventsBefore + 1 && psql(`select count(*) from "StatusEvent" e join "Donation" d on d.id=e."donationId" where d."publicNumber"=1007 and e."revertedFrom" is null`) === '3')
+  check('RETURN: the correction records who did it and from which stage', psql(`select u.email||'|'||e."revertedFrom" from "StatusEvent" e join "Donation" d on d.id=e."donationId" join "User" u on u.id=e."actorId" where d."publicNumber"=1007 and e."revertedFrom" is not null`) === 'admin@rewoven.demo|PICKUP_ASSIGNED')
+  check('RETURN: the stage the donation was returned past shows as pending again (no stale date)', await page.evaluate(() => { const li = [...document.querySelectorAll('main ol li')].find((x) => x.textContent.includes('Pickup Assigned')); return !!li && li.textContent.includes('Pending') }))
+  await page.goto(`${WEB}/app`, { waitUntil: 'networkidle' })
+  await waitMain('operations overview')
+  check('RETURN: the admin dashboard counts follow ("To assign pickup" = Verified count in the database)', (await statValue('To assign pickup', pad(dbCount('VERIFIED')))) === pad(dbCount('VERIFIED')) && dbCount('VERIFIED') >= 1)
+  await openDetails(lifeId)
+  await page.click('button:has-text("Advance to next stage")')
+  await waitMain('pickup slot reserved')
+  check('RETURN: the donation can move forward again, extending the same history', dbStatus() === 'PICKUP_ASSIGNED' && Number(eventsOf()) === eventsBefore + 2)
   await page.goto(`${WEB}/app/operations`, { waitUntil: 'networkidle' })
   await page.click('button:has-text("Pickup Assigned")')
   await page.waitForTimeout(500)
@@ -383,18 +488,32 @@ try {
   check('LIFECYCLE 5: pickup staff mark it Delivered, and the recipient organisation is in the timeline', psql(`select status from "Donation" where "publicNumber"=1007`) === 'DELIVERED' && (await main()).includes('delivered to asha foundation'))
   check('the recipient name is stored in the existing status-event note (no schema change)', psql(`select note from "StatusEvent" e join "Donation" d on d.id=e."donationId" where d."publicNumber"=1007 and e.status='DELIVERED'`) === 'Delivered to Asha Foundation')
   check('no further status control once delivered', (await page.locator('button:has-text("Advance to next stage")').count()) === 0 && (await main()).includes('completed its journey'))
-  check('every step was recorded against the right role', roleChain(1007) === 'SUBMITTED:DONOR,VERIFIED:ADMIN,PICKUP_ASSIGNED:ADMIN,PICKED_UP:PICKUP_STAFF,DELIVERED:PICKUP_STAFF', roleChain(1007))
+  check('every step was recorded against the right role', roleChain(1007) === 'SUBMITTED:DONOR,VERIFIED:ADMIN,PICKUP_ASSIGNED:ADMIN,VERIFIED:ADMIN,PICKUP_ASSIGNED:ADMIN,PICKED_UP:PICKUP_STAFF,DELIVERED:PICKUP_STAFF', roleChain(1007))
   await logout()
 
   // 6. The donor sees the outcome.
   await login('meera.iyer@rewoven.demo', 'demo1234')
   await page.waitForURL('**/app', { timeout: 10000 })
+  await waitMain('your rewoven journey')
+  check('DASHBOARD donor: the personal overview, with Dashboard, Donate, My Donations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Donate', 'My Donations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
+  check('donor sidebar still says "Donor workspace"', (await body()).includes('donor workspace'))
+  await page.goto(`${WEB}/`, { waitUntil: 'networkidle' })
+  check('a donor still sees the "Donate Clothes" button, leading to the donation flow', (await page.locator('main a[href="/app/donate"]:has-text("Donate Clothes")').count()) > 0)
+  await page.goto(`${WEB}/app`, { waitUntil: 'networkidle' })
+  await waitMain('your rewoven journey')
+  const donorTotal = Number(psql(`select count(*) from "Donation" d join "User" u on u.id=d."userId" where u.email='meera.iyer@rewoven.demo'`))
+  check('DASHBOARD donor: "Total donations" equals the donor’s own count in the database', (await statValue('Total donations', pad(donorTotal))) === pad(donorTotal))
   await openDetails(lifeId)
   const donorView = await main()
   check('LIFECYCLE 6: the donor sees Delivered and the recipient in their own timeline', donorView.includes('delivered') && donorView.includes('delivered to asha foundation'))
+  check('a donor still sees "Start another one" on their delivered donation', donorView.includes('start another one'))
   check('...with no donor-contact panel and no status control', !donorView.includes('contact details are shown to pickup staff') && (await page.locator('button:has-text("Advance to next stage")').count()) === 0)
   const donorForged = await page.request.post(`${apiBase}/api/v1/donations/${lifeId}/status`, { data: { status: 'Delivered', recipientOrganisation: 'Me' }, headers: { Origin: WEB } })
   check('LIFECYCLE 7: a donor still cannot change a status by hand-built request (403)', donorForged.status() === 403, `status ${donorForged.status()}`)
+  check('RETURN: a donor sees no "Return to previous stage" control', (await page.locator('button:has-text("Return to previous stage")').count()) === 0)
+  const donorRevert = await page.request.post(`${apiBase}/api/v1/donations/${lifeId}/revert`, { data: { expectedStatus: 'Delivered' }, headers: { Origin: WEB } })
+  check('RETURN: the server refuses a donor a hand-built reversal (403), and the donation stays delivered', donorRevert.status() === 403 && psql(`select status from "Donation" where "publicNumber"=1007`) === 'DELIVERED', `status ${donorRevert.status()}`)
+  check('RETURN: the donor’s timeline includes the earlier correction, with no mention of who made it', donorView.includes('returned to verified from pickup assigned') && !donorView.includes('admin@rewoven'))
 
   // ---- 10. password change, logout, login with the new password -------------------------------
   const oldHash = psql(`select "passwordHash" from "User"`)

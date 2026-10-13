@@ -1,4 +1,4 @@
-import { DONATION_STATUSES, type DonationStatus, type Role, type StaffDonationFilter } from '../types'
+import { DONATION_STATUSES, type Donation, type DonationStatus, type Role, type StaffDonationFilter } from '../types'
 
 /**
  * Small, pure helpers for the operations (staff) screens. They contain no authorisation rules:
@@ -41,4 +41,21 @@ export function validateRecipientOrganisation(value: string): string | undefined
   if (name.length < RECIPIENT_MIN) return 'Enter the recipient organisation.'
   if (name.length > RECIPIENT_MAX) return `Keep the organisation name under ${RECIPIENT_MAX} characters.`
   return undefined
+}
+
+export interface ReversalSummary {
+  /** The stage the donation is at now (and which the confirmation is based on). */
+  from: DonationStatus
+  /** The immediately previous stage it would be returned to. */
+  to: DonationStatus
+}
+
+/**
+ * What the "Return to previous stage" confirmation shows, or `null` when the person may not (or
+ * cannot) return this donation. Both facts come from the server's `previousAction`: it is absent for
+ * donors, not permitted for pickup staff, and null at "Submitted".
+ */
+export function reversalSummary(donation: Pick<Donation, 'status' | 'previousAction'>): ReversalSummary | null {
+  const action = donation.previousAction
+  return action && action.permitted ? { from: donation.status, to: action.status } : null
 }

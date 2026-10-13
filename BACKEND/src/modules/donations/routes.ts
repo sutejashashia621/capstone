@@ -2,10 +2,10 @@ import { Router, type RequestHandler } from 'express'
 import type { PrismaClient } from '../../generated/prisma/client.js'
 import { requireRole } from '../../middleware/requireAuth.js'
 import { buildLimiters } from '../../middleware/rateLimit.js'
-import { buildCreateDonationSchema, listQuerySchema, statusChangeSchema } from './schemas.js'
+import { buildCreateDonationSchema, listQuerySchema, revertStatusSchema, statusChangeSchema } from './schemas.js'
 import { toPublicDonation } from './serializers.js'
 import { createDonationService } from './service.js'
-import { STAFF_ROLES } from './transitions.js'
+import { REVERT_ROLES, STAFF_ROLES } from './transitions.js'
 
 interface DonationRouterDeps {
   prisma: PrismaClient
@@ -43,6 +43,14 @@ export function donationsRouter({ prisma, requireAuth, limiters, now }: Donation
   router.post('/:publicId/status', requireRole(...STAFF_ROLES), async (req, res) => {
     const input = statusChangeSchema.parse(req.body)
     const donation = await service.changeStatus(req.auth!.user, String(req.params.publicId), input)
+    res.json({ donation: toPublicDonation(donation, req.auth!.user) })
+  })
+
+  // Administrators only (checked before the body or the donation is looked at): returns a donation to
+  // its immediately previous stage. Pickup staff and donors always get 403.
+  router.post('/:publicId/revert', requireRole(...REVERT_ROLES), async (req, res) => {
+    const input = revertStatusSchema.parse(req.body)
+    const donation = await service.revertStatus(req.auth!.user, String(req.params.publicId), input)
     res.json({ donation: toPublicDonation(donation, req.auth!.user) })
   })
 

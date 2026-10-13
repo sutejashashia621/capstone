@@ -8,7 +8,7 @@ import {
   TIME_SLOT_LABELS,
 } from '../../constants/labels.js'
 import type { Prisma, Role } from '../../generated/prisma/client.js'
-import { STAFF_ROLES, nextActionFor } from './transitions.js'
+import { STAFF_ROLES, nextActionFor, previousActionFor } from './transitions.js'
 
 export const donationInclude = {
   items: { orderBy: { position: 'asc' } },
@@ -39,6 +39,10 @@ export function toPublicDonation(donation: DonationWithRelations, viewer?: { rol
         donor: { fullName: donation.user.fullName, phone: donation.user.phone },
         nextAction: (() => {
           const action = nextActionFor(donation.status, viewer.role)
+          return action ? { status: STATUS_LABELS[action.status], permitted: action.permitted } : null
+        })(),
+        previousAction: (() => {
+          const action = previousActionFor(donation.status, viewer.role)
           return action ? { status: STATUS_LABELS[action.status], permitted: action.permitted } : null
         })(),
       }
@@ -75,6 +79,8 @@ export function toPublicDonation(donation: DonationWithRelations, viewer?: { rol
       status: STATUS_LABELS[event.status],
       at: event.at.toISOString(),
       ...(event.note ? { note: event.note } : {}),
+      // Present only on an administrator's correction: the stage it was returned from.
+      ...(event.revertedFrom ? { revertedFrom: STATUS_LABELS[event.revertedFrom] } : {}),
     })),
     ...(donation.notes ? { notes: donation.notes } : {}),
   }

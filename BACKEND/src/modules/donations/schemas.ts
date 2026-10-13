@@ -91,6 +91,22 @@ export const statusChangeSchema = z
     }
   })
 
+/**
+ * Returning a donation to its previous stage. `expectedStatus` is the stage the administrator was
+ * looking at; if the donation has moved since, the request is refused instead of overwriting the
+ * newer status. `reason` is optional and is recorded in the timeline.
+ */
+export const revertStatusSchema = z
+  .object({
+    expectedStatus: labelEnum(STATUS_LABELS, 'Choose a valid status.'),
+    reason: z
+      .string()
+      .transform(singleLine)
+      .pipe(z.string().max(500, 'Keep the reason under 500 characters.'))
+      .optional(),
+  })
+  .strict()
+
 /** Staff worklist query: optional status filter and a bounded page size. Unknown parameters are rejected. */
 export const staffListQuerySchema = z
   .object({
@@ -106,3 +122,4 @@ export const listQuerySchema = z.object({
 export type CreateDonationInput = z.infer<ReturnType<typeof buildCreateDonationSchema>>
 export type StatusChangeInput = z.infer<typeof statusChangeSchema>
 export type StaffListQuery = z.infer<typeof staffListQuerySchema>
+export type RevertStatusInput = z.infer<typeof revertStatusSchema>

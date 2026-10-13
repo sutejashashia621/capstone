@@ -437,6 +437,70 @@ describe('staff operations (real HTTP adapter, scripted server)', () => {
   })
 })
 
+describe('returning a donation to its previous stage (real HTTP adapter, scripted server)', () => {
+  const reverted = (overrides: Partial<Donation> = {}) =>
+    donation({ status: 'Verified', nextAction: { status: 'Pickup Assigned', permitted: true }, previousAction: { status: 'Submitted', permitted: true }, ...overrides })
+
+  it('posts the confirmed stage to /revert, in a single request (it must not re-read the donation first)', async () => {
+    const { api, calls } = build([json(200, { donation: reverted() })])
+    const updated = await api.revertDonationStatus('DON-1005', { expectedStatus: 'Pickup Assigned', reason: '  Wrong donation  ' })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ method: 'POST', url: '/api/v1/donations/DON-1005/revert', credentials: 'include' })
+    expect(calls[0]!.json).toEqual({ expectedStatus: 'Pickup Assigned', reason: 'Wrong donation' })
+    expect(updated.status).toBe('Verified')
+  })
+
+  it('omits an empty reason, and sends nothing else', async () => {
+    const { api, calls } = build([json(200, { donation: reverted() }), json(200, { donation: reverted() })])
+    await api.revertDonationStatus('DON-1', { expectedStatus: 'Verified' })
+    await api.revertDonationStatus('DON-1', { expectedStatus: 'Verified', reason: '   ' })
+    expect(calls[0]!.json).toEqual({ expectedStatus: 'Verified' })
+    expect(calls[1]!.json).toEqual({ expectedStatus: 'Verified' })
+  })
+
+  it('escapes the id and resolves photo links, like every other donation response', async () => {
+    const { api, calls } = build([json(200, { donation: reverted({ images: ['/api/v1/photos/p1'] }) })], { baseUrl: 'https://api.example.com' })
+    const updated = await api.revertDonationStatus('../x', { expectedStatus: 'Verified' })
+    expect(calls[0]!.url).toBe('https://api.example.com/api/v1/donations/..%2Fx/revert')
+    expect(updated.images).toEqual(['https://api.example.com/api/v1/photos/p1'])
+  })
+
+  it('keeps the correction on the timeline it returns', async () => {
+    const timeline = [
+      { status: 'Submitted' as const, at: '2026-10-01T00:00:00Z' },
+      { status: 'Verified' as const, at: '2026-10-02T00:00:00Z' },
+      { status: 'Submitted' as const, at: '2026-10-03T00:00:00Z', note: 'Returned to Submitted from Verified by an administrator', revertedFrom: 'Verified' as const },
+    ]
+    const { api } = build([json(200, { donation: reverted({ status: 'Submitted', timeline }) })])
+    expect((await api.revertDonationStatus('DON-1', { expectedStatus: 'Verified' })).timeline).toEqual(timeline)
+  })
+
+  it('shows the server’s refusal for non-administrators (403) without treating it as an expired session', async () => {
+    const expired = vi.fn()
+    const { api } = build([json(403, { code: 'forbidden', message: 'You do not have permission to do that.' })], { onSessionExpired: expired })
+    await expect(api.revertDonationStatus('DON-1', { expectedStatus: 'Verified' })).rejects.toMatchObject({ code: 'forbidden' })
+    expect(expired).not.toHaveBeenCalled()
+  })
+
+  it('passes a stale-page refusal (409) through with the server’s explanation', async () => {
+    const message = 'This donation is now "Pickup Assigned", not "Verified". Refresh the page and review it before returning it to a previous stage.'
+    const { api } = build([json(409, { code: 'invalid_transition', message })])
+    await expect(api.revertDonationStatus('DON-1', { expectedStatus: 'Verified' })).rejects.toMatchObject({ code: 'invalid_transition', message })
+  })
+
+  it('treats an ended session as expired', async () => {
+    const expired = vi.fn()
+    const { api } = build([json(401, { code: 'unauthenticated', message: 'Please sign in to continue.' })], { onSessionExpired: expired })
+    await expect(api.revertDonationStatus('DON-1', { expectedStatus: 'Verified' })).rejects.toMatchObject({ code: 'unauthenticated' })
+    expect(expired).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not apply anything locally: a network failure is an error, not a pretend success', async () => {
+    const { api } = build([new TypeError('Failed to fetch')])
+    await expect(api.revertDonationStatus('DON-1', { expectedStatus: 'Verified' })).rejects.toMatchObject({ code: 'network' })
+  })
+})
+
 // ---- contact -------------------------------------------------------------------------------
 
 describe('contact', () => {

@@ -77,14 +77,14 @@ enum TimeSlot {
 }
 
 model User {
-  id           String   @id @default(uuid())
+  id           String @id @default(uuid())
   fullName     String
   /// Stored lowercased and trimmed; uniqueness is enforced on this column.
-  email        String   @unique
+  email        String @unique
   phone        String
   /// Argon2id hash. Never returned by the API.
   passwordHash String
-  role         Role     @default(DONOR)
+  role         Role   @default(DONOR)
 
   // Optional default pickup address (one per user, mirrors the profile form).
   addressHouse   String?
@@ -195,13 +195,17 @@ model DonationPhoto {
 }
 
 model StatusEvent {
-  id         String         @id @default(uuid())
-  donationId String
-  status     DonationStatus
-  note       String?
+  id           String          @id @default(uuid())
+  donationId   String
+  status       DonationStatus
+  note         String?
   /// Who made the change; null for system-generated events.
-  actorId    String?
-  at         DateTime       @default(now()) @db.Timestamptz(3)
+  actorId      String?
+  /// Set only on an administrator's correction: the stage the donation was returned FROM (`status` is
+  /// the stage it was returned TO). Null for ordinary forward events. Events are never edited or
+  /// deleted, so a reversal is recorded as a new event and the earlier history stays intact.
+  revertedFrom DonationStatus?
+  at           DateTime        @default(now()) @db.Timestamptz(3)
 
   donation Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
   actor    User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)

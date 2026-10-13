@@ -3,19 +3,17 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
 import { cn, firstName } from '../../lib/format'
-import { OPERATIONS_ROLES, isNavItemVisible } from '../../lib/operations'
-import type { Role } from '../../types'
+import { navFor, updatesLink, workspaceLabel } from '../../lib/navigation'
 import { Logo } from '../brand/Logo'
 import { Avatar } from '../ui/Avatar'
 
-const NAV_ITEMS: { to: string; label: string; icon: typeof SquaresFour; end?: boolean; roles?: readonly Role[] }[] = [
-  { to: '/app', label: 'Dashboard', icon: SquaresFour, end: true },
-  // Shown to pickup staff and admins only. (A convenience: the server enforces access itself.)
-  { to: '/app/operations', label: 'Operations', icon: ListChecks, roles: OPERATIONS_ROLES },
-  { to: '/app/donate', label: 'Donate', icon: TShirt },
-  { to: '/app/donations', label: 'My Donations', icon: ClipboardText },
-  { to: '/app/profile', label: 'Profile', icon: UserCircle },
-]
+const NAV_ICONS: Record<string, typeof SquaresFour> = {
+  '/app': SquaresFour,
+  '/app/operations': ListChecks,
+  '/app/donate': TShirt,
+  '/app/donations': ClipboardText,
+  '/app/profile': UserCircle,
+}
 
 function navItemClass(isActive: boolean): string {
   return cn(
@@ -38,26 +36,31 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <nav aria-label="Dashboard" className="flex flex-col gap-1">
-        {NAV_ITEMS.filter((item) => isNavItemVisible(item.roles, user?.role)).map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            onClick={onNavigate}
-            className={({ isActive }) => navItemClass(isActive)}
-          >
-            {({ isActive }) => (
-              <>
-                <item.icon
-                  className={cn('size-5 shrink-0', isActive ? 'text-brand-700' : 'text-zinc-400')}
-                  weight="regular"
-                  aria-hidden="true"
-                />
-                {item.label}
-              </>
-            )}
-          </NavLink>
-        ))}
+        {navFor(user?.role).map((item) => {
+          const Icon = NAV_ICONS[item.to]
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={onNavigate}
+              className={({ isActive }) => navItemClass(isActive)}
+            >
+              {({ isActive }) => (
+                <>
+                  {Icon ? (
+                    <Icon
+                      className={cn('size-5 shrink-0', isActive ? 'text-brand-700' : 'text-zinc-400')}
+                      weight="regular"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {item.label}
+                </>
+              )}
+            </NavLink>
+          )
+        })}
       </nav>
 
       <button
@@ -106,8 +109,8 @@ function GreetingCluster() {
     <div className="mx-auto hidden w-full max-w-6xl justify-end px-4 pt-6 sm:px-6 lg:flex lg:px-8 lg:pt-8">
       <div className="flex items-center gap-3">
         <Link
-          to="/app/donations"
-          aria-label="Donation updates"
+          to={updatesLink(user.role).to}
+          aria-label={updatesLink(user.role).label}
           className="flex size-9 items-center justify-center rounded-full border border-sand/70 bg-cream text-zinc-500 transition-colors hover:border-brand-300 hover:text-brand-700"
         >
           <Bell className="size-[1.125rem]" weight="regular" aria-hidden="true" />
@@ -156,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="space-y-3">
             <UserChip />
             <p className="px-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-zinc-400">
-              Donor workspace
+              {workspaceLabel(user?.role)}
             </p>
           </div>
         </div>
@@ -208,7 +211,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="space-y-3">
                 <UserChip onNavigate={() => setMenuOpen(false)} />
                 <p className="px-2 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-zinc-400">
-                  Donor workspace
+                  {workspaceLabel(user?.role)}
                 </p>
               </div>
             </div>

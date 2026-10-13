@@ -47,6 +47,26 @@ try {
     if (m.type() === 'error') errors.push(`console: ${m.text()}`)
   })
 
+  // Direct-URL access to donor-only screens, and what an operator must (not) see.
+  const checkOperatorAccess = async (who, workspace, dashboardText) => {
+    check(`${who}: sidebar says "${workspace}"`, (await page.locator('body').innerText()).toLowerCase().includes(workspace.toLowerCase()))
+    for (const path of ['/app/donate', '/app/donations', '/app/donate/confirmation/DON-1001']) {
+      await page.goto(BASE + path, { waitUntil: 'networkidle' })
+      await waitForMain(page, dashboardText)
+      check(`${who}: ${path} redirects to their own dashboard`, page.url().endsWith('/app') && (await main(page)).includes(dashboardText), page.url())
+    }
+    await page.goto(BASE + '/app/donations/DON-1001', { waitUntil: 'networkidle' })
+    await waitForMain(page, 'status timeline')
+    const delivered = await main(page)
+    check(`${who}: a delivered donation offers no "Start another one"`, delivered.includes('completed its journey') && !delivered.includes('start another one'))
+    check(`${who}: the donation page links back to Operations, not to donor lists`, (await page.locator('main a[href="/app/donations"]').count()) === 0 && (await page.locator('main a[href="/app/operations"]').count()) > 0)
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+    const home = (await page.locator('main').innerText()).toLowerCase()
+    check(`${who}: the home page offers no "Donate Clothes" button`, !home.includes('donate clothes') && home.includes('go to dashboard'))
+    check(`${who}: no link to /app/donate anywhere on the home page`, (await page.locator('a[href="/app/donate"]').count()) === 0)
+    await page.goto(BASE + '/app', { waitUntil: 'networkidle' })
+  }
+
   // 1. Marketing home
   await page.goto(BASE + '/', { waitUntil: 'networkidle' })
   check('home renders heading', ((await page.locator('h1').first().textContent()) ?? '').length > 3)
@@ -70,6 +90,10 @@ try {
   const dash = await main(page)
   check('dashboard stats load', dash.includes('total donations') && dash.includes('items delivered'))
   check('dashboard shows seeded history', dash.includes('don-1001') && dash.includes('don-1004'))
+  const navLabels = async () => (await page.locator('nav[aria-label="Dashboard"] a').allInnerTexts()).map((t) => t.trim())
+  check('donor dashboard keeps its own overview', dash.includes('your rewoven journey'))
+  check('donor sidebar still says "Donor workspace"', (await page.locator('body').innerText()).toLowerCase().includes('donor workspace'))
+  check('donor navigation is Dashboard, Donate, My Donations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Donate', 'My Donations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
 
   // 5. My donations
   await page.goto(BASE + '/app/donations', { waitUntil: 'networkidle' })
@@ -89,6 +113,7 @@ try {
   await waitForMain(page, 'status timeline')
   const before = await main(page)
   check('details renders timeline', before.includes('status timeline') && before.includes('pickup'))
+  check('a donor has no "Return to previous stage" control', (await page.locator('button:has-text("Return to previous stage")').count()) === 0)
   check('a donor is not offered the staff-only status control', (await page.locator('button:has-text("advance to next stage")').count()) === 0)
   check('a donor sees no donor-contact panel', !before.includes('contact details are shown to pickup staff'))
   check(
@@ -96,6 +121,16 @@ try {
     (await page.locator('nav[aria-label="Dashboard"] a:has-text("My Donations")').count()) > 0 &&
       (await page.locator('nav[aria-label="Dashboard"] a:has-text("Operations")').count()) === 0,
   )
+
+  // 6b. The donor experience is unchanged: donor-only links and buttons are still there
+  await page.goto(BASE + '/app/donations/DON-1001', { waitUntil: 'networkidle' })
+  await waitForMain(page, 'status timeline')
+  check('a donor still sees "Start another one" on a delivered donation', (await main(page)).includes('start another one'))
+  check('a donor still sees the donation page link back to their donations', (await page.locator('main a[href="/app/donations"]').count()) > 0)
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+  check('a donor still sees the "Donate Clothes" button, leading to the donation flow', (await page.locator('main a[href="/app/donate"]:has-text("Donate Clothes")').count()) > 0)
+  await page.goto(BASE + '/app/donations', { waitUntil: 'networkidle' })
+  check('a donor can open My Donations directly', page.url().endsWith('/app/donations'))
 
   // 7. Donate flow end to end
   await page.goto(BASE + '/app/donate', { waitUntil: 'networkidle' })
@@ -154,6 +189,12 @@ try {
   await page.waitForURL('**/app', { timeout: 8000 })
   await page.waitForSelector('nav[aria-label="Dashboard"] a:has-text("My Donations")', { timeout: 5000 }).catch(() => {})
   check('an administrator sees the Operations menu item', (await page.locator('nav[aria-label="Dashboard"] a:has-text("Operations")').count()) > 0)
+  await waitForMain(page, 'operations overview')
+  const adminDash = await main(page)
+  check('admin dashboard shows overall operational statistics', adminDash.includes('operations overview') && adminDash.includes('total donations') && adminDash.includes('to verify') && adminDash.includes('by stage'))
+  check('admin dashboard has a clear link to Operations', (await page.locator('main a:has-text("Open Operations")').count()) > 0)
+  await checkOperatorAccess('admin', 'Admin workspace', 'operations overview')
+  check('admin navigation is Dashboard, Operations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Operations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
   await page.goto(BASE + '/app/operations', { waitUntil: 'networkidle' })
   await waitForMain(page, 'don-1004')
   const ops = await main(page)
@@ -168,6 +209,44 @@ try {
   await page.click('button:has-text("advance to next stage")')
   await page.waitForTimeout(600)
   check('the administrator can verify the donation', (await main(page)).includes('item list and photos reviewed'))
+  check('an administrator sees "Return to previous stage"', (await page.locator('button:has-text("Return to previous stage")').count()) === 1)
+  await page.click('button:has-text("Return to previous stage")')
+  await page.waitForSelector('div[role="alertdialog"]', { timeout: 5000 })
+  const returnDialog = (await page.locator('div[role="alertdialog"]').innerText()).toLowerCase()
+  check('the confirmation shows the current and target stages', returnDialog.includes('current stage') && returnDialog.includes('verified') && returnDialog.includes('return to') && returnDialog.includes('submitted'))
+  await page.click('div[role="alertdialog"] button:has-text("Cancel")')
+  check('Cancel changes nothing', (await page.locator('div[role="alertdialog"]').count()) === 0 && (await main(page)).includes('item list and photos reviewed') && !(await main(page)).includes('returned to submitted'))
+  await page.click('button:has-text("Return to previous stage")')
+  await page.waitForSelector('div[role="alertdialog"]', { timeout: 5000 })
+  await page.fill('#reversal-reason', 'Mock check')
+  await page.click('div[role="alertdialog"] button:has-text("Return to Submitted")')
+  await waitForMain(page, 'returned to submitted from verified')
+  check('the administrator can return it to the previous stage, and the correction is on the timeline', (await main(page)).includes('returned to submitted from verified') && (await main(page)).includes('reason: mock check'))
+  check('at the first stage there is nothing to return to', (await page.locator('button:has-text("Return to previous stage")').count()) === 0)
+  await page.click('button:has-text("Advance to next stage")')
+  await waitForMain(page, 'item list and photos reviewed')
+
+  // 8c. Pickup staff dashboard (mock mode)
+  await page.click('button:has-text("Logout")')
+  await page.waitForTimeout(500)
+  await page.goto(BASE + '/login', { waitUntil: 'networkidle' })
+  await page.fill('#login-email', 'staff@rewoven.demo')
+  await page.fill('input[type=password]', 'staff1234')
+  await page.click('button[type=submit]')
+  await page.waitForURL('**/app', { timeout: 8000 })
+  await waitForMain(page, 'pickups & deliveries')
+  await waitForMain(page, 'meera iyer')
+  const staffDash = await main(page)
+  check('pickup staff dashboard shows pickups and deliveries', staffDash.includes('to collect') && staffDash.includes('to deliver') && staffDash.includes('awaiting delivery'))
+  check('...with the donor’s contact on the donations to handle', staffDash.includes('meera iyer'))
+  await checkOperatorAccess('pickup staff', 'Pickup staff workspace', 'pickups & deliveries')
+  check('pickup staff navigation is Dashboard, Operations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Operations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
+  await page.goto(BASE + '/app/donations/DON-1003', { waitUntil: 'networkidle' })
+  await waitForMain(page, 'status timeline')
+  check('pickup staff never see "Return to previous stage"', (await page.locator('button:has-text("Return to previous stage")').count()) === 0 && !(await main(page)).includes('correct a mistake'))
+  await page.goto(BASE + '/app', { waitUntil: 'networkidle' })
+  await waitForMain(page, 'pickups & deliveries')
+  check('pickup staff dashboard links to Operations', (await page.locator('main a:has-text("Open Operations")').count()) > 0)
 
   // 9. 404
   await page.goto(BASE + '/totally-unknown', { waitUntil: 'networkidle' })

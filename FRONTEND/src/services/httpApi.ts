@@ -7,6 +7,7 @@ import type {
   Donation,
   LoginInput,
   ProfileInput,
+  RevertDetails,
   SignupInput,
   StaffDonationFilter,
   StaffDonationList,
@@ -370,6 +371,19 @@ export function createHttpApi(options: HttpApiOptions): RewovenApi {
             ? { recipientOrganisation: details.recipientOrganisation }
             : {}),
         },
+      })
+      return normalize(data!.donation)
+    },
+
+    /**
+     * Sends exactly what the administrator confirmed (`expectedStatus`) and nothing else: it deliberately
+     * does NOT re-read the donation first, because that would hide a stale page. The server compares the
+     * stage and refuses the change if the donation has moved (409).
+     */
+    async revertDonationStatus(id: string, details: RevertDetails) {
+      const reason = details.reason?.trim()
+      const data = await required<{ donation: Donation }>('POST', `/donations/${encodeURIComponent(id)}/revert`, {
+        json: { expectedStatus: details.expectedStatus, ...(reason ? { reason } : {}) },
       })
       return normalize(data!.donation)
     },
