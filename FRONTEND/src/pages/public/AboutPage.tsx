@@ -77,6 +77,14 @@ export function AboutPage() {
               <h2 className="text-2xl font-semibold tracking-tighter text-zinc-900 sm:text-3xl">
                 The problem it is designed to address
               </h2>
+              <img
+                src="/assets/about-clothing-donation.webp"
+                alt="Folded sweaters and a Rewoven donation box on a sunlit sorting table, with volunteers in green Rewoven shirts behind"
+                width={1536}
+                height={1024}
+                loading="lazy"
+                className="mt-8 h-auto w-full rounded-2xl border border-sand/70"
+              />
             </div>
             <div className="space-y-6 text-[0.9375rem] leading-7 text-zinc-600">
               <p>
