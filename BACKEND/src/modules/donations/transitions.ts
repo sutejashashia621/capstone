@@ -1,5 +1,8 @@
 import type { DonationStatus, Role } from '../../generated/prisma/client.js'
 
+/** Administrators, and the owner, who can do everything an administrator can (and also assigns roles). */
+export const ADMIN_ROLES: readonly Role[] = ['ADMIN', 'OWNER']
+
 /**
  * Donations move forward one step at a time:
  * Submitted -> Verified -> Pickup Assigned -> Picked Up -> Delivered.
@@ -20,14 +23,14 @@ export const NEXT_STATUS: Record<DonationStatus, DonationStatus | null> = {
  */
 export const ROLES_FOR_TARGET: Record<DonationStatus, readonly Role[]> = {
   SUBMITTED: [],
-  VERIFIED: ['ADMIN'],
-  PICKUP_ASSIGNED: ['ADMIN'],
-  PICKED_UP: ['PICKUP_STAFF', 'ADMIN'],
-  DELIVERED: ['PICKUP_STAFF', 'ADMIN'],
+  VERIFIED: ADMIN_ROLES,
+  PICKUP_ASSIGNED: ADMIN_ROLES,
+  PICKED_UP: ['PICKUP_STAFF', ...ADMIN_ROLES],
+  DELIVERED: ['PICKUP_STAFF', ...ADMIN_ROLES],
 }
 
 /** Roles that may open any donation (not only their own). */
-export const STAFF_ROLES: readonly Role[] = ['PICKUP_STAFF', 'ADMIN']
+export const STAFF_ROLES: readonly Role[] = ['PICKUP_STAFF', ...ADMIN_ROLES]
 
 /**
  * What the given role may do next with a donation in `status`. `status` is the next stage;
@@ -53,7 +56,7 @@ export const PREVIOUS_STATUS: Record<DonationStatus, DonationStatus | null> = {
 }
 
 /** Only administrators may return a donation to a previous stage (pickup staff and donors may not). */
-export const REVERT_ROLES: readonly Role[] = ['ADMIN']
+export const REVERT_ROLES: readonly Role[] = ADMIN_ROLES
 
 /**
  * What the given role may do to undo the last step: the stage it would return to, and whether THIS

@@ -5,7 +5,7 @@ import { AuthLayout } from './components/layout/AuthLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { RequireAuth } from './components/layout/RequireAuth'
 import { RequireRole } from './components/layout/RequireRole'
-import { DONOR_ROLES } from './lib/navigation'
+import { ADMIN_ROLES, DONOR_ROLES, OWNER_ROLES } from './lib/navigation'
 import { OPERATIONS_ROLES } from './lib/operations'
 
 const HomePage = lazy(() =>
@@ -52,6 +52,12 @@ const MyDonationsPage = lazy(() =>
 )
 const OperationsPage = lazy(() =>
   import('./pages/app/OperationsPage').then((m) => ({ default: m.OperationsPage })),
+)
+const MessagesPage = lazy(() =>
+  import('./pages/app/MessagesPage').then((m) => ({ default: m.MessagesPage })),
+)
+const RolesPage = lazy(() =>
+  import('./pages/app/RolesPage').then((m) => ({ default: m.RolesPage })),
 )
 const ProfilePage = lazy(() =>
   import('./pages/app/ProfilePage').then((m) => ({ default: m.ProfilePage })),
@@ -110,6 +116,22 @@ export default function App() {
           element={
             <RequireRole roles={OPERATIONS_ROLES}>
               <Page><OperationsPage /></Page>
+            </RequireRole>
+          }
+        />
+        <Route
+          path="messages"
+          element={
+            <RequireRole roles={ADMIN_ROLES}>
+              <Page><MessagesPage /></Page>
+            </RequireRole>
+          }
+        />
+        <Route
+          path="roles"
+          element={
+            <RequireRole roles={OWNER_ROLES}>
+              <Page><RolesPage /></Page>
             </RequireRole>
           }
         />

@@ -6,16 +6,17 @@ export interface PublicUser {
   fullName: string
   email: string
   phone: string
-  role: 'donor' | 'pickup_staff' | 'recipient_org' | 'admin'
+  role: 'donor' | 'pickup_staff' | 'recipient_org' | 'admin' | 'owner'
   defaultAddress: { house: string; area: string; city: string; state: string; pincode: string } | null
   createdAt: string
 }
 
-const ROLE_LABELS: Record<Role, PublicUser['role']> = {
+export const ROLE_LABELS: Record<Role, PublicUser['role']> = {
   DONOR: 'donor',
   PICKUP_STAFF: 'pickup_staff',
   RECIPIENT_ORG: 'recipient_org',
   ADMIN: 'admin',
+  OWNER: 'owner',
 }
 
 export function toPublicUser(user: User): PublicUser {

@@ -1,4 +1,4 @@
-import { Bell, List, ListChecks, SignOut, SquaresFour, TShirt, UserCircle, X, ClipboardText } from '@phosphor-icons/react'
+import { Bell, EnvelopeSimple, List, ListChecks, SignOut, SquaresFour, TShirt, UserCircle, UsersThree, X, ClipboardText } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
@@ -10,6 +10,8 @@ import { Avatar } from '../ui/Avatar'
 const NAV_ICONS: Record<string, typeof SquaresFour> = {
   '/app': SquaresFour,
   '/app/operations': ListChecks,
+  '/app/messages': EnvelopeSimple,
+  '/app/roles': UsersThree,
   '/app/donate': TShirt,
   '/app/donations': ClipboardText,
   '/app/profile': UserCircle,

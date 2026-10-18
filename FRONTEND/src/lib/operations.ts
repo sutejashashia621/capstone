@@ -7,7 +7,7 @@ import { DONATION_STATUSES, type Donation, type DonationStatus, type Role, type 
  * enforces access regardless of what is shown.
  */
 
-export const OPERATIONS_ROLES: readonly Role[] = ['pickup_staff', 'admin']
+export const OPERATIONS_ROLES: readonly Role[] = ['pickup_staff', 'admin', 'owner']
 
 export function canUseOperations(role: Role | undefined): boolean {
   return role !== undefined && OPERATIONS_ROLES.includes(role)

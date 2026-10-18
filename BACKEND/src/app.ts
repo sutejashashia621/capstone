@@ -9,6 +9,7 @@ import { errorHandler } from './middleware/errorHandler.js'
 import { originCheck } from './middleware/originCheck.js'
 import { buildLimiters, defaultRateLimits, type RateLimits } from './middleware/rateLimit.js'
 import { requireAuth } from './middleware/requireAuth.js'
+import { adminRouter } from './modules/admin/routes.js'
 import { authRouter } from './modules/auth/routes.js'
 import { cookieConfig } from './modules/auth/cookies.js'
 import { donationsRouter } from './modules/donations/routes.js'
@@ -19,6 +20,7 @@ import { contactRouter } from './modules/contact/routes.js'
 import type { Mailer } from './modules/recovery/mailer.js'
 import { recoveryRouter } from './modules/recovery/routes.js'
 import { createRecoveryService } from './modules/recovery/service.js'
+import { ownerRouter } from './modules/owner/routes.js'
 import { staffRouter } from './modules/staff/routes.js'
 import { usersRouter } from './modules/users/routes.js'
 
@@ -87,6 +89,8 @@ export function createApp({
   api.use('/auth', authRouter({ prisma, cookie, limiters, requireAuth: authGuard }))
   api.use('/users', usersRouter({ prisma, requireAuth: authGuard }))
   api.use('/photos', photosRouter({ prisma, storage: photoStorage, limits: photoLimits, requireAuth: authGuard, limiters, now }))
+  api.use('/owner', ownerRouter({ prisma, requireAuth: authGuard, limiters }))
+  api.use('/admin', adminRouter({ prisma, requireAuth: authGuard }))
   api.use('/staff', staffRouter({ prisma, requireAuth: authGuard }))
   api.use('/donations', donationsRouter({ prisma, requireAuth: authGuard, limiters, now }))
   extraRoutes?.(api, { requireAuth: authGuard })

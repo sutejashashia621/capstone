@@ -4,7 +4,7 @@
  * mock service for a real API should not require UI changes.
  */
 
-export type Role = 'donor' | 'pickup_staff' | 'recipient_org' | 'admin'
+export type Role = 'donor' | 'pickup_staff' | 'recipient_org' | 'admin' | 'owner'
 
 export type ClothingType =
   | 'Shirt'
@@ -189,6 +189,41 @@ export interface ContactInput {
   email: string
   subject: string
   message: string
+}
+
+/** A person as the owner's Roles screen sees them. Never includes contact details or secrets. */
+export interface ManagedUser {
+  id: string
+  fullName: string
+  email: string
+  role: Role
+  createdAt: string
+}
+
+/** The roles the owner can hand out. "owner" is never assignable. */
+export type AssignableRole = 'donor' | 'pickup_staff' | 'admin'
+
+export interface RoleChangeInput {
+  role: AssignableRole
+  /** The owner's own password, required for every change. */
+  password: string
+}
+
+/** One Contact Us submission, as shown in the administrator's inbox. */
+export interface ContactMessageRecord {
+  reference: string
+  name: string
+  email: string
+  subject: string
+  message: string
+  createdAt: string
+}
+
+export interface ContactMessageFilter {
+  /** Exact reference, e.g. "MSG-123456". */
+  reference?: string
+  /** 1-100; the server defaults to 50. */
+  limit?: number
 }
 
 export interface DonationStats {

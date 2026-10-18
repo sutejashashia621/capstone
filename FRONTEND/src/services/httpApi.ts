@@ -3,10 +3,14 @@ import type {
   AdvanceDetails,
   ChangePasswordInput,
   ContactInput,
+  ContactMessageFilter,
+  ContactMessageRecord,
   CreateDonationInput,
   Donation,
   LoginInput,
+  ManagedUser,
   ProfileInput,
+  RoleChangeInput,
   RevertDetails,
   SignupInput,
   StaffDonationFilter,
@@ -395,6 +399,36 @@ export function createHttpApi(options: HttpApiOptions): RewovenApi {
       const suffix = query.size > 0 ? `?${query.toString()}` : ''
       const data = await required<StaffDonationList>('GET', `/staff/donations${suffix}`)
       return { ...data!, donations: data!.donations.map(normalize) }
+    },
+
+    async listContactMessages(filter: ContactMessageFilter = {}) {
+      const query = new URLSearchParams()
+      if (filter.reference) query.set('reference', filter.reference)
+      if (filter.limit !== undefined) query.set('limit', String(filter.limit))
+      const suffix = query.size > 0 ? `?${query.toString()}` : ''
+      try {
+        const data = await required<{ messages: ContactMessageRecord[] }>('GET', `/admin/messages${suffix}`)
+        return data!.messages
+      } catch (error) {
+        // The server answers 404 for a reference nobody used; to the page that is simply "no match".
+        if (filter.reference && error instanceof ApiError && error.code === 'not_found') return []
+        throw error
+      }
+    },
+
+    async listUsers(filter: { q?: string } = {}) {
+      const query = new URLSearchParams()
+      if (filter.q) query.set('q', filter.q)
+      const suffix = query.size > 0 ? `?${query.toString()}` : ''
+      const data = await required<{ users: ManagedUser[] }>('GET', `/owner/users${suffix}`)
+      return data!.users
+    },
+
+    async changeUserRole(userId: string, input: RoleChangeInput) {
+      const data = await required<{ user: ManagedUser }>('POST', `/owner/users/${encodeURIComponent(userId)}/role`, {
+        json: { role: input.role, password: input.password },
+      })
+      return data!.user
     },
 
     async submitContact(input: ContactInput) {

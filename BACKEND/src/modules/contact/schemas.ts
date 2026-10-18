@@ -29,4 +29,19 @@ export const contactSchema = z
   })
   .strict()
 
+/**
+ * Admin inbox query: an optional reference lookup and a bounded page size. The reference is tidied
+ * (trim, upper case) and must match the format the contact service generates ("MSG-" + 6 digits).
+ */
+export const adminMessagesQuerySchema = z
+  .object({
+    reference: z
+      .string()
+      .transform((value) => value.trim().toUpperCase())
+      .pipe(z.string().regex(/^MSG-\d{6}$/, 'Enter a reference such as MSG-123456.'))
+      .optional(),
+    limit: z.coerce.number().int().min(1, 'Limit must be between 1 and 100.').max(100, 'Limit must be between 1 and 100.').default(50),
+  })
+  .strict()
+
 export type ContactInput = z.infer<typeof contactSchema>

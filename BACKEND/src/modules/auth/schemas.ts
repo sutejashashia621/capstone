@@ -31,8 +31,14 @@ export const newPassword = z
   .max(128, 'Use at most 128 characters.')
   .refine((value) => /[a-zA-Z]/.test(value) && /\d/.test(value), 'Include at least one letter and one number.')
 
+/** Sign-up only: a name must be made of letters (any script), not numbers. Mirrors FRONTEND/src/lib/validation.ts. */
+const signupFullName = fullName.regex(
+  /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u,
+  'Enter a valid name using letters only (spaces, hyphens and apostrophes are fine).',
+)
+
 export const signupSchema = z
-  .object({ fullName, email, phone, password: newPassword })
+  .object({ fullName: signupFullName, email, phone, password: newPassword })
   .strict()
 
 export const loginSchema = z

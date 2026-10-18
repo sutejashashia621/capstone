@@ -8,6 +8,10 @@ import { OPERATIONS_ROLES, isNavItemVisible } from './operations'
  * enforces access to every action itself.
  */
 export const DONOR_ROLES: readonly Role[] = ['donor']
+/** Administrators and the owner (who can do everything an administrator can). */
+export const ADMIN_ROLES: readonly Role[] = ['admin', 'owner']
+/** Only the owner assigns roles. */
+export const OWNER_ROLES: readonly Role[] = ['owner']
 
 export interface NavSpec {
   to: string
@@ -20,6 +24,8 @@ export interface NavSpec {
 export const NAV_SPEC: readonly NavSpec[] = [
   { to: '/app', label: 'Dashboard', end: true },
   { to: '/app/operations', label: 'Operations', roles: OPERATIONS_ROLES },
+  { to: '/app/messages', label: 'Messages', roles: ADMIN_ROLES },
+  { to: '/app/roles', label: 'Roles', roles: OWNER_ROLES },
   { to: '/app/donate', label: 'Donate', roles: DONOR_ROLES },
   { to: '/app/donations', label: 'My Donations', roles: DONOR_ROLES },
   { to: '/app/profile', label: 'Profile' },
@@ -41,6 +47,8 @@ export function workspaceLabel(role: Role | undefined): string {
       return 'Pickup staff workspace'
     case 'admin':
       return 'Admin workspace'
+    case 'owner':
+      return 'Owner workspace'
     case 'recipient_org':
       return 'Recipient workspace'
     default:
@@ -55,6 +63,8 @@ export function accountLabel(role: Role | undefined): string {
       return 'Pickup staff account'
     case 'admin':
       return 'Admin account'
+    case 'owner':
+      return 'Owner account'
     case 'recipient_org':
       return 'Recipient account'
     default:

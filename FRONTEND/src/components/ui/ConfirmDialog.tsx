@@ -30,9 +30,11 @@ export function ConfirmDialog({
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const busyRef = useRef(busy)
+  const onCancelRef = useRef(onCancel)
   useEffect(() => {
     busyRef.current = busy
-  }, [busy])
+    onCancelRef.current = onCancel
+  }, [busy, onCancel])
 
   useEffect(() => {
     if (!open) return
@@ -43,7 +45,7 @@ export function ConfirmDialog({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !busyRef.current) {
         event.preventDefault()
-        onCancel()
+        onCancelRef.current()
         return
       }
       if (event.key !== 'Tab' || !panelRef.current) return
@@ -64,7 +66,7 @@ export function ConfirmDialog({
       document.removeEventListener('keydown', onKey)
       opener?.focus?.()
     }
-  }, [open, onCancel])
+  }, [open])
 
   if (!open) return null
 

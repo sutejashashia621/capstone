@@ -13,7 +13,7 @@ export type DashboardKind = 'donor' | 'staff' | 'admin'
 
 /** Admins and pickup staff get operational dashboards; everyone else gets the donor view. */
 export function dashboardKindFor(role: Role | undefined): DashboardKind {
-  if (role === 'admin') return 'admin'
+  if (role === 'admin' || role === 'owner') return 'admin'
   if (role === 'pickup_staff') return 'staff'
   return 'donor'
 }

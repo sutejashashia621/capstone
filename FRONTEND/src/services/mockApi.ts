@@ -6,6 +6,8 @@ import type {
   AdvanceDetails,
   ChangePasswordInput,
   ContactInput,
+  ContactMessageRecord,
+  ManagedUser,
   CreateDonationInput,
   Donation,
   DonationStatus,
@@ -384,6 +386,29 @@ export const mockApi: RewovenApi = {
     const limit = Math.min(Math.max(filter.limit ?? 50, 1), 100)
     const counts = Object.fromEntries(STATUS_ORDER.map((status) => [status, all.filter((d) => d.status === status).length])) as StaffDonationList['counts']
     return { donations: matching.slice(0, limit).map((d) => present(d, user, users)), total: matching.length, counts }
+  },
+
+  async listContactMessages(): Promise<ContactMessageRecord[]> {
+    await delay()
+    const user = requireUser()
+    if (user.role !== 'admin') throw new ApiError('forbidden', 'You do not have permission to do that.')
+    // Mock mode never stores contact messages (submitContact only returns a reference), so there is nothing to list.
+    return []
+  },
+
+  // Role management needs the real backend: the mock has no owner account and nothing to manage.
+  async listUsers(): Promise<ManagedUser[]> {
+    await delay()
+    const user = requireUser()
+    if (user.role !== 'owner') throw new ApiError('forbidden', 'You do not have permission to do that.')
+    throw new ApiError('server', 'Role management needs the real backend (VITE_API_MODE=http).')
+  },
+
+  async changeUserRole(): Promise<ManagedUser> {
+    await delay()
+    const user = requireUser()
+    if (user.role !== 'owner') throw new ApiError('forbidden', 'You do not have permission to do that.')
+    throw new ApiError('server', 'Role management needs the real backend (VITE_API_MODE=http).')
   },
 
   async submitContact(input: ContactInput) {

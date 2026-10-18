@@ -14,6 +14,10 @@ export function isValidPhone(value: string): boolean {
   return digits.length >= 10 && digits.length <= 15
 }
 
+/** Unicode letters and combining marks, plus spaces, periods, hyphens and apostrophes; must start with a letter. Rejects numbers. */
+export const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u
+export const NAME_MESSAGE = 'Enter a valid name using letters only (spaces, hyphens and apostrophes are fine).'
+
 export function validateSignup(input: SignupInput & { confirm: string; terms: boolean }): Errors<
   SignupInput & { confirm: string; terms: boolean }
 > {
@@ -21,6 +25,8 @@ export function validateSignup(input: SignupInput & { confirm: string; terms: bo
 
   if (input.fullName.trim().length < 2) {
     errors.fullName = 'Enter your full name (at least 2 characters).'
+  } else if (!NAME_PATTERN.test(input.fullName.trim())) {
+    errors.fullName = NAME_MESSAGE
   }
   if (!isValidEmail(input.email)) {
     errors.email = 'Enter a valid email address.'

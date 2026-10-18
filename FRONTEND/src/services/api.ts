@@ -2,10 +2,14 @@ import type {
   AdvanceDetails,
   ChangePasswordInput,
   ContactInput,
+  ContactMessageFilter,
+  ContactMessageRecord,
   CreateDonationInput,
   Donation,
   LoginInput,
+  ManagedUser,
   ProfileInput,
+  RoleChangeInput,
   RevertDetails,
   SignupInput,
   StaffDonationFilter,
@@ -70,4 +74,10 @@ export interface RewovenApi {
   listStaffDonations(filter?: StaffDonationFilter): Promise<StaffDonationList>
 
   submitContact(input: ContactInput): Promise<{ reference: string }>
+  /** Administrators only (the server enforces it): Contact Us submissions, newest first. An unknown reference gives []. */
+  listContactMessages(filter?: ContactMessageFilter): Promise<ContactMessageRecord[]>
+  /** The owner only (the server enforces it): people and their roles, optionally filtered by name or email. */
+  listUsers(filter?: { q?: string }): Promise<ManagedUser[]>
+  /** The owner only: changes one person's role. Needs the owner's own password; the server decides everything else. */
+  changeUserRole(userId: string, input: RoleChangeInput): Promise<ManagedUser>
 }
