@@ -357,7 +357,7 @@ export function DonationDetailsPage() {
               </div>
 
               <div className="mt-5">
-                <StatusTimeline timeline={donation.timeline} status={donation.status} />
+                <StatusTimeline timeline={donation.timeline} status={donation.status} showActors />
               </div>
 
               {actionError ? (

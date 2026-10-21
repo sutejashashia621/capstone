@@ -1,6 +1,6 @@
 import { cn, formatDate } from '../../lib/format'
 import { STATUS_DESCRIPTIONS, STATUS_ORDER } from '../../lib/options'
-import { buildTimeline, type TimelineEvent } from '../../lib/timeline'
+import { actorLine, buildTimeline, type TimelineEvent } from '../../lib/timeline'
 import type { DonationStatus } from '../../types'
 
 const STYLES: Record<DonationStatus, string> = {
@@ -43,9 +43,12 @@ export function StatusBadge({
 export function StatusTimeline({
   timeline,
   status,
+  showActors = false,
 }: {
   timeline: TimelineEvent[]
   status: DonationStatus
+  /** Real donations show who did each step; the marketing sample has no actors, so it leaves this off. */
+  showActors?: boolean
 }) {
   const { stages, corrections } = buildTimeline(timeline, status)
 
@@ -87,6 +90,9 @@ export function StatusTimeline({
                     {event ? <time dateTime={event.at}>{formatDate(event.at)}</time> : 'Pending'}
                   </span>
                 </div>
+                {showActors && (done || current) ? (
+                  <p className="mt-0.5 text-xs text-zinc-400">{actorLine(event?.actor)}</p>
+                ) : null}
                 {done || current ? (
                   <p className="mt-1 text-sm leading-6 text-zinc-500">{event?.note ?? STATUS_DESCRIPTIONS[stage]}</p>
                 ) : null}

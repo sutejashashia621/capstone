@@ -74,10 +74,18 @@ export interface Pickup {
   timeSlot: TimeSlot
 }
 
+/** Who recorded a timeline event. `name` is present only when the viewer may see it (staff, or the person themself). */
+export interface EventActor {
+  name?: string
+  role: Role
+}
+
 export interface StatusEvent {
   status: DonationStatus
   at: string
   note?: string
+  /** Absent for older records whose actor was never stored. */
+  actor?: EventActor
   /** Only on an administrator's correction: the stage the donation was returned FROM (`status` is where it went). */
   revertedFrom?: DonationStatus
 }

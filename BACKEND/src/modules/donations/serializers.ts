@@ -8,14 +8,16 @@ import {
   TIME_SLOT_LABELS,
 } from '../../constants/labels.js'
 import type { Prisma, Role } from '../../generated/prisma/client.js'
+import { ROLE_LABELS } from '../auth/serializers.js'
 import { STAFF_ROLES, nextActionFor, previousActionFor } from './transitions.js'
 
 export const donationInclude = {
   items: { orderBy: { position: 'asc' } },
-  events: { orderBy: [{ at: 'asc' }, { id: 'asc' }] },
+  /** Who recorded each event: only used to build the timeline's attribution line (see `actorFor`). */
+  events: { orderBy: [{ at: 'asc' }, { id: 'asc' }], include: { actor: { select: { id: true, fullName: true, role: true } } } },
   photos: { orderBy: { position: 'asc' } },
-  /** Only the two contact fields staff need; never the email, password hash or anything else. */
-  user: { select: { fullName: true, phone: true } },
+  /** Only what staff need (name, phone) and the role label for attribution; never the email, password hash or anything else. */
+  user: { select: { fullName: true, phone: true, role: true } },
 } satisfies Prisma.DonationInclude
 
 export type DonationWithRelations = Prisma.DonationGetPayload<{ include: typeof donationInclude }>
@@ -30,8 +32,30 @@ export function parsePublicId(value: string): number | null {
   return match ? Number(match[1]) : null
 }
 
+type EventWithActor = DonationWithRelations['events'][number]
+
+/**
+ * Who is credited for a timeline event, exposing the least that is useful:
+ *  - the actor stored with the event (taken from the authenticated session when it happened);
+ *  - for a donation's own first event with no stored actor (older records), the donation's owner,
+ *    because creating a donation is by definition the owner's act;
+ *  - otherwise nothing: the UI says "Actor not recorded". Nobody is ever guessed.
+ * Names go to pickup staff and admins, and to a person for their own actions. Everyone else gets
+ * only the role label ("Administrator"), so a donor never sees a staff member's name.
+ */
+function actorFor(event: EventWithActor, donation: DonationWithRelations, viewer?: { id: string; role: Role }) {
+  const source =
+    event.actor ??
+    (event.status === 'SUBMITTED' && !event.revertedFrom
+      ? { id: donation.userId, fullName: donation.user.fullName, role: donation.user.role }
+      : null)
+  if (!source) return null
+  const canSeeName = viewer !== undefined && (STAFF_ROLES.includes(viewer.role) || source.id === viewer.id)
+  return { ...(canSeeName ? { name: source.fullName } : {}), role: ROLE_LABELS[source.role] }
+}
+
 /** Matches the frontend's `Donation` type. `images` are authenticated photo URLs, in display order. */
-export function toPublicDonation(donation: DonationWithRelations, viewer?: { role: Role }) {
+export function toPublicDonation(donation: DonationWithRelations, viewer?: { id: string; role: Role }) {
   // Operational fields are added for pickup staff and admins ONLY. Anyone else, including the
   // donor themselves, gets exactly the donor-facing shape.
   const staffView = viewer && STAFF_ROLES.includes(viewer.role)
@@ -79,6 +103,10 @@ export function toPublicDonation(donation: DonationWithRelations, viewer?: { rol
       status: STATUS_LABELS[event.status],
       at: event.at.toISOString(),
       ...(event.note ? { note: event.note } : {}),
+      ...(() => {
+        const actor = actorFor(event, donation, viewer)
+        return actor ? { actor } : {}
+      })(),
       // Present only on an administrator's correction: the stage it was returned from.
       ...(event.revertedFrom ? { revertedFrom: STATUS_LABELS[event.revertedFrom] } : {}),
     })),

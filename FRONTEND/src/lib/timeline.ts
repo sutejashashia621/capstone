@@ -1,10 +1,11 @@
-import type { DonationStatus } from '../types'
+import type { DonationStatus, EventActor, Role } from '../types'
 import { STATUS_ORDER } from './options'
 
 export interface TimelineEvent {
   status: DonationStatus
   at: string
   note?: string
+  actor?: EventActor
   /** Set only on an administrator's correction: the stage the donation was returned FROM. */
   revertedFrom?: DonationStatus
 }
@@ -44,4 +45,19 @@ export function buildTimeline(timeline: TimelineEvent[], status: DonationStatus)
     }
   })
   return { stages, corrections: timeline.filter((entry) => entry.revertedFrom) }
+}
+
+const ACTOR_ROLE_LABEL: Record<Role, string> = {
+  donor: 'Donor',
+  pickup_staff: 'Pickup staff',
+  admin: 'Administrator',
+  recipient_org: 'Recipient organisation',
+  owner: 'Owner',
+}
+
+/** The attribution line under a stage. Older events with no stored actor are said so, never guessed. */
+export function actorLine(actor: EventActor | undefined): string {
+  if (!actor) return 'Actor not recorded'
+  const role = ACTOR_ROLE_LABEL[actor.role]
+  return actor.name ? `By ${actor.name} · ${role}` : `By ${role}`
 }

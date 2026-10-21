@@ -76,7 +76,8 @@ function mockNextAction(status: DonationStatus, role: Role): { status: DonationS
 
 /** Donor contact and next action are added for staff viewers only, exactly like the real API. */
 function present(donation: Donation, viewer: StoredUser, users: StoredUser[]): Donation {
-  const { donor: _donor, nextAction: _next, previousAction: _previous, ...plain } = donation
+  const { donor: _donor, nextAction: _next, previousAction: _previous, ...rest } = donation
+  const plain = { ...rest, timeline: presentTimeline(donation, viewer, users) }
   if (!isStaffRole(viewer.role)) return plain
   const owner = users.find((u) => u.id === donation.userId)
   return {
@@ -168,8 +169,23 @@ function nextDonationId(userId: string): string {
   return `DON-${next}`
 }
 
-function makeEvent(status: StatusEvent['status'], note: string): StatusEvent {
-  return { status, at: new Date().toISOString(), note }
+/** `by` is the signed-in user doing the step; it is recorded only when the mock workflow really performs it. */
+function makeEvent(status: StatusEvent['status'], note: string, by?: { fullName: string; role: Role }): StatusEvent {
+  return { status, at: new Date().toISOString(), note, ...(by ? { actor: { name: by.fullName, role: by.role } } : {}) }
+}
+
+/** Same attribution rules as the real API: names for staff and for the person themself, role only otherwise. */
+function presentTimeline(donation: Donation, viewer: StoredUser, users: StoredUser[]): StatusEvent[] {
+  const owner = users.find((u) => u.id === donation.userId)
+  return donation.timeline.map((event) => {
+    // Older records: only a donation's own first event can be credited, to its owner. Anything else stays unrecorded.
+    const actor =
+      event.actor ??
+      (event.status === 'Submitted' && !event.revertedFrom && owner ? { name: owner.fullName, role: owner.role } : undefined)
+    if (!actor) return event
+    const showName = actor.name !== undefined && (isStaffRole(viewer.role) || actor.role === 'donor')
+    return { ...event, actor: showName ? actor : { role: actor.role } }
+  })
 }
 
 export const mockApi: RewovenApi = {
@@ -296,7 +312,7 @@ export const mockApi: RewovenApi = {
       images: input.images,
       pickup: input.pickup,
       status: 'Submitted',
-      timeline: [makeEvent('Submitted', 'Donation recorded from the donor dashboard.')],
+      timeline: [makeEvent('Submitted', 'Donation recorded from the donor dashboard.', user)],
       notes: input.notes.trim() || undefined,
     }
     donations.push(donation)
@@ -334,7 +350,7 @@ export const mockApi: RewovenApi = {
     const updated: Donation = {
       ...donation,
       status: next,
-      timeline: [...donation.timeline, makeEvent(next, note || 'Status updated.')],
+      timeline: [...donation.timeline, makeEvent(next, note || 'Status updated.', user)],
     }
     donations[index] = updated
     saveDonations(donations)
@@ -365,7 +381,7 @@ export const mockApi: RewovenApi = {
     const reason = details.reason?.replace(/\s+/g, ' ').trim()
     // History is append-only: the correction is a NEW event; no earlier event is changed or removed.
     const event: StatusEvent = {
-      ...makeEvent(previous, `Returned to ${previous} from ${donation.status} by an administrator${reason ? `. Reason: ${reason}` : ''}`),
+      ...makeEvent(previous, `Returned to ${previous} from ${donation.status} by an administrator${reason ? `. Reason: ${reason}` : ''}`, user),
       revertedFrom: donation.status,
     }
     const updated: Donation = { ...donation, status: previous, timeline: [...donation.timeline, event] }
