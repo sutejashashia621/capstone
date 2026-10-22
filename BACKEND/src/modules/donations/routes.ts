@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express'
 import type { PrismaClient } from '../../generated/prisma/client.js'
-import { requireRole } from '../../middleware/requireAuth.js'
+import { requireRole, requireVerifiedEmail } from '../../middleware/requireAuth.js'
 import { buildLimiters } from '../../middleware/rateLimit.js'
 import { buildCreateDonationSchema, listQuerySchema, revertStatusSchema, statusChangeSchema } from './schemas.js'
 import { toPublicDonation } from './serializers.js'
@@ -21,7 +21,8 @@ export function donationsRouter({ prisma, requireAuth, limiters, now }: Donation
   // Every donation route needs a signed-in user.
   router.use(requireAuth)
 
-  router.post('/', limiters.donationCreate, async (req, res) => {
+  // Unverified accounts can sign in and look around, but cannot create donations.
+  router.post('/', requireVerifiedEmail, limiters.donationCreate, async (req, res) => {
     const input = buildCreateDonationSchema(now).parse(req.body)
     const donation = await service.create(req.auth!.user, input)
     res.status(201).json({ donation: toPublicDonation(donation, req.auth!.user) })

@@ -87,6 +87,9 @@ model User {
   /// Argon2id hash. Never returned by the API.
   passwordHash String
   role         Role   @default(DONOR)
+  /// Set when the person proves they own `email` (link from the verification mail). New accounts start null;
+  /// changing the email clears it. Unverified accounts may sign in but cannot create donations or upload photos.
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
 
   // Optional default pickup address (one per user, mirrors the profile form).
   addressHouse   String?
@@ -105,6 +108,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   roleChanges         RoleChange[]         @relation("RoleChangeTarget")
   roleChangesMade     RoleChange[]         @relation("RoleChangeActor")
+  emailVerificationTokens EmailVerificationToken[]
 }
 
 /// Server-side session. Only a hash of the cookie token is stored.
@@ -260,4 +264,20 @@ model RoleChange {
   actor User? @relation("RoleChangeActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([userId, at])
+}
+
+/// Single-use email verification token. Only a hash of the token is stored. Bound to the address it was sent to,
+/// so a link for an old address can never verify a new one.
+model EmailVerificationToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  email     String
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

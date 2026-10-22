@@ -576,6 +576,7 @@ describe('delivery and logging', () => {
       async sendPasswordReset({ resetUrl, to }) {
         throw new Error(`SMTP down while sending ${resetUrl} to ${to}`)
       },
+      async sendEmailVerification() {},
     }
     const broken = buildApp({ mailer: failing })
     const known = await forgot(EMAIL, broken)

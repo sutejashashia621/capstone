@@ -53,6 +53,8 @@ export interface User {
   email: string
   phone: string
   role: Role
+  /** False until the person verifies their email (they can sign in but not donate). Absent in mock mode and older servers: treated as verified. */
+  emailVerified?: boolean
   defaultAddress: Address | null
   createdAt: string
 }

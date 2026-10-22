@@ -9,6 +9,8 @@ export type ErrorCode =
   | 'invalid_transition'
   | 'conflict'
   | 'invalid_token'
+  | 'email_not_verified'
+  | 'email_failed'
   | 'rate_limited'
   | 'internal'
 
@@ -38,6 +40,10 @@ export const errors = {
   invalidTransition: (message: string) => new AppError(409, 'invalid_transition', message),
   /** One message for unknown, expired and already-used reset links, so none can be told apart. */
   invalidToken: () => new AppError(400, 'invalid_token', 'This reset link is invalid or has expired. Please request a new one.'),
+  emailNotVerified: () =>
+    new AppError(403, 'email_not_verified', 'Please verify your email address first. Check your inbox, or request a new link.'),
+  /** The provider refused or could not be reached. Never reported as sent. */
+  emailFailed: () => new AppError(503, 'email_failed', 'We could not send the email right now. Please try again in a few minutes.'),
   conflict: (message: string) => new AppError(409, 'conflict', message),
   notFound: (message = 'Not found.') => new AppError(404, 'not_found', message),
   rateLimited: () => new AppError(429, 'rate_limited', 'Too many attempts. Please wait a few minutes and try again.'),

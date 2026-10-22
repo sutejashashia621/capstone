@@ -5,7 +5,7 @@ import { createApp } from '../src/app.js'
 import { createLocalDiskStorage } from '../src/modules/photos/localDiskStorage.js'
 import { defaultPhotoLimits, type PhotoLimits } from '../src/modules/photos/limits.js'
 import type { PhotoStorage } from '../src/modules/photos/storage.js'
-import type { Mailer, PasswordResetMail } from '../src/modules/recovery/mailer.js'
+import type { EmailVerificationMail, Mailer, PasswordResetMail } from '../src/modules/recovery/mailer.js'
 import { readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { prisma } from '../src/lib/prisma.js'
@@ -19,13 +19,18 @@ export const storage: PhotoStorage = createLocalDiskStorage(PHOTO_DIR)
 /** In-memory stand-in for email: tests read reset links here instead of from a console or inbox. */
 export const mailbox = {
   sent: [] as PasswordResetMail[],
+  verifications: [] as EmailVerificationMail[],
   clear() {
     this.sent.length = 0
+    this.verifications.length = 0
   },
 }
 export const memoryMailer: Mailer = {
   async sendPasswordReset(mail) {
     mailbox.sent.push(mail)
+  },
+  async sendEmailVerification(mail) {
+    mailbox.verifications.push(mail)
   },
 }
 /** The secret token inside a captured reset link. */
@@ -50,6 +55,8 @@ export const relaxedLimits: RateLimits = {
   forgotPerIp: { windowMs: 60_000, max: 1000 },
   forgotPerEmail: { windowMs: 60_000, max: 1000 },
   resetPerIp: { windowMs: 60_000, max: 1000 },
+  verifyPerIp: { windowMs: 60_000, max: 1000 },
+  verifyResendPerUser: { windowMs: 60_000, max: 1000 },
 }
 
 export function buildApp(options: {
@@ -141,9 +148,13 @@ export function cookieValue(setCookie: string): string {
   return setCookie.split(';')[0]!.slice(COOKIE_NAME.length + 1)
 }
 
-export async function signUp(app: Express, overrides: Partial<typeof validSignup> = {}) {
+/** Signs up and, by default, verifies the address, so tests of other features are not blocked by the unverified-account rules. */
+export async function signUp(app: Express, overrides: Partial<typeof validSignup> = {}, verified = true) {
   const client = browser(app)
   const res = await client.post('/api/v1/auth/signup', { ...validSignup, ...overrides })
+  if (verified && res.status === 201) {
+    await prisma.user.update({ where: { email: (overrides.email ?? validSignup.email).toLowerCase() }, data: { emailVerifiedAt: new Date() } })
+  }
   return { client, res }
 }
 

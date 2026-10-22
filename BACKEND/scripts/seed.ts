@@ -178,6 +178,7 @@ export async function seedDevelopment(
         phone: '+91 98450 27193',
         passwordHash: await hashPassword(DEMO_PASSWORD),
         role: 'DONOR',
+        emailVerifiedAt: now,
         addressHouse: DEMO_ADDRESS.house,
         addressArea: DEMO_ADDRESS.area,
         addressCity: DEMO_ADDRESS.city,
@@ -204,6 +205,7 @@ export async function seedDevelopment(
           phone: account.phone,
           passwordHash: await hashPassword(account.password),
           role: account.role,
+          emailVerifiedAt: now,
         },
       })
       privilegedCreated++

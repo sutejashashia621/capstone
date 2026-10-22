@@ -59,10 +59,10 @@ async function main(): Promise<void> {
 
   await prisma.$transaction(async (tx) => {
     if (!existing) {
-      await tx.user.create({ data: { fullName: fullName!, email: address, phone: phone!, passwordHash, role: 'OWNER' } })
+      await tx.user.create({ data: { fullName: fullName!, email: address, phone: phone!, passwordHash, role: 'OWNER', emailVerifiedAt: new Date() } })
       return
     }
-    await tx.user.update({ where: { id: existing.id }, data: { passwordHash, role: 'OWNER' } })
+    await tx.user.update({ where: { id: existing.id }, data: { passwordHash, role: 'OWNER', emailVerifiedAt: existing.emailVerifiedAt ?? new Date() } })
     await tx.session.deleteMany({ where: { userId: existing.id } })
     if (existing.role !== 'OWNER') {
       await tx.roleChange.create({ data: { userId: existing.id, actorId: null, fromRole: existing.role, toRole: 'OWNER' } })

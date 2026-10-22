@@ -61,6 +61,15 @@ Every upload is validated by its actual bytes (file name and declared type are i
 
 Delivery (`MAIL_DRIVER`): `console` (development only) prints the link to the server console; `none` (default everywhere else) sends nothing and logs no token, link or address. The link is `PASSWORD_RESET_URL?token=...` (default `<first CORS origin>/reset-password`) and is never returned by the API. **Until an email provider is implemented (`src/modules/recovery/mailer.ts`), password recovery cannot deliver links outside development.**
 
+## Email verification and delivery (Resend)
+
+- New accounts start **unverified** (`User.emailVerifiedAt` is null). They can sign in, but `POST /donations` and `POST /photos` answer `403 email_not_verified` until the address is verified. Accounts that existed when the `email_verification` migration ran were marked verified.
+- `POST /api/v1/auth/email/verify` `{ token }` (public, 10 per IP per 15 min): `204` on success; unknown, expired, used, superseded and wrong-address tokens all give the same `400 invalid_token`. Links last 24 hours, work once, and only the newest link for an account works.
+- `POST /api/v1/auth/email/resend` (signed in, 5 per user per hour): sends a link to the session user's current address. `503 email_failed` if the provider did not accept the message; it is never reported as sent.
+- Changing the email on the profile clears verification and sends a link to the new address. Signing up sends the first link.
+- Delivery (`MAIL_DRIVER`): `console` (development only) prints links; `resend` sends through Resend (needs `RESEND_API_KEY` and `MAIL_FROM`); `none` (default elsewhere) sends nothing, and verification requests then fail honestly. The same mailer sends password-reset links.
+- **Resend setup you must do yourself:** create a Resend account and API key. Without a verified domain Resend only delivers from `onboarding@resend.dev` to the account owner's own address, which is enough to try the flow but not for real users. To email everyone, add and verify a domain in Resend (the DNS records it shows you) and set `MAIL_FROM` to an address on that domain. Set `PASSWORD_RESET_URL` and `EMAIL_VERIFICATION_URL` to your deployed site's pages.
+
 ## Frontend integration
 
 The frontend's real-backend mode is described in `../FRONTEND/README.md`. For local development the defaults already line up (`CORS_ORIGIN=http://localhost:5173`, backend on port 4000). `scripts/e2e-prepare.ts` clears and seeds **`rewoven_test` only** for `../FRONTEND/e2e-http.mjs`; it refuses to run against anything else.

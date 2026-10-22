@@ -30,6 +30,8 @@ export type ApiErrorCode =
   | 'conflict'
   | 'invalid_transition'
   | 'invalid_token'
+  | 'email_not_verified'
+  | 'email_failed'
   | 'network'
   | 'server'
 
@@ -59,6 +61,12 @@ export interface RewovenApi {
   updateProfile(input: ProfileInput): Promise<User>
   changePassword(input: ChangePasswordInput): Promise<void>
   requestPasswordReset(email: string): Promise<{ accepted: boolean }>
+  /** Completes a reset with the token from the emailed link. Does not sign anyone in. */
+  resetPassword(token: string, newPassword: string): Promise<void>
+  /** Confirms the address with the token from the emailed link (works signed in or out). */
+  verifyEmail(token: string): Promise<void>
+  /** Signed in only: emails a new verification link to the account's current address. Throws if it could not be sent. */
+  resendVerificationEmail(): Promise<{ sent: boolean; alreadyVerified: boolean }>
 
   getDonations(): Promise<Donation[]>
   getDonation(id: string): Promise<Donation | null>

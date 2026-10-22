@@ -53,12 +53,15 @@ export function createAuthService(prisma: PrismaClient) {
 
     async updateProfile(userId: string, input: ProfileInput): Promise<User> {
       const address = input.defaultAddress
+      const current = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true } })
       try {
         return await prisma.user.update({
           where: { id: userId },
           data: {
             fullName: input.fullName,
             email: input.email,
+            // A different address must be proven again; the same address keeps its status.
+            ...(input.email !== current.email ? { emailVerifiedAt: null } : {}),
             phone: input.phone,
             addressHouse: address?.house ?? null,
             addressArea: address?.area ?? null,

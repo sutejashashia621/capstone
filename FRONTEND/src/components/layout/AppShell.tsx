@@ -6,6 +6,7 @@ import { cn, firstName } from '../../lib/format'
 import { navFor, updatesLink, workspaceLabel } from '../../lib/navigation'
 import { Logo } from '../brand/Logo'
 import { Avatar } from '../ui/Avatar'
+import { VerifyEmailBanner } from './VerifyEmailBanner'
 
 const NAV_ICONS: Record<string, typeof SquaresFour> = {
   '/app': SquaresFour,
@@ -224,6 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-w-0">
         <GreetingCluster />
         <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-5">
+          <VerifyEmailBanner />
           {children}
         </main>
       </div>

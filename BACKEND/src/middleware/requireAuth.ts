@@ -24,3 +24,10 @@ export function requireRole(...roles: Role[]): RequestHandler {
     next()
   }
 }
+
+/** Blocks accounts whose email address is not verified yet. Must run after `requireAuth`. */
+export const requireVerifiedEmail: RequestHandler = (req, _res, next) => {
+  if (!req.auth) throw errors.unauthenticated()
+  if (!req.auth.user.emailVerifiedAt) throw errors.emailNotVerified()
+  next()
+}

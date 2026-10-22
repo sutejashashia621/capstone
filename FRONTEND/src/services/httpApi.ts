@@ -70,6 +70,8 @@ const KNOWN_CODES = new Set<ApiErrorCode>([
   'conflict',
   'invalid_transition',
   'invalid_token',
+  'email_not_verified',
+  'email_failed',
 ])
 
 const MAX_PHOTOS = 6
@@ -316,6 +318,19 @@ export function createHttpApi(options: HttpApiOptions): RewovenApi {
     async requestPasswordReset(email: string) {
       await open<{ accepted: boolean }>('POST', '/auth/password/forgot', { json: { email } })
       return { accepted: true }
+    },
+
+    async resetPassword(token: string, newPassword: string) {
+      await open<void>('POST', '/auth/password/reset', { json: { token, newPassword } })
+    },
+
+    async verifyEmail(token: string) {
+      await open<void>('POST', '/auth/email/verify', { json: { token } })
+    },
+
+    async resendVerificationEmail() {
+      const data = await required<{ sent: boolean; alreadyVerified: boolean }>('POST', '/auth/email/resend')
+      return { sent: Boolean(data?.sent), alreadyVerified: Boolean(data?.alreadyVerified) }
     },
 
     async getDonations() {

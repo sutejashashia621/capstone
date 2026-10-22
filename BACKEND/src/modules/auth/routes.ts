@@ -6,15 +6,17 @@ import { changePasswordSchema, loginSchema, signupSchema } from './schemas.js'
 import { toPublicUser } from './serializers.js'
 import { createAuthService } from './service.js'
 import { destroySession } from './sessions.js'
+import type { VerificationService } from '../verification/service.js'
 
 interface AuthRouterDeps {
   prisma: PrismaClient
   cookie: CookieConfig
   limiters: ReturnType<typeof buildLimiters>
   requireAuth: RequestHandler
+  verification: VerificationService
 }
 
-export function authRouter({ prisma, cookie, limiters, requireAuth }: AuthRouterDeps): Router {
+export function authRouter({ prisma, cookie, limiters, requireAuth, verification }: AuthRouterDeps): Router {
   const router = Router()
   const service = createAuthService(prisma)
 
@@ -22,6 +24,8 @@ export function authRouter({ prisma, cookie, limiters, requireAuth }: AuthRouter
     const input = signupSchema.parse(req.body)
     const { user, token, session } = await service.signup(input)
     setSessionCookie(res, cookie, token, session)
+    // The account exists either way; if the mail cannot be sent the person can ask again from the banner.
+    await verification.issue(user).catch(() => console.error(`Could not start email verification for user ${user.id}.`))
     res.status(201).json({ user: toPublicUser(user) })
   })
 

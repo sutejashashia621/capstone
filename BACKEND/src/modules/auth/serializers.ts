@@ -7,6 +7,8 @@ export interface PublicUser {
   email: string
   phone: string
   role: 'donor' | 'pickup_staff' | 'recipient_org' | 'admin' | 'owner'
+  /** False until the person verifies their address; only then can they donate. */
+  emailVerified: boolean
   defaultAddress: { house: string; area: string; city: string; state: string; pincode: string } | null
   createdAt: string
 }
@@ -28,6 +30,7 @@ export function toPublicUser(user: User): PublicUser {
     email: user.email,
     phone: user.phone,
     role: ROLE_LABELS[user.role],
+    emailVerified: user.emailVerifiedAt !== null,
     defaultAddress: hasAddress
       ? {
           house: user.addressHouse!,

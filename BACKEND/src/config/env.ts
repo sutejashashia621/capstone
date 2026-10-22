@@ -26,18 +26,25 @@ const schema = z.object({
   /** Lifetime of a normal session (browser-session cookie). */
   SESSION_SHORT_HOURS: z.coerce.number().int().min(1).max(168).default(24),
   /** How password-reset instructions are delivered. See modules/recovery/mailer.ts. */
-  MAIL_DRIVER: z.enum(['console', 'none']).optional(),
+  MAIL_DRIVER: z.enum(['console', 'none', 'resend']).optional(),
+  /** Resend (https://resend.com) credentials. Required when MAIL_DRIVER=resend. Server-side only; never expose to the frontend. */
+  RESEND_API_KEY: z.string().min(1).optional(),
+  /** The "from" address, e.g. "Rewoven <onboarding@resend.dev>" (testing) or an address on a domain verified in Resend. */
+  MAIL_FROM: z.string().min(3).optional(),
   /** Page the reset link points to (the frontend adds it later). Defaults to the first CORS origin. */
   PASSWORD_RESET_URL: z.string().url().optional(),
+  /** Page the email-verification link points to. Defaults to the first CORS origin. */
+  EMAIL_VERIFICATION_URL: z.string().url().optional(),
   /** How long a reset link stays valid. */
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
 })
 
-export type MailDriver = 'console' | 'none'
-export type Env = Omit<z.infer<typeof schema>, 'MAIL_DRIVER' | 'PASSWORD_RESET_URL'> & {
-  /** Always resolved: "console" in development, otherwise "none". */
+export type MailDriver = 'console' | 'none' | 'resend'
+export type Env = Omit<z.infer<typeof schema>, 'MAIL_DRIVER' | 'PASSWORD_RESET_URL' | 'EMAIL_VERIFICATION_URL'> & {
+  /** Always resolved: "console" in development, otherwise "none" unless set. */
   MAIL_DRIVER: MailDriver
   PASSWORD_RESET_URL: string
+  EMAIL_VERIFICATION_URL: string
 }
 
 function databaseName(url: string): string {
@@ -56,12 +63,17 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     ...parsed,
     MAIL_DRIVER: parsed.MAIL_DRIVER ?? (parsed.NODE_ENV === 'development' ? 'console' : 'none'),
     PASSWORD_RESET_URL: parsed.PASSWORD_RESET_URL ?? `${parsed.CORS_ORIGIN[0]}/reset-password`,
+    EMAIL_VERIFICATION_URL: parsed.EMAIL_VERIFICATION_URL ?? `${parsed.CORS_ORIGIN[0]}/verify-email`,
   }
   const name = databaseName(env.DATABASE_URL)
 
   // The console driver prints reset links, so it exists for local development only.
   if (env.MAIL_DRIVER === 'console' && env.NODE_ENV !== 'development') {
     throw new Error('MAIL_DRIVER=console prints password-reset links and is only allowed with NODE_ENV=development.')
+  }
+
+  if (env.MAIL_DRIVER === 'resend' && (!env.RESEND_API_KEY || !env.MAIL_FROM)) {
+    throw new Error('MAIL_DRIVER=resend needs RESEND_API_KEY and MAIL_FROM.')
   }
 
   // Guard rails so a test run can never touch the development database.

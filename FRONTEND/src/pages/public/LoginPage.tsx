@@ -18,7 +18,10 @@ export function LoginPage() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/app'
+  const routeState = location.state as { from?: string; notice?: string } | null
+  const from = routeState?.from ?? '/app'
+  // Set by the reset-password page after a successful reset.
+  const notice = routeState?.notice
 
   const [form, setForm] = useState<LoginInput>(INITIAL)
   const [errors, setErrors] = useState<Errors<LoginInput>>({})
@@ -65,6 +68,12 @@ export function LoginPage() {
       <p className="mt-3 text-sm leading-6 text-zinc-600">
         Track pickups, manage your profile and start a new donation.
       </p>
+
+      {notice ? (
+        <Alert tone="success" title="Password changed" className="mt-6">
+          {notice}
+        </Alert>
+      ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">
         {formError ? (

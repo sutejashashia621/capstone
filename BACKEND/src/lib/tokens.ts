@@ -22,5 +22,10 @@ export function hashResetToken(token: string): string {
   return createHmac('sha256', env.SESSION_SECRET).update(`reset:${token}`).digest('hex')
 }
 
+/** Hash stored for an email-verification token: its own hash space, so it can never match a session or reset token. */
+export function hashVerificationToken(token: string): string {
+  return createHmac('sha256', env.SESSION_SECRET).update(`verify:${token}`).digest('hex')
+}
+
 /** Reset tokens are 32 random bytes in base64url: exactly 43 characters. */
 export const RESET_TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/

@@ -31,6 +31,9 @@ type SessionScope = 'local' | 'temporary'
 
 const CONTACT_PREFIX = 'MSG'
 
+/** Mock mode sends no email, so it must not pretend a link was delivered or accept one. */
+const MOCK_NO_EMAIL = 'Email links need the real backend (VITE_API_MODE=http). The mock sends no email.'
+
 function delay(min = 140, max = 340): Promise<void> {
   const ms = min + Math.random() * (max - min)
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -276,8 +279,23 @@ export const mockApi: RewovenApi = {
 
   async requestPasswordReset(_email: string) {
     await delay()
-    // Always resolves so the UI never reveals which email addresses exist.
-    return { accepted: true }
+    // The mock has no email and no reset tokens, so it must not pretend a reset link was sent.
+    throw new ApiError('server', MOCK_NO_EMAIL)
+  },
+
+  async resetPassword() {
+    await delay()
+    throw new ApiError('server', MOCK_NO_EMAIL)
+  },
+
+  async verifyEmail() {
+    await delay()
+    throw new ApiError('server', MOCK_NO_EMAIL)
+  },
+
+  async resendVerificationEmail() {
+    await delay()
+    throw new ApiError('server', MOCK_NO_EMAIL)
   },
 
   async getDonations() {

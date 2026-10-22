@@ -23,6 +23,8 @@ import { createRecoveryService } from './modules/recovery/service.js'
 import { ownerRouter } from './modules/owner/routes.js'
 import { staffRouter } from './modules/staff/routes.js'
 import { usersRouter } from './modules/users/routes.js'
+import { verificationRouter } from './modules/verification/routes.js'
+import { createVerificationService } from './modules/verification/service.js'
 
 export interface AppDeps {
   prisma: PrismaClient
@@ -84,10 +86,12 @@ export function createApp({
     ttlMs: env.PASSWORD_RESET_TTL_MINUTES * 60 * 1000,
     now,
   })
+  const verification = createVerificationService({ prisma, mailer, verifyPageUrl: env.EMAIL_VERIFICATION_URL, now })
   api.use('/auth/password', recoveryRouter({ service: recovery, limiters }))
+  api.use('/auth/email', verificationRouter({ service: verification, limiters, requireAuth: authGuard }))
   api.use('/contact', contactRouter({ prisma, limiters, now, ...(newContactReference ? { newReference: newContactReference } : {}) }))
-  api.use('/auth', authRouter({ prisma, cookie, limiters, requireAuth: authGuard }))
-  api.use('/users', usersRouter({ prisma, requireAuth: authGuard }))
+  api.use('/auth', authRouter({ prisma, cookie, limiters, requireAuth: authGuard, verification }))
+  api.use('/users', usersRouter({ prisma, requireAuth: authGuard, verification }))
   api.use('/photos', photosRouter({ prisma, storage: photoStorage, limits: photoLimits, requireAuth: authGuard, limiters, now }))
   api.use('/owner', ownerRouter({ prisma, requireAuth: authGuard, limiters }))
   api.use('/admin', adminRouter({ prisma, requireAuth: authGuard }))
