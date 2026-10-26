@@ -7,7 +7,7 @@ const TIPS = [
   'One wide shot of the whole batch, plus a close-up of any damage.',
   isMockApi
     ? 'Photos stay on this device — nothing is uploaded to a server.'
-    : 'Photos are uploaded privately when you submit. Only you and the Rewoven pickup team can see them.',
+    : 'Photos are uploaded privately when you submit. Only you and the ClothRelay pickup team can see them.',
 ]
 
 export function StepPhotos({ draft, errors, update }: DonateStepProps) {

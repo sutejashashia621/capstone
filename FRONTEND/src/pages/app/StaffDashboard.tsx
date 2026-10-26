@@ -13,7 +13,7 @@ import { api } from '../../services'
 
 /** Pickup staff: what is waiting to be collected and delivered, soonest first, with the donor's contact. */
 export function StaffDashboard() {
-  usePageTitle('Dashboard · Rewoven')
+  usePageTitle('Dashboard · ClothRelay')
 
   const [data, setData] = useState<StaffDashboardData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)

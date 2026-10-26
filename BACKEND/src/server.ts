@@ -14,7 +14,7 @@ const app = createApp({
 })
 
 const server = app.listen(env.PORT, () => {
-  console.log(`Rewoven API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`)
+  console.log(`ClothRelay API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`)
 })
 
 async function shutdown(signal: string) {

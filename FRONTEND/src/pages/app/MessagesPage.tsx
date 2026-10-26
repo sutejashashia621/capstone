@@ -33,7 +33,7 @@ function replyHref(message: ContactMessageRecord): string {
  * Message text is untrusted and is always rendered as plain text.
  */
 export function MessagesPage() {
-  usePageTitle('Messages · Rewoven')
+  usePageTitle('Messages · ClothRelay')
 
   const [reference, setReference] = useState('')
   const [lookup, setLookup] = useState<string | null>(null)

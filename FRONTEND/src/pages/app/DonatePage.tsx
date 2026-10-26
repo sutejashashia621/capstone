@@ -81,7 +81,7 @@ function validateStep(step: number, draft: DonationDraft): DonateErrors {
 }
 
 export function DonatePage() {
-  usePageTitle('Donate clothes · Rewoven')
+  usePageTitle('Donate clothes · ClothRelay')
   const { user } = useAuth()
   const navigate = useNavigate()
 

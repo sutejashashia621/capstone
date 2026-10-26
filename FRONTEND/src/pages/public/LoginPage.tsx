@@ -14,7 +14,7 @@ import { PasswordField } from '../../components/ui/PasswordField'
 const INITIAL: LoginInput = { email: '', password: '', remember: true }
 
 export function LoginPage() {
-  usePageTitle('Log in · Rewoven')
+  usePageTitle('Log in · ClothRelay')
   const { login, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

@@ -31,7 +31,7 @@ function matchesFilter(donation: Donation, filter: Filter): boolean {
 }
 
 export function MyDonationsPage() {
-  usePageTitle('My donations · Rewoven')
+  usePageTitle('My donations · ClothRelay')
   const navigate = useNavigate()
 
   const [donations, setDonations] = useState<Donation[] | null>(null)

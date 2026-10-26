@@ -23,7 +23,7 @@ import type { StaffDonationList } from '../../types'
  * route guard only hide this screen from people who could not use it.
  */
 export function OperationsPage() {
-  usePageTitle('Operations · Rewoven')
+  usePageTitle('Operations · ClothRelay')
 
   const [filter, setFilter] = useState<StatusFilter>('All')
   // The result is tagged with the filter that produced it, so a slow answer for an old filter can

@@ -23,7 +23,7 @@ function addressFrom(input: Address | null): Address {
 }
 
 export function ProfilePage() {
-  usePageTitle('Profile · Rewoven')
+  usePageTitle('Profile · ClothRelay')
   const { user, updateProfile } = useAuth()
 
   const [profile, setProfile] = useState<ProfileInput>({
@@ -135,7 +135,7 @@ export function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel className="p-5 sm:p-7">
           <div className="flex items-center gap-4 border-b border-sand/70 pb-5">
-            <Avatar name={profile.fullName || 'Rewoven'} size="lg" />
+            <Avatar name={profile.fullName || 'ClothRelay'} size="lg" />
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold tracking-tight text-zinc-900">
                 {profile.fullName || 'Your name'}
@@ -351,7 +351,7 @@ export function ProfilePage() {
             <p className="mt-3 rounded-xl border border-sand/70 bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
               {isMockApi
                 ? "In this prototype, profile data and the mock password are stored in this browser's local storage. Nothing is transmitted anywhere."
-                : 'Your profile is stored on the Rewoven server. Your password is kept only as a salted hash and cannot be read back.'}
+                : 'Your profile is stored on the ClothRelay server. Your password is kept only as a salted hash and cannot be read back.'}
             </p>
           </Panel>
         </div>

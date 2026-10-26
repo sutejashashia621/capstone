@@ -51,7 +51,7 @@ export function RecipientsSection() {
               <span className="italic text-brand-800">asked for them</span>.
             </h2>
             <p className="mt-4 text-base leading-7 text-zinc-600">
-              Rewoven plans to work with a spread of recipient organisations. This is the structure
+              ClothRelay plans to work with a spread of recipient organisations. This is the structure
               the platform is being built around — no partnerships are being claimed here.
             </p>
           </div>

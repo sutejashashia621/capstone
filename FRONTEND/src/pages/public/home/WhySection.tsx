@@ -33,7 +33,7 @@ export function WhySection() {
       <section className="bg-brand-900 text-white">
       <div className="weave-bg-light mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <Reveal>
-          <SectionLabel index="02" title="Why Rewoven" tone="light" note="Small steps. Shared wardrobes." />
+          <SectionLabel index="02" title="Why ClothRelay" tone="light" note="Small steps. Shared wardrobes." />
         </Reveal>
 
         <div className="mt-10 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">

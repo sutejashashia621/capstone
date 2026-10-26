@@ -1,4 +1,4 @@
-# Rewoven backend
+# ClothRelay backend
 
 Node.js · TypeScript · Express · PostgreSQL · Prisma. Milestones 1-4: scaffold and schema, authentication/sessions/profile, donations with enforced status transitions, private photo uploads, contact submissions, password recovery.
 

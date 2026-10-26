@@ -34,7 +34,7 @@ const isAssignable = (role: Role): role is AssignableRole => (ASSIGNABLE as Role
  * for the owner's password again. The owner's own row and the owner account are never changeable.
  */
 export function RolesPage() {
-  usePageTitle('Roles · Rewoven')
+  usePageTitle('Roles · ClothRelay')
   const { user: me } = useAuth()
 
   const [search, setSearch] = useState('')

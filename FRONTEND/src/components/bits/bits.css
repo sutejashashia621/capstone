@@ -2,7 +2,7 @@
   React Bits enhancement layer.
 
   Dependency-free ports of React Bits' BlurText, ScrollReveal/Reveal, CountUp,
-  Magnet and AnimatedList, tuned to the Rewoven motion tier:
+  Magnet and AnimatedList, tuned to the ClothRelay motion tier:
   transform / opacity / filter only, `--ease-fluid`, no layout shift.
 
   All entrance states resolve to fully visible under reduced motion.

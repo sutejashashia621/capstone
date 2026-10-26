@@ -1,7 +1,7 @@
 import { cn } from '../../lib/format'
 
 /**
- * The Rewoven signature mark: a sashiko-inspired woven stitch grid.
+ * The ClothRelay signature mark: a sashiko-inspired woven stitch grid.
  * Used in the logo, as a stamp on garment tags, and as quiet decoration.
  */
 export function WovenMark({ className }: { className?: string }) {

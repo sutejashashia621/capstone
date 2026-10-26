@@ -4,7 +4,7 @@ import { buttonClass } from '../../components/ui/buttonClass'
 import { usePageTitle } from '../../lib/hooks'
 
 export function NotFoundPage() {
-  usePageTitle('Page not found · Rewoven')
+  usePageTitle('Page not found · ClothRelay')
   const navigate = useNavigate()
 
   return (

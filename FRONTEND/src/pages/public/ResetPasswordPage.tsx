@@ -10,7 +10,7 @@ import { ApiError, api } from '../../services'
 
 /** Opened from the link in the reset email: /reset-password?token=... The password rules match sign-up. */
 export function ResetPasswordPage() {
-  usePageTitle('Choose a new password · Rewoven')
+  usePageTitle('Choose a new password · ClothRelay')
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''

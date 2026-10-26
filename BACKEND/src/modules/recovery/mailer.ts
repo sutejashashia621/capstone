@@ -114,18 +114,18 @@ export function createResendMailer(options: { apiKey: string; from: string; fetc
       const until = expiresAt.toUTCString()
       await send(
         to,
-        'Reset your Rewoven password',
-        `Use this link to choose a new Rewoven password (valid until ${until}):\n${resetUrl}\n\nIf you did not ask for this, ignore this email; your password has not changed.`,
-        page('Reset your password', 'We received a request to reset your Rewoven password.', 'Choose a new password', resetUrl, `This link works once and expires ${until}. If you did not ask for it, ignore this email; your password has not changed.`),
+        'Reset your ClothRelay password',
+        `Use this link to choose a new ClothRelay password (valid until ${until}):\n${resetUrl}\n\nIf you did not ask for this, ignore this email; your password has not changed.`,
+        page('Reset your password', 'We received a request to reset your ClothRelay password.', 'Choose a new password', resetUrl, `This link works once and expires ${until}. If you did not ask for it, ignore this email; your password has not changed.`),
       )
     },
     async sendEmailVerification({ to, verifyUrl, expiresAt }) {
       const until = expiresAt.toUTCString()
       await send(
         to,
-        'Verify your email for Rewoven',
-        `Confirm this email address for your Rewoven account (valid until ${until}):\n${verifyUrl}\n\nIf you did not create an account, ignore this email.`,
-        page('Verify your email', 'Confirm that this is your email address so you can start donating on Rewoven.', 'Verify my email', verifyUrl, `This link works once and expires ${until}. If you did not create a Rewoven account, ignore this email.`),
+        'Verify your email for ClothRelay',
+        `Confirm this email address for your ClothRelay account (valid until ${until}):\n${verifyUrl}\n\nIf you did not create an account, ignore this email.`,
+        page('Verify your email', 'Confirm that this is your email address so you can start donating on ClothRelay.', 'Verify my email', verifyUrl, `This link works once and expires ${until}. If you did not create a ClothRelay account, ignore this email.`),
       )
     },
   }

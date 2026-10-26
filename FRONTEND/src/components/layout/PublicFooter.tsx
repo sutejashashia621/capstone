@@ -34,7 +34,7 @@ export function PublicFooter() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div className="max-w-sm">
-            <Link to="/" aria-label="Rewoven home">
+            <Link to="/" aria-label="ClothRelay home">
               <Logo tone="light" />
             </Link>
             <p className="mt-4 text-sm leading-6 text-white/70">
@@ -72,11 +72,11 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-xs text-white/50">© 2026 Rewoven · CSET400C capstone</p>
+          <p className="font-mono text-xs text-white/50">© 2026 ClothRelay · CSET400C capstone</p>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/50">
             <li className="inline-flex items-center gap-1.5">
               <EnvelopeSimple className="size-4 text-white/40" weight="regular" aria-hidden="true" />
-              hello@rewoven.example
+              Contact email not yet available.
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Phone className="size-4 text-white/40" weight="regular" aria-hidden="true" />

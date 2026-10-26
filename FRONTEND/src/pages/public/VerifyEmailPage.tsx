@@ -12,7 +12,7 @@ type State = 'verifying' | 'verified' | 'invalid' | 'error'
 
 /** Opened from the link in the verification email: /verify-email?token=... */
 export function VerifyEmailPage() {
-  usePageTitle('Verify your email · Rewoven')
+  usePageTitle('Verify your email · ClothRelay')
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
   const { user, refresh } = useAuth()

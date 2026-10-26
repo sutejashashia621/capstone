@@ -47,7 +47,7 @@ const PRINCIPLES = [
 ]
 
 export function AboutPage() {
-  usePageTitle('About · Rewoven')
+  usePageTitle('About · ClothRelay')
 
   return (
     <>
@@ -63,7 +63,7 @@ export function AboutPage() {
               </h1>
             </div>
             <p className="text-base leading-7 text-zinc-600 lg:pb-2">
-              Rewoven is a capstone project exploring how a small platform can sit between people
+              ClothRelay is a capstone project exploring how a small platform can sit between people
               with spare clothing and organisations that need a steady supply of it.
             </p>
           </div>
@@ -79,7 +79,7 @@ export function AboutPage() {
               </h2>
               <img
                 src="/assets/about-clothing-donation.webp"
-                alt="Folded sweaters and a Rewoven donation box on a sunlit sorting table, with volunteers in green Rewoven shirts behind"
+                alt="Folded sweaters and a ClothRelay donation box on a sunlit sorting table, with volunteers in green ClothRelay shirts behind"
                 width={1536}
                 height={1024}
                 loading="lazy"
@@ -101,7 +101,7 @@ export function AboutPage() {
               <p>
                 Connecting the two sides takes unglamorous work: someone has to receive the offer,
                 check it, categorise it, store it briefly, and move it to a place where it is
-                wanted. That is the gap Rewoven is built around — a single flow for collection,
+                wanted. That is the gap ClothRelay is built around — a single flow for collection,
                 categorisation and distribution, with a visible status trail for the person
                 donating.
               </p>

@@ -8,8 +8,8 @@ export const DEMO_CREDENTIALS = {
 
 /** Mock-mode operations accounts; the real backend's dev seed has the same two (BACKEND/scripts/seed.ts). */
 export const DEMO_OPERATIONS_ACCOUNTS = [
-  { email: 'admin@rewoven.demo', password: 'admin1234', fullName: 'Rewoven Admin', phone: '+91 98000 00001', role: 'admin' },
-  { email: 'staff@rewoven.demo', password: 'staff1234', fullName: 'Rewoven Pickup Staff', phone: '+91 98000 00002', role: 'pickup_staff' },
+  { email: 'admin@rewoven.demo', password: 'admin1234', fullName: 'ClothRelay Admin', phone: '+91 98000 00001', role: 'admin' },
+  { email: 'staff@rewoven.demo', password: 'staff1234', fullName: 'ClothRelay Pickup Staff', phone: '+91 98000 00002', role: 'pickup_staff' },
 ] as const
 
 export interface SeedUser extends User {

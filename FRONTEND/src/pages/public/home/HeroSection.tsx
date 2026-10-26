@@ -95,7 +95,7 @@ export function HeroSection() {
             <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
               <img
                 src="/assets/hero-rewoven-cutout.png"
-                alt="Folded donated sweaters with a Rewoven kraft-paper garment tag, botanical illustrations, torn paper, paint textures and a circular clothes-connect-people stamp"
+                alt="Folded donated sweaters with a ClothRelay kraft-paper garment tag, botanical illustrations, torn paper, paint textures and a circular clothes-connect-people stamp"
                 className="h-auto w-full"
                 loading="eager"
               />

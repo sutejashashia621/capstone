@@ -1,6 +1,6 @@
-# Rewoven — Frontend
+# ClothRelay — Frontend
 
-Donor-facing front end for **Rewoven**, a clothing donation and redistribution platform (CSET400C).
+Donor-facing front end for **ClothRelay**, a clothing donation and redistribution platform (CSET400C).
 React + TypeScript + Vite + Tailwind CSS v4. By default all data runs against a mock API in the
 browser, so the app is fully explorable without a backend. Set `VITE_API_MODE=http` to use the real
 backend instead (see "Using the real backend" below).

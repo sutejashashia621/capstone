@@ -33,7 +33,7 @@ export function Logo({
           tone === 'dark' ? 'text-zinc-900' : 'text-cream',
         )}
       >
-        Rewoven
+        ClothRelay
       </span>
     </span>
   )

@@ -49,7 +49,7 @@ export function ImpactSection() {
             </blockquote>
             <p className="mt-4 flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-zinc-400">
               <span aria-hidden="true" className="inline-block h-px w-6 bg-sand" />
-              Rewoven
+              ClothRelay
             </p>
           </Reveal>
         </div>

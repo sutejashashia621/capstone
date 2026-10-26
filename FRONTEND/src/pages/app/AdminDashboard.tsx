@@ -15,7 +15,7 @@ import { DONATION_STATUSES } from '../../types'
 
 /** Administrators: where every donation stands, and what needs attention, with a clear route to Operations. */
 export function AdminDashboard() {
-  usePageTitle('Dashboard · Rewoven')
+  usePageTitle('Dashboard · ClothRelay')
 
   const [data, setData] = useState<AdminDashboardData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)

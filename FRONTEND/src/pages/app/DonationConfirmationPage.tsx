@@ -16,7 +16,7 @@ export function DonationConfirmationPage() {
   const navigate = useNavigate()
   const [donation, setDonation] = useState<Donation | null | undefined>(undefined)
 
-  usePageTitle('Donation submitted · Rewoven')
+  usePageTitle('Donation submitted · ClothRelay')
 
   useEffect(() => {
     let cancelled = false

@@ -14,7 +14,7 @@ export function AuthLayout() {
     <div className="grid min-h-[100dvh] bg-paper lg:grid-cols-[1fr_1fr]">
       <div className="flex flex-col px-5 py-6 sm:px-10 lg:px-16">
         <div className="flex items-center justify-between gap-4">
-          <Link to="/" aria-label="Rewoven home">
+          <Link to="/" aria-label="ClothRelay home">
             <Logo />
           </Link>
           <Link
@@ -40,13 +40,13 @@ export function AuthLayout() {
 
         <div className="relative max-w-md">
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-clay-200">
-            Rewoven · clothing redistribution
+            ClothRelay · clothing redistribution
           </p>
           <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-cream xl:text-5xl">
             The clothes you outgrow still fit <span className="italic text-clay-200">someone else</span>.
           </h2>
           <p className="mt-5 max-w-sm text-base leading-7 text-white/70">
-            Rewoven keeps the whole journey in one place: what you donated, when it gets picked up,
+            ClothRelay keeps the whole journey in one place: what you donated, when it gets picked up,
             and where it ends up.{isMockApi ? ' This prototype runs entirely in your browser.' : ''}
           </p>
         </div>
@@ -64,7 +64,7 @@ export function AuthLayout() {
         </ol>
 
         <p className="relative font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-white/45">
-          {isMockApi ? 'Prototype — no emails are sent, no data leaves this device' : 'Capstone prototype — your data is stored on the Rewoven server'}
+          {isMockApi ? 'Prototype — no emails are sent, no data leaves this device' : 'Capstone prototype — your data is stored on the ClothRelay server'}
         </p>
       </aside>
     </div>

@@ -29,7 +29,7 @@ const schema = z.object({
   MAIL_DRIVER: z.enum(['console', 'none', 'resend']).optional(),
   /** Resend (https://resend.com) credentials. Required when MAIL_DRIVER=resend. Server-side only; never expose to the frontend. */
   RESEND_API_KEY: z.string().min(1).optional(),
-  /** The "from" address, e.g. "Rewoven <onboarding@resend.dev>" (testing) or an address on a domain verified in Resend. */
+  /** The "from" address, e.g. "ClothRelay <onboarding@resend.dev>" (testing) or an address on a domain verified in Resend. */
   MAIL_FROM: z.string().min(3).optional(),
   /** Page the reset link points to (the frontend adds it later). Defaults to the first CORS origin. */
   PASSWORD_RESET_URL: z.string().url().optional(),

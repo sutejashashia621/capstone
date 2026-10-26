@@ -22,7 +22,7 @@ export const isMockApi = config.mode === 'mock'
 export const SHOW_DEMO_LOGIN = isMockApi || import.meta.env.DEV
 
 if (isMockApi) {
-  const note = 'Rewoven is running on the in-browser MOCK API (VITE_API_MODE is not "http"). Nothing is sent to a server.'
+  const note = 'ClothRelay is running on the in-browser MOCK API (VITE_API_MODE is not "http"). Nothing is sent to a server.'
   if (import.meta.env.PROD) console.warn(note)
   else console.info(note)
 }

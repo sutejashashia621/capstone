@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-[100dvh] flex-col border-r border-sand/70 bg-cream px-4 py-6 lg:flex">
-        <Link to="/" className="px-2" aria-label="Rewoven home">
+        <Link to="/" className="px-2" aria-label="ClothRelay home">
           <Logo />
         </Link>
         <div className="mt-8 flex flex-1 flex-col justify-between">
@@ -180,11 +180,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <List className="size-5" weight="regular" aria-hidden="true" />
         </button>
-        <Link to="/app" aria-label="Rewoven dashboard">
+        <Link to="/app" aria-label="ClothRelay dashboard">
           <Logo markClassName="size-8" />
         </Link>
         <Link to="/app/profile" className="rounded-full" aria-label="Your profile">
-          <Avatar name={user?.fullName ?? 'Rewoven'} size="sm" />
+          <Avatar name={user?.fullName ?? 'ClothRelay'} size="sm" />
         </Link>
       </div>
 

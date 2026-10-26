@@ -13,7 +13,8 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Panel } from '../../components/ui/Panel'
 import { TextField } from '../../components/ui/Field'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { formatAddress, formatDateOnly, pluralise } from '../../lib/format'
+import { cn, formatAddress, formatDateOnly, pluralise } from '../../lib/format'
+import { TYPE_PHOTO } from '../../lib/garmentPhotos'
 import { STATUS_DESCRIPTIONS } from '../../lib/options'
 import { usePageTitle } from '../../lib/hooks'
 import { useAuth } from '../../context/auth-context'
@@ -55,14 +56,19 @@ function DonationSummaryCard({ donation }: { donation: Donation }) {
     <Panel className="p-5 sm:p-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <img
-          src={donation.images[0] ?? '/assets/detail-shirt.jpg'}
+          src={donation.images[0] ?? TYPE_PHOTO[first.type] ?? TYPE_PHOTO.Other}
           alt={
             donation.images[0]
               ? `First photo attached to donation ${donation.id}`
-              : 'Donated shirt photographed for the batch record'
+              : `Stock photo of ${first.type.toLowerCase()} for this batch`
           }
           loading="lazy"
-          className="h-32 w-28 shrink-0 rounded-2xl border border-sand/70 bg-paper object-cover object-top"
+          className={cn(
+            'h-32 w-28 shrink-0 rounded-2xl border border-sand/70 bg-paper',
+            // Both fill the tile. An uploaded photo is anchored to the top; the category stock photo (600x400, garment
+            // centred on a plain ground) is centred, so the middle crop keeps the whole garment.
+            donation.images[0] ? 'object-cover object-top' : 'object-cover object-center',
+          )}
         />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-zinc-900">
@@ -140,7 +146,7 @@ export function DonationDetailsPage() {
 
   const donation = record && record.id === id ? record.donation : undefined
 
-  usePageTitle(donation ? `${donation.id} · Rewoven` : 'Donation · Rewoven')
+  usePageTitle(donation ? `${donation.id} · ClothRelay` : 'Donation · ClothRelay')
 
   const advance = async () => {
     setActionError(null)

@@ -35,17 +35,17 @@ const STEPS = [
   },
   {
     title: 'Pickup from your door',
-    owner: 'Rewoven',
+    owner: 'ClothRelay',
     text: 'The donation moves to pickup assigned, then picked up. You can watch each stage with timestamps in your dashboard — no calls needed to find out what is happening.',
   },
   {
     title: 'Sorting and categorisation',
-    owner: 'Rewoven',
+    owner: 'ClothRelay',
     text: 'Collected clothes are checked against the photos you uploaded, cleaned up where needed, and sorted into type, size and condition groups.',
   },
   {
     title: 'Distribution to recipients',
-    owner: 'Rewoven',
+    owner: 'ClothRelay',
     text: 'Sorted batches are matched against what recipient organisations have asked for, and the donation is marked delivered with a final note on your timeline.',
   },
 ]
@@ -72,7 +72,7 @@ const SIDES = [
 ]
 
 export function HowItWorksPage() {
-  usePageTitle('How it works · Rewoven')
+  usePageTitle('How it works · ClothRelay')
   const { user } = useAuth()
 
   return (

@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
 
 export function ForgotPasswordPage() {
-  usePageTitle('Reset password · Rewoven')
+  usePageTitle('Reset password · ClothRelay')
 
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | undefined>()

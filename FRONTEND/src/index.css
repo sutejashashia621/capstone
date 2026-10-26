@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Rewoven design foundation — built on TasteSkill v1 directives.
+  ClothRelay design foundation — built on TasteSkill v1 directives.
   Baseline: DESIGN_VARIANCE 8 · MOTION_INTENSITY 6 · VISUAL_DENSITY 4
   Editorial sustainable-fashion identity: warm paper surfaces, deep muted
   green brand, terracotta accent. Single green + single rust, zinc text.
@@ -12,7 +12,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
 
-  /* Deep muted green — primary Rewoven brand color. */
+  /* Deep muted green — primary ClothRelay brand color. */
   --color-brand-50: #f1f4ef;
   --color-brand-100: #dfe8dc;
   --color-brand-200: #c0d2bd;
@@ -165,7 +165,7 @@
     animation: var(--animate-shimmer);
   }
 
-  /* Stitched thread divider — the Rewoven signature rule. */
+  /* Stitched thread divider — the ClothRelay signature rule. */
   .rule-stitch {
     height: 0;
     border-top: 2px dashed color-mix(in oklab, var(--color-sand) 85%, transparent);

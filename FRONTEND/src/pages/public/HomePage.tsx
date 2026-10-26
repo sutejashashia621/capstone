@@ -10,7 +10,7 @@ import { TransparencySection } from './home/TransparencySection'
 import { WhySection } from './home/WhySection'
 
 export function HomePage() {
-  usePageTitle('Rewoven — Give your unused clothes a second life')
+  usePageTitle('ClothRelay — Give your unused clothes a second life')
   const { hash } = useLocation()
 
   useEffect(() => {

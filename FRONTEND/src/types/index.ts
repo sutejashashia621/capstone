@@ -1,5 +1,5 @@
 /**
- * Domain types for the Rewoven frontend.
+ * Domain types for the ClothRelay frontend.
  * These mirror the shapes the backend will expose later, so swapping the
  * mock service for a real API should not require UI changes.
  */

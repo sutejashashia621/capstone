@@ -23,7 +23,7 @@ const INITIAL: FormState = {
 }
 
 export function SignupPage() {
-  usePageTitle('Sign up · Rewoven')
+  usePageTitle('Sign up · ClothRelay')
   const { signup, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -154,7 +154,7 @@ export function SignupPage() {
           error={errors.terms}
           label={
             <>
-              I agree to share the details above with Rewoven for donation coordination
+              I agree to share the details above with ClothRelay for donation coordination
               {isMockApi ? ', and I understand this is a prototype that stores data only in this browser.' : '.'}
             </>
           }

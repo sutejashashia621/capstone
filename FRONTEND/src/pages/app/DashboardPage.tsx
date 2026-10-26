@@ -48,7 +48,7 @@ export function DashboardPage() {
 }
 
 function DonorDashboard() {
-  usePageTitle('Dashboard · Rewoven')
+  usePageTitle('Dashboard · ClothRelay')
 
   const [donations, setDonations] = useState<Donation[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -82,7 +82,7 @@ function DonorDashboard() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Your Rewoven journey"
+        title="Your ClothRelay journey"
         description="Thank you for being part of a more sustainable and compassionate future."
         meta={
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
@@ -197,7 +197,7 @@ function DonorDashboard() {
           <aside className="hidden overflow-hidden rounded-2xl border border-sand/70 lg:block">
             <img
               src="/assets/rail-dashboard.jpg"
-              alt="Rewoven editorial collage — clothes connect people"
+              alt="ClothRelay editorial collage — clothes connect people"
               loading="lazy"
               className="h-auto w-full"
             />

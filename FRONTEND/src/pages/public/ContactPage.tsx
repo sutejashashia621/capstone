@@ -11,14 +11,14 @@ import type { ContactInput } from '../../types'
 const INITIAL: ContactInput = { name: '', email: '', subject: '', message: '' }
 
 const CHANNELS = [
-  { icon: EnvelopeSimple, label: 'Email', value: 'hello@rewoven.example', note: 'Prototype address' },
+  { icon: EnvelopeSimple, label: 'Email', value: 'Contact email not yet available.', note: 'Please use the form on this page' },
   { icon: Phone, label: 'Phone', value: '+91 80 4711 2086', note: 'Sample number' },
   { icon: Clock, label: 'Hours', value: 'Mon – Fri, 9:00 – 18:00', note: 'Indicative only' },
   { icon: MapPin, label: 'Project', value: 'CSET400C Capstone', note: 'Student prototype' },
 ]
 
 export function ContactPage() {
-  usePageTitle('Contact · Rewoven')
+  usePageTitle('Contact · ClothRelay')
 
   const [form, setForm] = useState<ContactInput>(INITIAL)
   const [errors, setErrors] = useState<Errors<ContactInput>>({})
