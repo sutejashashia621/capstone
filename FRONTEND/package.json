@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:http": "VITE_API_MODE=http vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "oxlint",

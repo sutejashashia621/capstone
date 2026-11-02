@@ -1,7 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client.js'
 import { errors } from '../../lib/errors.js'
 import { RESET_TOKEN_SHAPE, generateToken, hashVerificationToken } from '../../lib/tokens.js'
-import type { Mailer } from '../recovery/mailer.js'
+import { MailDeliveryError, type Mailer } from '../recovery/mailer.js'
 
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
@@ -42,8 +42,8 @@ export function createVerificationService(deps: {
       try {
         await mailer.sendEmailVerification({ to: user.email, verifyUrl: url.toString(), expiresAt })
         return true
-      } catch {
-        console.error(`Verification email could not be delivered for user ${user.id}.`)
+      } catch (error) {
+        console.error(`Verification email could not be delivered for user ${user.id}.${error instanceof MailDeliveryError ? ` ${error.message}` : ''}`)
         return false
       }
     },

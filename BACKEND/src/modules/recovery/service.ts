@@ -3,7 +3,7 @@ import type { PrismaClient } from '../../generated/prisma/client.js'
 import { errors } from '../../lib/errors.js'
 import { hashPassword } from '../../lib/password.js'
 import { RESET_TOKEN_SHAPE, generateToken, hashResetToken } from '../../lib/tokens.js'
-import type { Mailer } from './mailer.js'
+import { MailDeliveryError, type Mailer } from './mailer.js'
 
 const MINUTE = 60 * 1000
 const DAY = 24 * 60 * MINUTE
@@ -56,9 +56,9 @@ export function createRecoveryService(deps: {
 
       try {
         await mailer.sendPasswordReset({ to: user.email, resetUrl: buildLink(token), expiresAt })
-      } catch {
+      } catch (error) {
         // Never reveal a delivery problem to the caller, and never log the link or the address.
-        console.error(`Password reset could not be delivered for user ${user.id}.`)
+        console.error(`Password reset could not be delivered for user ${user.id}.${error instanceof MailDeliveryError ? ` ${error.message}` : ''}`)
       }
     },
 

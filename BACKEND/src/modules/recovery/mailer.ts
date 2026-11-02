@@ -7,6 +7,17 @@ export interface PasswordResetMail {
   expiresAt: Date
 }
 
+/**
+ * A delivery failure whose message is safe to log: the HTTP status, Resend's error kind (e.g. "validation_error")
+ * and a scrubbed, shortened copy of its message: never the recipient, link or key.
+ */
+export class MailDeliveryError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'MailDeliveryError'
+  }
+}
+
 export interface EmailVerificationMail {
   to: string
   /** Full link including the secret token. Handle like a password. */
@@ -96,9 +107,25 @@ export function createResendMailer(options: { apiKey: string; from: string; fetc
         signal: AbortSignal.timeout(10_000),
       })
     } catch {
-      throw new Error('The email provider could not be reached.')
+      throw new MailDeliveryError('The email provider could not be reached.')
     }
-    if (!response.ok) throw new Error(`The email provider rejected the message (HTTP ${response.status}).`)
+    if (!response.ok) {
+      // Resend answers { name, message, statusCode }. Keep the machine-readable kind and a scrubbed copy of the
+      // message (addresses, links and key-like strings removed, shortened), enough to see WHY it was refused.
+      const body = (await response.json().catch(() => null)) as { name?: unknown; message?: unknown } | null
+      const kind = typeof body?.name === 'string' && /^[a-z_]{1,40}$/.test(body.name) ? `, ${body.name}` : ''
+      const reason =
+        typeof body?.message === 'string'
+          ? body.message
+              .replace(/\S+@\S+/g, '[address]')
+              .replace(/https?:\/\/\S+/g, '[link]')
+              .replace(/\bre_\w+/g, '[key]')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 200)
+          : ''
+      throw new MailDeliveryError(`The email provider rejected the message (HTTP ${response.status}${kind})${reason ? `: ${reason}` : '.'}`)
+    }
   }
 
   const escapeHtml = (value: string): string =>
