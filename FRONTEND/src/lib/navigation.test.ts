@@ -17,8 +17,20 @@ describe('role-sensitive navigation', () => {
     expect(labels('pickup_staff')).toEqual(['Dashboard', 'Operations', 'Profile'])
   })
 
-  it('shows admins Dashboard, Operations and Profile', () => {
-    expect(labels('admin')).toEqual(['Dashboard', 'Operations', 'Profile'])
+  it('shows admins Dashboard, Operations, Messages and Profile', () => {
+    expect(labels('admin')).toEqual(['Dashboard', 'Operations', 'Messages', 'Profile'])
+  })
+
+  it('shows the owner everything an admin sees, plus Roles', () => {
+    expect(labels('owner')).toEqual(['Dashboard', 'Operations', 'Messages', 'Roles', 'Profile'])
+  })
+
+  it('shows Messages only to admins and the owner, and Roles only to the owner', () => {
+    for (const role of ['donor', 'pickup_staff', 'recipient_org'] as const) {
+      expect(labels(role)).not.toContain('Messages')
+      expect(labels(role)).not.toContain('Roles')
+    }
+    expect(labels('admin')).not.toContain('Roles')
   })
 
   it('never offers donor-only items to staff or admins, nor Operations to donors', () => {

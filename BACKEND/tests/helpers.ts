@@ -148,12 +148,26 @@ export function cookieValue(setCookie: string): string {
   return setCookie.split(';')[0]!.slice(COOKIE_NAME.length + 1)
 }
 
+/**
+ * A display name for a test account, built from the email's local part ("alice@x.com" -> "User alice").
+ * Sign-up accepts names made of letters only (plus spaces, hyphens, apostrophes and dots), so digits are
+ * transliterated to letters ("u1" -> "User ub") and any other character is dropped. Local parts that are
+ * already letters keep their exact spelling, which several tests assert on ("User alice").
+ */
+export function nameFromEmail(email: string): string {
+  const local = email.trim().split('@')[0] ?? ''
+  const letters = local.replace(/\d/g, (digit) => String.fromCharCode(97 + Number(digit))).replace(/[^A-Za-z]/g, '')
+  return `User ${letters || 'x'}`
+}
+
 /** Signs up and, by default, verifies the address, so tests of other features are not blocked by the unverified-account rules. */
 export async function signUp(app: Express, overrides: Partial<typeof validSignup> = {}, verified = true) {
   const client = browser(app)
   const res = await client.post('/api/v1/auth/signup', { ...validSignup, ...overrides })
   if (verified && res.status === 201) {
-    await prisma.user.update({ where: { email: (overrides.email ?? validSignup.email).toLowerCase() }, data: { emailVerifiedAt: new Date() } })
+    // The API trims and lower-cases the address before storing it (signup schema), so look it up the same way.
+    const stored = (overrides.email ?? validSignup.email).trim().toLowerCase()
+    await prisma.user.update({ where: { email: stored }, data: { emailVerifiedAt: new Date() } })
   }
   return { client, res }
 }
@@ -190,7 +204,7 @@ export function validDonation(overrides: Record<string, unknown> = {}) {
 
 /** Signs up a user and (optionally) gives them a role, returning a logged-in client. */
 export async function userWithRole(app: Express, email: string, role: Role = 'DONOR') {
-  const { client, res } = await signUp(app, { email, fullName: `User ${email.split('@')[0]}` })
+  const { client, res } = await signUp(app, { email, fullName: nameFromEmail(email) })
   if (role !== 'DONOR') await prisma.user.update({ where: { email }, data: { role } })
   return { client, user: res.body.user as { id: string; email: string } }
 }

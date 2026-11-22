@@ -23,7 +23,7 @@ Health check: `GET /api/v1/health`.
 
 | Route | Who | Notes |
 |---|---|---|
-| `POST /api/v1/donations` | any signed-in user | Body `{items[], pickup{address,instructions,preferredDate,timeSlot}, notes}`. Owner comes from the session; pickup address is copied (snapshot). Pickup date is validated in IST. |
+| `POST /api/v1/donations` | donors only, with a verified email (403 `forbidden` for staff, administrators, the owner and recipient organisations; 403 `email_not_verified` for an unverified donor) | Body `{items[], pickup{address,instructions,preferredDate,timeSlot}, notes}`. Owner comes from the session; pickup address is copied (snapshot). Pickup date is validated in IST. |
 | `GET /api/v1/donations` | owner | Own donations, newest first (`?limit=`). |
 | `GET /api/v1/donations/:publicId` | owner, pickup staff, admin | Anyone else gets the same 404 as a missing donation. |
 | `POST /api/v1/donations/:publicId/status` | pickup staff, admin | Body `{status, note?}`. One step forward only; Verified and Pickup Assigned are admin-only. Donors always get 403. |
@@ -34,7 +34,7 @@ Public ids are global (`DON-1001`, `DON-1002`, ...) and separate from the intern
 
 Contract used by the frontend integration later (the `RewovenApi` interface is unchanged: `Donation.images` stays `string[]`, now holding photo URLs):
 
-1. **Upload before submitting.** `POST /api/v1/photos`, `multipart/form-data`, repeat the field **`photos`** (max 6 files per request, 10 MB each; JPEG, PNG or WebP). Returns `201 { photos: [{ id, url, bytes, createdAt }] }`. All-or-nothing: one bad file rejects the whole request (`400`, `fieldErrors: { "photos.<index>": ... }`).
+1. **Upload before submitting.** Donors only (verified email required; other roles get 403 `forbidden`). `POST /api/v1/photos`, `multipart/form-data`, repeat the field **`photos`** (max 6 files per request, 10 MB each; JPEG, PNG or WebP). Returns `201 { photos: [{ id, url, bytes, createdAt }] }`. All-or-nothing: one bad file rejects the whole request (`400`, `fieldErrors: { "photos.<index>": ... }`).
 2. **Attach on submit.** `POST /api/v1/donations` accepts `photoIds: string[]` (max 6, no duplicates, in display order). Each must be the caller's own and not yet attached, otherwise `400` with `fieldErrors.photoIds` (the same answer for foreign, missing and already-used photos). The donation response then lists them in `images` as `/api/v1/photos/<id>`.
 3. **View.** `GET /api/v1/photos/:id` streams the image (always `image/jpeg`, `Cache-Control: private, no-store`). Allowed for the owner, and for pickup staff / admins once the photo belongs to a donation. Anyone else gets `404`.
 4. **Discard.** `DELETE /api/v1/photos/:id`: owner only, only while unattached (`409` afterwards).

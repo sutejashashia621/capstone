@@ -29,6 +29,13 @@ export const ROLES_FOR_TARGET: Record<DonationStatus, readonly Role[]> = {
   DELIVERED: ['PICKUP_STAFF', ...ADMIN_ROLES],
 }
 
+/**
+ * Roles that may SUBMIT donations (and upload the photos that go with them). Donation submission is a donor
+ * operation only: staff, administrators, the owner and recipient organisations work with donations that donors
+ * have submitted, but never submit their own. Enforced by the backend, whatever the frontend shows or hides.
+ */
+export const DONOR_ROLES: readonly Role[] = ['DONOR']
+
 /** Roles that may open any donation (not only their own). */
 export const STAFF_ROLES: readonly Role[] = ['PICKUP_STAFF', ...ADMIN_ROLES]
 

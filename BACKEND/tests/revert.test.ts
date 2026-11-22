@@ -110,11 +110,24 @@ describe('timeline and audit history stay intact', () => {
     }
   })
 
-  it('never exposes who made the correction to the donor', async () => {
+  it('never exposes who made the correction to the donor: only the actor\'s role label, never a name, email or id', async () => {
     const { admin, donor, id } = await world()
     await advanceTo(admin.client, id, 'Verified')
     await revert(admin.client, id, 'Verified')
-    expect(JSON.stringify(await detail(donor.client, id))).not.toMatch(/admin@example|actor/i)
+    const donation = await detail(donor.client, id)
+    const text = JSON.stringify(donation)
+    // Identity of the administrator must not appear anywhere in the donor's response.
+    expect(text).not.toMatch(/admin@example/i)
+    expect(text).not.toContain(admin.user.id)
+    expect(text).not.toContain('User admin')
+    // Since the actor-attributed timeline, each event carries { role } (and the donor's own name on their own events).
+    type Actor = { role: string; name?: string }
+    const corrections = donation.timeline.filter((event: { revertedFrom?: string }) => event.revertedFrom)
+    expect(corrections).toHaveLength(1)
+    expect(corrections[0].actor).toEqual({ role: 'admin' })
+    for (const event of donation.timeline as { actor?: Actor }[]) {
+      if (event.actor && event.actor.role !== 'donor') expect(Object.keys(event.actor)).toEqual(['role'])
+    }
   })
 
   it('keeps the original delivery record when a delivery is undone, and records the new one too', async () => {

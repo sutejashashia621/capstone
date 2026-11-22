@@ -4,8 +4,9 @@ import { pipeline } from 'node:stream/promises'
 import type { PrismaClient } from '../../generated/prisma/client.js'
 import { AppError } from '../../lib/errors.js'
 import type { buildLimiters } from '../../middleware/rateLimit.js'
-import { requireVerifiedEmail } from '../../middleware/requireAuth.js'
+import { requireRole, requireVerifiedEmail } from '../../middleware/requireAuth.js'
 import type { PhotoLimits } from './limits.js'
+import { DONOR_ROLES } from '../donations/transitions.js'
 import { PHOTO_MIME_TYPE } from './limits.js'
 import { createPhotoService, toPublicPhoto } from './service.js'
 import type { PhotoStorage } from './storage.js'
@@ -48,8 +49,9 @@ export function photosRouter({ prisma, storage, limits, requireAuth, limiters, n
 
   router.use(requireAuth)
 
-  // Field name: "photos" (repeat it for several files).
-  router.post('/', requireVerifiedEmail, limiters.photoUpload, rejectHugeBodies, upload.array('photos', limits.maxFilesPerRequest), async (req, res) => {
+  // Field name: "photos" (repeat it for several files). Donors only: photos exist to be attached to a donation,
+  // and only donors submit donations.
+  router.post('/', requireRole(...DONOR_ROLES), requireVerifiedEmail, limiters.photoUpload, rejectHugeBodies, upload.array('photos', limits.maxFilesPerRequest), async (req, res) => {
     const files = (req.files as Express.Multer.File[] | undefined) ?? []
     const photos = await service.upload(req.auth!.user, files.map((file) => file.buffer))
     res.status(201).json({ photos: photos.map(toPublicPhoto) })

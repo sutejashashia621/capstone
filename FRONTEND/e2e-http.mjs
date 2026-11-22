@@ -392,7 +392,7 @@ try {
   await page.waitForURL('**/app', { timeout: 10000 })
   await page.waitForSelector(opsLink, { timeout: 8000 })
   await waitMain('operations overview')
-  check('admin navigation is Dashboard, Operations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Operations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
+  check('admin navigation is Dashboard, Operations, Messages, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Operations', 'Messages', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
   const totalDonations = Number(psql(`select count(*) from "Donation"`))
   check('DASHBOARD admin: "Total donations" equals the database’s donation count', (await statValue('Total donations', pad(totalDonations))) === pad(totalDonations))
   check('DASHBOARD admin: "To verify" equals the database’s Submitted count', (await statValue('To verify', pad(dbCount('SUBMITTED')))) === pad(dbCount('SUBMITTED')))

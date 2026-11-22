@@ -33,3 +33,5 @@ BACKEND/scripts/dev-timestamp-correction.sql
 
 # Claude local launch configuration
 FRONTEND/.claude/
+
+Milestone2/

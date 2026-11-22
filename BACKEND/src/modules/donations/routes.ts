@@ -5,7 +5,7 @@ import { buildLimiters } from '../../middleware/rateLimit.js'
 import { buildCreateDonationSchema, listQuerySchema, revertStatusSchema, statusChangeSchema } from './schemas.js'
 import { toPublicDonation } from './serializers.js'
 import { createDonationService } from './service.js'
-import { REVERT_ROLES, STAFF_ROLES } from './transitions.js'
+import { DONOR_ROLES, REVERT_ROLES, STAFF_ROLES } from './transitions.js'
 
 interface DonationRouterDeps {
   prisma: PrismaClient
@@ -21,8 +21,9 @@ export function donationsRouter({ prisma, requireAuth, limiters, now }: Donation
   // Every donation route needs a signed-in user.
   router.use(requireAuth)
 
-  // Unverified accounts can sign in and look around, but cannot create donations.
-  router.post('/', requireVerifiedEmail, limiters.donationCreate, async (req, res) => {
+  // Donors only (staff, administrators, the owner and recipient organisations get 403 whatever the frontend shows),
+  // and only once the email address is verified. Unverified donors can sign in and look around, but cannot donate.
+  router.post('/', requireRole(...DONOR_ROLES), requireVerifiedEmail, limiters.donationCreate, async (req, res) => {
     const input = buildCreateDonationSchema(now).parse(req.body)
     const donation = await service.create(req.auth!.user, input)
     res.status(201).json({ donation: toPublicDonation(donation, req.auth!.user) })

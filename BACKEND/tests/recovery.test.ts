@@ -5,7 +5,7 @@ import type { PrismaClient } from '../src/generated/prisma/client.js'
 import { createConsoleMailer, createUnconfiguredMailer, type Mailer } from '../src/modules/recovery/mailer.js'
 import { createRecoveryService } from '../src/modules/recovery/service.js'
 import {
-  browser, buildApp, cookieValue, mailbox, memoryMailer, prisma, relaxedLimits, resetAuthData, sessionCookie, signUp, tokenOf, validSignup,
+  browser, buildApp, cookieValue, mailbox, memoryMailer, nameFromEmail, prisma, relaxedLimits, resetAuthData, sessionCookie, signUp, tokenOf, validSignup,
 } from './helpers.js'
 
 const app = buildApp()
@@ -19,7 +19,7 @@ const login = (password: string, email = EMAIL) => browser(app).post('/api/v1/au
 
 /** Registers the standard test user and returns a fresh reset token for them. */
 async function accountWithToken(email = EMAIL) {
-  await signUp(app, { email, fullName: `User ${email.split('@')[0]}` })
+  await signUp(app, { email, fullName: nameFromEmail(email) })
   mailbox.clear()
   expect((await forgot(email)).status).toBe(202)
   return tokenOf(mailbox.sent.at(-1)!)

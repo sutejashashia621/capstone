@@ -40,6 +40,21 @@ describe('registration', () => {
     expect(await prisma.user.count()).toBe(1)
   })
 
+  // Sign-up names must be made of letters (any script) plus spaces, hyphens, apostrophes and full stops. This is the rule
+  // that test helpers must respect when they invent names (see nameFromEmail in helpers.ts).
+  it.each(['Meera Iyer', "Anne-Marie O'Neil", 'Zoë Müller', 'अनीता शर्मा', 'Dr. A. Rao'])('accepts the name %j', async (fullName) => {
+    const { res } = await signUp(app, { fullName }, false)
+    expect(res.status).toBe(201)
+    expect(res.body.user.fullName).toBe(fullName)
+  })
+
+  it.each(['User u1', 'Meera 2', '1234', '_Meera', '-Meera', 'M3'])('rejects the name %j as not made of letters', async (fullName) => {
+    const { res } = await signUp(app, { fullName }, false)
+    expect(res.status).toBe(400)
+    expect(res.body.fieldErrors.fullName).toMatch(/letters only/)
+    expect(await prisma.user.count()).toBe(0)
+  })
+
   it('validates every field with per-field messages', async () => {
     const res = await browser(app).post('/api/v1/auth/signup', {
       fullName: 'M',
