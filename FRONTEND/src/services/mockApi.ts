@@ -19,7 +19,7 @@ import type {
   StatusEvent,
   User,
 } from '../types'
-import { ApiError, type RewovenApi } from './api'
+import { ApiError, type ClothRelayApi } from './api'
 import { DEMO_OPERATIONS_ACCOUNTS, seedIfNeeded } from './seed'
 
 /** Mock-only user record. The password field never leaves this module. */
@@ -191,7 +191,7 @@ function presentTimeline(donation: Donation, viewer: StoredUser, users: StoredUs
   })
 }
 
-export const mockApi: RewovenApi = {
+export const mockApi: ClothRelayApi = {
   async signup(input) {
     await delay()
     const email = input.email.trim().toLowerCase()
@@ -250,6 +250,17 @@ export const mockApi: RewovenApi = {
     const users = loadUsers()
     const index = users.findIndex((u) => u.id === user.id)
     const email = input.email.trim().toLowerCase()
+    // Same rule as the server: changing the email needs the current password.
+    if (email !== users[index].email.toLowerCase()) {
+      if (!input.currentPassword) {
+        throw new ApiError('validation', 'Enter your current password to change your email.', {
+          currentPassword: 'Enter your current password to change your email.',
+        })
+      }
+      if (input.currentPassword !== users[index].password) {
+        throw new ApiError('invalid_credentials', 'Your current password is incorrect.')
+      }
+    }
     if (users.some((u, i) => i !== index && u.email.toLowerCase() === email)) {
       throw new ApiError('email_taken', 'That email is already used by another account.')
     }

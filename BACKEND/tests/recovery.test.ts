@@ -34,7 +34,7 @@ describe('requesting a reset', () => {
     mailbox.clear()
     const res = await forgot(EMAIL)
     expect(res.status).toBe(202)
-    expect(res.body).toEqual({ accepted: true })
+    expect(res.body).toEqual({ accepted: true, delivery: 'none' })
     expect(mailbox.sent).toHaveLength(1)
     expect(mailbox.sent[0]!.to).toBe(EMAIL)
     expect(mailbox.sent[0]!.resetUrl).toMatch(/^http:\/\/localhost:5173\/reset-password\?token=[A-Za-z0-9_-]{43}$/)
@@ -43,7 +43,7 @@ describe('requesting a reset', () => {
   it('gives the same answer for an address with no account, and sends nothing', async () => {
     const res = await forgot('nobody@example.com')
     expect(res.status).toBe(202)
-    expect(res.body).toEqual({ accepted: true })
+    expect(res.body).toEqual({ accepted: true, delivery: 'none' })
     expect(mailbox.sent).toHaveLength(0)
     expect(await prisma.passwordResetToken.count()).toBe(0)
   })
@@ -59,6 +59,17 @@ describe('requesting a reset', () => {
       Object.fromEntries(Object.entries(headers).filter(([key]) => !['date', 'ratelimit', 'ratelimit-policy', 'etag'].includes(key)))
     expect(stable(known.headers)).toEqual(stable(unknown.headers))
     expect(known.headers['set-cookie']).toBeUndefined()
+  })
+
+  it('says how this server delivers links (a server setting), identically for known and unknown addresses', async () => {
+    await signUp(app)
+    for (const delivery of ['email', 'console', 'none'] as const) {
+      const configured = buildApp({ mailDelivery: delivery })
+      const known = await forgot(EMAIL, configured)
+      const unknown = await forgot('ghost@example.com', configured)
+      expect(known.body).toEqual({ accepted: true, delivery })
+      expect(unknown.body).toEqual(known.body)
+    }
   })
 
   it('finds the account regardless of letter case or surrounding spaces', async () => {
@@ -134,7 +145,7 @@ describe('token generation and storage', () => {
     const token = await accountWithToken()
     expect(hashResetToken(token)).not.toBe(hashToken(token))
     // A reset token is not a login cookie...
-    expect((await browser(app).agent.get('/api/v1/auth/me').set('Cookie', `rw_sid=${token}`)).status).toBe(401)
+    expect((await browser(app).agent.get('/api/v1/auth/me').set('Cookie', `cr_sid=${token}`)).status).toBe(401)
     // ...and a session cookie is not a reset token.
     const { res } = await signUp(app, { email: 'second@example.com', fullName: 'Second User' })
     const sessionToken = cookieValue(sessionCookie(res)!)
@@ -242,7 +253,7 @@ describe('completing a reset', () => {
       bodies.push(res.body)
     }
     for (const body of bodies) expect(body).toEqual(bodies[0])
-    expect(bodies[0]).toEqual({ code: 'invalid_token', message: 'This reset link is invalid or has expired. Please request a new one.' })
+    expect(bodies[0]).toEqual({ code: 'invalid_token', message: 'This link is invalid or has expired. Please request a new one.' })
     expect((await reset(live)).status).toBe(204) // none of that burned the real link
   })
 
@@ -577,6 +588,7 @@ describe('delivery and logging', () => {
         throw new Error(`SMTP down while sending ${resetUrl} to ${to}`)
       },
       async sendEmailVerification() {},
+      async sendEmailChangedNotice() {},
     }
     const broken = buildApp({ mailer: failing })
     const known = await forgot(EMAIL, broken)

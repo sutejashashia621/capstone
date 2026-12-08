@@ -45,10 +45,10 @@ export function removeSession(key: string): void {
 }
 
 export const STORAGE_KEYS = {
-  users: 'rewoven.users.v1',
-  donations: 'rewoven.donations.v1',
-  counter: 'rewoven.counter.v1',
-  seeded: 'rewoven.seeded.v1',
-  localSession: 'rewoven.session.v1',
-  tempSession: 'rewoven.session.temporary.v1',
+  users: 'clothrelay.users.v1',
+  donations: 'clothrelay.donations.v1',
+  counter: 'clothrelay.counter.v1',
+  seeded: 'clothrelay.seeded.v1',
+  localSession: 'clothrelay.session.v1',
+  tempSession: 'clothrelay.session.temporary.v1',
 } as const

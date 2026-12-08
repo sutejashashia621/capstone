@@ -29,9 +29,9 @@ beforeEach(() => {
   vi.stubGlobal('window', { localStorage: memoryStorage(), sessionStorage: memoryStorage() })
 })
 
-const DONOR = { email: 'meera.iyer@rewoven.demo', password: 'demo1234', remember: true }
-const ADMIN = { email: 'admin@rewoven.demo', password: 'admin1234', remember: true }
-const STAFF = { email: 'staff@rewoven.demo', password: 'staff1234', remember: true }
+const DONOR = { email: 'meera.iyer@clothrelay.test', password: 'demo1234', remember: true }
+const ADMIN = { email: 'admin@clothrelay.test', password: 'admin1234', remember: true }
+const STAFF = { email: 'staff@clothrelay.test', password: 'staff1234', remember: true }
 const as = async (account: typeof DONOR) => { await mockApi.login(account) }
 const code = async (promise: Promise<unknown>) => (await promise.then(() => null, (error: unknown) => error)) as ApiError | null
 
@@ -44,12 +44,12 @@ describe('mock mode: demo accounts', () => {
 
   it('adds the operations accounts to a browser that was seeded before they existed, without touching other data', async () => {
     await mockApi.login(DONOR) // seeds
-    const stored = JSON.parse(window.localStorage.getItem('rewoven.users.v1')!) as { email: string }[]
-    window.localStorage.setItem('rewoven.users.v1', JSON.stringify(stored.filter((u) => u.email === DONOR.email)))
-    window.localStorage.removeItem('rewoven.session.v1')
-    const before = window.localStorage.getItem('rewoven.donations.v1')
+    const stored = JSON.parse(window.localStorage.getItem('clothrelay.users.v1')!) as { email: string }[]
+    window.localStorage.setItem('clothrelay.users.v1', JSON.stringify(stored.filter((u) => u.email === DONOR.email)))
+    window.localStorage.removeItem('clothrelay.session.v1')
+    const before = window.localStorage.getItem('clothrelay.donations.v1')
     expect((await mockApi.login(ADMIN)).role).toBe('admin')
-    expect(window.localStorage.getItem('rewoven.donations.v1')).toBe(before)
+    expect(window.localStorage.getItem('clothrelay.donations.v1')).toBe(before)
   })
 })
 
@@ -270,5 +270,30 @@ describe('mock mode: returning a donation to its previous stage (mock-only)', ()
     const mine = await mockApi.getDonation('DON-1003')
     expect(mine?.status).toBe('Verified')
     expect(mine?.timeline.at(-1)?.revertedFrom).toBe('Pickup Assigned')
+  })
+})
+
+describe('mock mode: changing the email needs the current password (same rule as the server)', () => {
+  const profile = (email: string, currentPassword?: string) => ({
+    fullName: 'Meera Iyer',
+    email,
+    phone: '+91 98450 27193',
+    defaultAddress: null,
+    ...(currentPassword !== undefined ? { currentPassword } : {}),
+  })
+
+  it('refuses a new email without the password, or with a wrong one, and keeps the old address', async () => {
+    await as(DONOR)
+    const missing = await code(mockApi.updateProfile(profile('new@clothrelay.test')))
+    expect(missing?.code).toBe('validation')
+    expect(missing?.fieldErrors?.currentPassword).toBeDefined()
+    expect((await code(mockApi.updateProfile(profile('new@clothrelay.test', 'wrong1234'))))?.code).toBe('invalid_credentials')
+    expect((await mockApi.getCurrentUser())?.email).toBe(DONOR.email)
+  })
+
+  it('accepts the correct password, and needs none when the email is unchanged', async () => {
+    await as(DONOR)
+    expect((await mockApi.updateProfile(profile(DONOR.email))).email).toBe(DONOR.email)
+    expect((await mockApi.updateProfile(profile('new@clothrelay.test', DONOR.password))).email).toBe('new@clothrelay.test')
   })
 })

@@ -3,7 +3,7 @@
  *
  * These are mock values for the prototype — the same figures that already
  * existed in the app. When a backend is available, replace this constant with
- * a `RewovenApi.getImpactStats()` call returning the same shape; the
+ * a `ClothRelayApi.getImpactStats()` call returning the same shape; the
  * components render whatever this module exports.
  */
 export interface ImpactStat {

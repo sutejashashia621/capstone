@@ -10,12 +10,14 @@ if (!process.env.TEST_DATABASE_URL) {
   throw new Error('TEST_DATABASE_URL is not set. See .env.example.')
 }
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL
+// Tests never talk to a real email provider, whatever a developer's .env selects (tests inject their own mailer).
+process.env.MAIL_DRIVER = 'none'
 // Safe defaults so the suite does not depend on a developer's .env for these.
 process.env.SESSION_SECRET ??= 'test-session-secret-at-least-32-characters-long'
 process.env.CORS_ORIGIN ??= 'http://localhost:5173'
 
 // Photo files go to a throw-away directory outside the project; removed after each test file.
-const photoDir = mkdtempSync(join(tmpdir(), 'rewoven-test-photos-'))
+const photoDir = mkdtempSync(join(tmpdir(), 'clothrelay-test-photos-'))
 process.env.TEST_PHOTO_DIR = photoDir
 afterAll(() => {
   rmSync(photoDir, { recursive: true, force: true })

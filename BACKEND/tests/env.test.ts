@@ -3,9 +3,9 @@ import { parseEnv } from '../src/config/env.js'
 
 const valid = {
   NODE_ENV: 'development',
-  DATABASE_URL: 'postgresql://u:p@localhost:5432/rewoven_dev',
+  DATABASE_URL: 'postgresql://u:p@localhost:5432/clothrelay_dev',
   SESSION_SECRET: 'x'.repeat(32),
-  CORS_ORIGIN: 'http://localhost:5173, https://rewoven.example',
+  CORS_ORIGIN: 'http://localhost:5173, https://clothrelay.example',
 }
 
 describe('parseEnv', () => {
@@ -13,7 +13,7 @@ describe('parseEnv', () => {
     const env = parseEnv(valid)
     expect(env.PORT).toBe(4000)
     expect(env.UPLOAD_DIR).toBe('./uploads')
-    expect(env.CORS_ORIGIN).toEqual(['http://localhost:5173', 'https://rewoven.example'])
+    expect(env.CORS_ORIGIN).toEqual(['http://localhost:5173', 'https://clothrelay.example'])
   })
 
   it('reports every problem at once', () => {
@@ -28,16 +28,16 @@ describe('parseEnv', () => {
   it('keeps tests and development databases apart', () => {
     expect(() => parseEnv({ ...valid, NODE_ENV: 'test' })).toThrow(/must end with "_test"/)
     expect(() =>
-      parseEnv({ ...valid, DATABASE_URL: 'postgresql://u:p@localhost:5432/rewoven_test' }),
+      parseEnv({ ...valid, DATABASE_URL: 'postgresql://u:p@localhost:5432/clothrelay_test' }),
     ).toThrow(/test database/)
     expect(
-      parseEnv({ ...valid, NODE_ENV: 'test', DATABASE_URL: 'postgresql://u:p@localhost:5432/rewoven_test' }).NODE_ENV,
+      parseEnv({ ...valid, NODE_ENV: 'test', DATABASE_URL: 'postgresql://u:p@localhost:5432/clothrelay_test' }).NODE_ENV,
     ).toBe('test')
   })
 })
 
 describe('mail and password-reset settings', () => {
-  const testDb = 'postgresql://u:p@localhost:5432/rewoven_test'
+  const testDb = 'postgresql://u:p@localhost:5432/clothrelay_test'
 
   it('defaults to console delivery in development and none elsewhere', () => {
     expect(parseEnv(valid).MAIL_DRIVER).toBe('console')

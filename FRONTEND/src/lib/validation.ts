@@ -3,7 +3,8 @@ import { todayIso } from './options'
 
 export type Errors<T> = Partial<Record<keyof T, string>>
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+/** No whitespace or control characters anywhere in the address (mirrors the backend). */
+export const EMAIL_PATTERN = /^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]{2,}$/u
 
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim())

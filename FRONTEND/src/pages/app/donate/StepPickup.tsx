@@ -8,7 +8,7 @@ export function StepPickup({ draft, errors, updatePickup, update }: DonateStepPr
 
   return (
     <div className="flex flex-col gap-7">
-      <StepIntro text="Where should the clothes be collected from, and when suits you? Your address stays private to your account." />
+      <StepIntro text="Where should the clothes be collected from, and when suits you? Your address is shown only to you and to ClothRelay’s pickup staff and administrators." />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField

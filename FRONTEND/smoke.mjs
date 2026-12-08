@@ -82,7 +82,7 @@ try {
   check('unauthenticated /app -> login', page.url().endsWith('/login'))
 
   // 4. Login
-  await page.fill('#login-email', 'meera.iyer@rewoven.demo')
+  await page.fill('#login-email', 'meera.iyer@clothrelay.test')
   await page.fill('input[type=password]', 'demo1234')
   await page.click('button[type=submit]')
   await page.waitForURL('**/app', { timeout: 8000 })
@@ -91,7 +91,7 @@ try {
   check('dashboard stats load', dash.includes('total donations') && dash.includes('items delivered'))
   check('dashboard shows seeded history', dash.includes('don-1001') && dash.includes('don-1004'))
   const navLabels = async () => (await page.locator('nav[aria-label="Dashboard"] a').allInnerTexts()).map((t) => t.trim())
-  check('donor dashboard keeps its own overview', dash.includes('your rewoven journey'))
+  check('donor dashboard keeps its own overview', dash.includes('your clothrelay journey'))
   check('donor sidebar still says "Donor workspace"', (await page.locator('body').innerText()).toLowerCase().includes('donor workspace'))
   check('donor navigation is Dashboard, Donate, My Donations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Donate', 'My Donations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
 
@@ -172,7 +172,7 @@ try {
   check('profile renders', profile.includes('default pickup address') && profile.includes('privacy'))
   check(
     'profile prefilled',
-    (await page.locator('#profile-email').inputValue()) === 'meera.iyer@rewoven.demo',
+    (await page.locator('#profile-email').inputValue()) === 'meera.iyer@clothrelay.test',
   )
   await page.fill('#profile-phone', '+91 90000 00000')
   await page.click('button:has-text("Save changes")')
@@ -183,7 +183,7 @@ try {
   await page.click('button:has-text("Logout")')
   await page.waitForTimeout(500)
   await page.goto(BASE + '/login', { waitUntil: 'networkidle' })
-  await page.fill('#login-email', 'admin@rewoven.demo')
+  await page.fill('#login-email', 'admin@clothrelay.test')
   await page.fill('input[type=password]', 'admin1234')
   await page.click('button[type=submit]')
   await page.waitForURL('**/app', { timeout: 8000 })
@@ -230,7 +230,7 @@ try {
   await page.click('button:has-text("Logout")')
   await page.waitForTimeout(500)
   await page.goto(BASE + '/login', { waitUntil: 'networkidle' })
-  await page.fill('#login-email', 'staff@rewoven.demo')
+  await page.fill('#login-email', 'staff@clothrelay.test')
   await page.fill('input[type=password]', 'staff1234')
   await page.click('button[type=submit]')
   await page.waitForURL('**/app', { timeout: 8000 })
@@ -263,7 +263,7 @@ try {
   await page.waitForTimeout(500)
   check('drawer closes on navigate', (await page.locator('div[role="dialog"]').count()) === 0)
 
-  await page.screenshot({ path: '/tmp/rewoven-final.png' })
+  await page.screenshot({ path: '/tmp/clothrelay-final.png' })
   await browser.close()
 } catch (e) {
   results.push(`FAIL  fatal: ${e.message}`)

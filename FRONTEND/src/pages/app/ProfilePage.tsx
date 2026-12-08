@@ -12,8 +12,8 @@ import { accountLabel } from '../../lib/navigation'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
 import { INDIAN_STATES } from '../../lib/options'
-import { hasErrors, isValidEmail, validateAddress } from '../../lib/validation'
-import { api, isMockApi } from '../../services'
+import { NAME_MESSAGE, NAME_PATTERN, hasErrors, isValidEmail, validateAddress } from '../../lib/validation'
+import { ApiError, api, isMockApi } from '../../services'
 import type { Address, ProfileInput } from '../../types'
 
 const EMPTY_ADDRESS: Address = { house: '', area: '', city: '', state: '', pincode: '' }
@@ -36,6 +36,9 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
+  // Asked for only when the email is being changed: that change needs the current password.
+  const [emailPassword, setEmailPassword] = useState('')
+  const emailChanged = profile.email.trim().toLowerCase() !== (user?.email ?? '').toLowerCase()
 
   const [passwords, setPasswords] = useState({ current: '', next: '', confirm: '' })
   const [passwordErrors, setPasswordErrors] = useState<Record<string, string | undefined>>({})
@@ -59,9 +62,13 @@ export function ProfilePage() {
 
     const errors: Record<string, string | undefined> = {}
     if (profile.fullName.trim().length < 2) errors.fullName = 'Enter your full name.'
+    else if (!NAME_PATTERN.test(profile.fullName.trim())) errors.fullName = NAME_MESSAGE
     if (!isValidEmail(profile.email)) errors.email = 'Enter a valid email address.'
+    else if (emailChanged && !emailPassword) errors.currentPassword = 'Enter your current password to change your email.'
     const address = profile.defaultAddress ?? EMPTY_ADDRESS
-    if (address.house || address.area || address.city || address.state || address.pincode) {
+    // A completely empty address means "no saved address" and is sent as null; it also clears a saved one.
+    const hasAddress = [address.house, address.area, address.city, address.state, address.pincode].some((part) => part.trim() !== '')
+    if (hasAddress) {
       const addressErrors = validateAddress(address)
       if (hasErrors(addressErrors)) {
         errors.defaultAddress = 'Check the saved address fields.'
@@ -78,10 +85,18 @@ export function ProfilePage() {
 
     setSaving(true)
     try {
-      await updateProfile(profile)
+      await updateProfile({
+        ...profile,
+        defaultAddress: hasAddress ? address : null,
+        ...(emailChanged ? { currentPassword: emailPassword } : {}),
+      })
+      setEmailPassword('')
       setSaved(true)
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : 'Could not save your profile.')
+      if (error instanceof ApiError && (error.code === 'invalid_credentials' || error.fieldErrors?.currentPassword)) {
+        setProfileErrors((prev) => ({ ...prev, currentPassword: error.fieldErrors?.currentPassword ?? error.message }))
+      }
     } finally {
       setSaving(false)
     }
@@ -124,7 +139,7 @@ export function ProfilePage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Profile"
-        description="Your contact details and default pickup address. Only you can see this information."
+        description="Your contact details and default pickup address. See Privacy below for who else can see them."
         meta={
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
             {accountLabel(user?.role)} · joined {user ? formatDate(user.createdAt) : '—'}
@@ -185,6 +200,21 @@ export function ProfilePage() {
                 error={profileErrors.email}
               />
             </div>
+
+            {emailChanged ? (
+              <PasswordField
+                label="Current password"
+                autoComplete="current-password"
+                required
+                value={emailPassword}
+                onChange={(event) => {
+                  setEmailPassword(event.target.value)
+                  setProfileErrors((prev) => ({ ...prev, currentPassword: undefined }))
+                }}
+                error={profileErrors.currentPassword}
+                hint="Needed to change your email. We will also let your current address know about the change."
+              />
+            ) : null}
 
             <TextField
               id="profile-phone"
@@ -266,6 +296,24 @@ export function ProfilePage() {
                   {profileErrors.defaultAddress}
                 </p>
               ) : null}
+
+              {[address.house, address.area, address.city, address.state, address.pincode].some((part) => part !== '') ? (
+                <div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setProfile((prev) => ({ ...prev, defaultAddress: EMPTY_ADDRESS }))
+                      setProfileErrors((prev) => ({ ...prev, defaultAddress: undefined, house: undefined, area: undefined, city: undefined, state: undefined, pincode: undefined }))
+                      setSaved(false)
+                    }}
+                  >
+                    Clear address
+                  </Button>
+                  <p className="mt-1 text-xs text-zinc-500">Empties every address field. Save changes to remove the saved address.</p>
+                </div>
+              ) : null}
             </fieldset>
 
             <div className="border-t border-sand/70 pt-5">
@@ -286,7 +334,9 @@ export function ProfilePage() {
             <form onSubmit={handlePasswordSubmit} noValidate className="mt-5 flex flex-col gap-5">
               {passwordChanged ? (
                 <Alert tone="success" title="Password updated" onDismiss={() => setPasswordChanged(false)}>
-                  The new password is active for this browser session.
+                  {isMockApi
+                    ? 'Your new password is active.'
+                    : 'Your new password is active. Any other devices signed in to this account have been signed out.'}
                 </Alert>
               ) : null}
               {passwordError ? (
@@ -344,9 +394,9 @@ export function ProfilePage() {
               Privacy
             </h2>
             <p className="mt-3 text-sm leading-6 text-zinc-600">
-              Your email, phone and pickup address are visible only inside your own account and to
-              the coordinator assigned to your pickup. They are never shown to other donors or to
-              recipient organisations.
+              Your name, phone number and pickup addresses are shown to ClothRelay’s pickup staff and administrators so they can
+              arrange pickups. Your email address is shown to the account owner, who manages roles. None of these
+              details are shown to other donors or to recipient organisations.
             </p>
             <p className="mt-3 rounded-xl border border-sand/70 bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
               {isMockApi

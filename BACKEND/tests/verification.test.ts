@@ -166,11 +166,13 @@ describe('asking for a new link', () => {
 })
 
 describe('changing the email address', () => {
+  // Changing the email needs the current password (see emailChange.test.ts); every account here uses validSignup's.
   const profile = (email: string) => ({
     fullName: 'Meera Iyer',
     email,
     phone: '9876543210',
     defaultAddress: null,
+    currentPassword: validSignup.password,
   })
 
   it('clears verification and sends a link to the NEW address only', async () => {

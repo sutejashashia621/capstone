@@ -27,6 +27,6 @@ let dummyHash: Promise<string> | undefined
  * long as one for a known email (no account-existence timing signal).
  */
 export async function burnPasswordCheck(password: string): Promise<void> {
-  dummyHash ??= hashPassword('rewoven-timing-equaliser')
+  dummyHash ??= hashPassword('clothrelay-timing-equaliser')
   await verifyPassword(await dummyHash, password)
 }

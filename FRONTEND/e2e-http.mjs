@@ -2,7 +2,7 @@
  * End-to-end check of the frontend running in REAL-BACKEND mode (VITE_API_MODE=http).
  *
  * What it starts (all local, all on throw-away ports):
- *   - the Express backend from ../BACKEND, against the rewoven_test database (never rewoven_dev),
+ *   - the Express backend from ../BACKEND, against the clothrelay_test database (never clothrelay_dev),
  *     with photo storage in a temporary directory;
  *   - a production build of this frontend with VITE_API_MODE=http, served by `vite preview`,
  *     which forwards /api to the backend exactly as a Netlify rewrite would;
@@ -11,7 +11,7 @@
  * Every check has a way to fail if the app were secretly using the mock instead of the backend:
  * it looks at the database, the files on disk, the server's own messages and browser storage.
  *
- * Run: npm run e2e:http     (needs PostgreSQL running with rewoven_test, see BACKEND/README.md)
+ * Run: npm run e2e:http     (needs PostgreSQL running with clothrelay_test, see BACKEND/README.md)
  */
 import { chromium, request as playwrightRequest } from 'playwright-core'
 import { execFileSync, spawn } from 'node:child_process'
@@ -52,7 +52,7 @@ function readBackendEnv() {
 
 const backendEnv = readBackendEnv()
 const TEST_DB_URL = backendEnv.TEST_DATABASE_URL
-if (!TEST_DB_URL?.endsWith('/rewoven_test')) throw new Error('TEST_DATABASE_URL must point at rewoven_test.')
+if (!TEST_DB_URL?.endsWith('/clothrelay_test')) throw new Error('TEST_DATABASE_URL must point at clothrelay_test.')
 const dbUrl = new URL(TEST_DB_URL)
 // Connection details go in environment variables, not on the command line where `ps` could show them.
 const psqlEnv = {
@@ -65,7 +65,7 @@ const psqlEnv = {
 }
 const psql = (sql) => execFileSync(PSQL, ['-Atc', sql], { encoding: 'utf8', env: psqlEnv }).trim()
 
-const uploadDir = mkdtempSync(join(tmpdir(), 'rewoven-e2e-photos-'))
+const uploadDir = mkdtempSync(join(tmpdir(), 'clothrelay-e2e-photos-'))
 const children = []
 const serverLog = []
 
@@ -91,7 +91,7 @@ const page_errors = []
 
 try {
   // ---- 1. database, backend, frontend --------------------------------------------------------
-  console.log('Preparing rewoven_test (cleared and seeded with the demo account)...')
+  console.log('Preparing clothrelay_test (cleared and seeded with the demo account)...')
   execFileSync('npx', ['tsx', 'scripts/e2e-prepare.ts'], {
     cwd: BACKEND,
     env: { ...process.env, NODE_ENV: 'test', DATABASE_URL: TEST_DB_URL },
@@ -101,7 +101,8 @@ try {
   console.log('Starting the backend...')
   start('npx', ['tsx', 'src/server.ts'], {
     cwd: BACKEND,
-    env: { ...process.env, NODE_ENV: 'test', DATABASE_URL: TEST_DB_URL, PORT: String(API_PORT), UPLOAD_DIR: uploadDir, CORS_ORIGIN: WEB },
+    // MAIL_DRIVER=none: the end-to-end run must never send real email through a provider configured in BACKEND/.env.
+    env: { ...process.env, NODE_ENV: 'test', MAIL_DRIVER: 'none', DATABASE_URL: TEST_DB_URL, PORT: String(API_PORT), UPLOAD_DIR: uploadDir, CORS_ORIGIN: WEB },
   })
   await waitFor(`${API}/api/v1/health`, 'backend')
 
@@ -161,24 +162,24 @@ try {
   check('login page does not advertise a demo account in a real-backend production build', (await page.locator('text=Demo account').count()) === 0)
 
   // ---- 4. login failures show the SERVER's wording (the mock words them differently) ----------
-  await login('meera.iyer@rewoven.demo', 'wrong-password-1')
+  await login('meera.iyer@clothrelay.test', 'wrong-password-1')
   await waitBody('incorrect email or password')
   check('wrong password shows the backend’s generic message', (await body()).includes('incorrect email or password'))
   check('still on the login page after a failed login', page.url().endsWith('/login'))
-  await login('nobody@rewoven.demo', 'wrong-password-1')
+  await login('nobody@clothrelay.test', 'wrong-password-1')
   await waitBody('incorrect email or password')
   check('unknown email gets the very same message (no account enumeration)', (await body()).includes('incorrect email or password'))
 
   // ---- 5. login, session cookie, restore ------------------------------------------------------
-  await login('meera.iyer@rewoven.demo', 'demo1234')
+  await login('meera.iyer@clothrelay.test', 'demo1234')
   await page.waitForURL('**/app', { timeout: 10000 })
   await waitMain('don-1004')
   const dash = await main()
   check('dashboard shows the four seeded donations from the database', ['don-1001', 'don-1002', 'don-1003', 'don-1004'].every((id) => dash.includes(id)))
   const cookies = await context.cookies(WEB)
-  const sid = cookies.find((c) => c.name === 'rw_sid')
+  const sid = cookies.find((c) => c.name === 'cr_sid')
   check('session is an HttpOnly cookie set by the server', sid?.httpOnly === true)
-  check('the cookie is not readable from page scripts', !(await page.evaluate(() => document.cookie)).includes('rw_sid'))
+  check('the cookie is not readable from page scripts', !(await page.evaluate(() => document.cookie)).includes('cr_sid'))
   check('nothing was written to browser storage (the mock would have written its database there)', (await storageKeys()).length === 0, JSON.stringify(await storageKeys()))
   check('the server created a session row', psql(`select count(*) from "Session"`) === '1')
   await page.reload({ waitUntil: 'networkidle' })
@@ -278,12 +279,12 @@ try {
   check('the message is stored in PostgreSQL', psql(`select count(*) from "ContactMessage" where reference='${reference}' and email='visitor@example.com'`) === '1')
 
   await page.goto(`${WEB}/forgot-password`, { waitUntil: 'networkidle' })
-  await page.fill('#reset-email', 'meera.iyer@rewoven.demo')
+  await page.fill('#reset-email', 'meera.iyer@clothrelay.test')
   await page.click('button[type=submit]')
-  await waitBody('check your inbox')
-  check('password recovery request is accepted', (await body()).includes('check your inbox'))
-  check('...and the page does not claim an email was sent when none can be', (await body()).includes('once an email service is configured'))
-  check('the backend created a single-use reset token (stored hashed)', psql(`select count(*) from "PasswordResetToken" t join "User" u on u.id=t."userId" where u.email='meera.iyer@rewoven.demo' and length(t."tokenHash")=64`) === '1')
+  await waitBody('request received')
+  check('password recovery request is accepted', (await body()).includes('request received'))
+  check('...and the page does not claim an email was sent when none can be', (await body()).includes('email is not set up on this server') && !(await body()).includes('check your inbox'))
+  check('the backend created a single-use reset token (stored hashed)', psql(`select count(*) from "PasswordResetToken" t join "User" u on u.id=t."userId" where u.email='meera.iyer@clothrelay.test' and length(t."tokenHash")=64`) === '1')
 
   // ---- 9b. THE OPERATIONAL LIFECYCLE: donor -> pickup staff (refused) -> admin -> pickup staff -> donor ----
   const logout = async () => {
@@ -354,7 +355,7 @@ try {
   await nobody.dispose()
 
   // 3. Pickup staff can see the queue and the donor's contact, but may not verify.
-  await login('staff@rewoven.demo', 'staff1234')
+  await login('staff@clothrelay.test', 'staff1234')
   await page.waitForURL('**/app', { timeout: 10000 })
   await page.waitForSelector(opsLink, { timeout: 8000 })
   check('pickup staff see the Operations menu item', (await page.locator(opsLink).count()) === 1)
@@ -373,7 +374,7 @@ try {
   check('filtering by stage is applied by the server (Submitted shows DON-1007 but not the delivered DON-1001)', submittedQueue.includes('don-1007') && !submittedQueue.includes('don-1001'))
   await page.click(`main a[href="/app/donations/${lifeId}"]`)
   await waitMain('status timeline')
-  const donorPhone = psql(`select phone from "User" where email='meera.iyer@rewoven.demo'`)
+  const donorPhone = psql(`select phone from "User" where email='meera.iyer@clothrelay.test'`)
   check('staff see the donor’s name and phone on the donation', (await main()).includes('meera iyer') && (await page.locator('main').innerText()).includes(donorPhone), donorPhone)
   const staffImg = page.locator(`img[alt^="Photo 1 attached to donation ${lifeId}"]`)
   await staffImg.waitFor({ timeout: 8000 })
@@ -388,7 +389,7 @@ try {
   await logout()
 
   // 4. The administrator verifies and assigns the pickup.
-  await login('admin@rewoven.demo', 'admin1234')
+  await login('admin@clothrelay.test', 'admin1234')
   await page.waitForURL('**/app', { timeout: 10000 })
   await page.waitForSelector(opsLink, { timeout: 8000 })
   await waitMain('operations overview')
@@ -455,7 +456,7 @@ try {
   check('RETURN: the donation is back at Verified', dbStatus() === 'VERIFIED')
   check('RETURN: the timeline shows the correction, with the cleaned reason', (await main()).includes('corrections') && (await main()).includes('reason: assigned the wrong slot'))
   check('RETURN: history is appended, never rewritten (one more event, the original ones intact)', Number(eventsOf()) === eventsBefore + 1 && psql(`select count(*) from "StatusEvent" e join "Donation" d on d.id=e."donationId" where d."publicNumber"=1007 and e."revertedFrom" is null`) === '3')
-  check('RETURN: the correction records who did it and from which stage', psql(`select u.email||'|'||e."revertedFrom" from "StatusEvent" e join "Donation" d on d.id=e."donationId" join "User" u on u.id=e."actorId" where d."publicNumber"=1007 and e."revertedFrom" is not null`) === 'admin@rewoven.demo|PICKUP_ASSIGNED')
+  check('RETURN: the correction records who did it and from which stage', psql(`select u.email||'|'||e."revertedFrom" from "StatusEvent" e join "Donation" d on d.id=e."donationId" join "User" u on u.id=e."actorId" where d."publicNumber"=1007 and e."revertedFrom" is not null`) === 'admin@clothrelay.test|PICKUP_ASSIGNED')
   check('RETURN: the stage the donation was returned past shows as pending again (no stale date)', await page.evaluate(() => { const li = [...document.querySelectorAll('main ol li')].find((x) => x.textContent.includes('Pickup Assigned')); return !!li && li.textContent.includes('Pending') }))
   await page.goto(`${WEB}/app`, { waitUntil: 'networkidle' })
   await waitMain('operations overview')
@@ -471,7 +472,7 @@ try {
   await logout()
 
   // 5. Pickup staff collect it and deliver it, naming the recipient organisation.
-  await login('staff@rewoven.demo', 'staff1234')
+  await login('staff@clothrelay.test', 'staff1234')
   await page.waitForURL('**/app', { timeout: 10000 })
   await openDetails(lifeId)
   check('pickup staff are now offered the next step', (await page.locator('button:has-text("Advance to next stage")').count()) === 1)
@@ -492,16 +493,16 @@ try {
   await logout()
 
   // 6. The donor sees the outcome.
-  await login('meera.iyer@rewoven.demo', 'demo1234')
+  await login('meera.iyer@clothrelay.test', 'demo1234')
   await page.waitForURL('**/app', { timeout: 10000 })
-  await waitMain('your rewoven journey')
+  await waitMain('your clothrelay journey')
   check('DASHBOARD donor: the personal overview, with Dashboard, Donate, My Donations, Profile (plus Logout)', JSON.stringify(await navLabels()) === JSON.stringify(['Dashboard', 'Donate', 'My Donations', 'Profile']) && (await page.locator('button:has-text("Logout")').count()) > 0, JSON.stringify(await navLabels()))
   check('donor sidebar still says "Donor workspace"', (await body()).includes('donor workspace'))
   await page.goto(`${WEB}/`, { waitUntil: 'networkidle' })
   check('a donor still sees the "Donate Clothes" button, leading to the donation flow', (await page.locator('main a[href="/app/donate"]:has-text("Donate Clothes")').count()) > 0)
   await page.goto(`${WEB}/app`, { waitUntil: 'networkidle' })
-  await waitMain('your rewoven journey')
-  const donorTotal = Number(psql(`select count(*) from "Donation" d join "User" u on u.id=d."userId" where u.email='meera.iyer@rewoven.demo'`))
+  await waitMain('your clothrelay journey')
+  const donorTotal = Number(psql(`select count(*) from "Donation" d join "User" u on u.id=d."userId" where u.email='meera.iyer@clothrelay.test'`))
   check('DASHBOARD donor: "Total donations" equals the donor’s own count in the database', (await statValue('Total donations', pad(donorTotal))) === pad(donorTotal))
   await openDetails(lifeId)
   const donorView = await main()
@@ -513,7 +514,88 @@ try {
   check('RETURN: a donor sees no "Return to previous stage" control', (await page.locator('button:has-text("Return to previous stage")').count()) === 0)
   const donorRevert = await page.request.post(`${apiBase}/api/v1/donations/${lifeId}/revert`, { data: { expectedStatus: 'Delivered' }, headers: { Origin: WEB } })
   check('RETURN: the server refuses a donor a hand-built reversal (403), and the donation stays delivered', donorRevert.status() === 403 && psql(`select status from "Donation" where "publicNumber"=1007`) === 'DELIVERED', `status ${donorRevert.status()}`)
-  check('RETURN: the donor’s timeline includes the earlier correction, with no mention of who made it', donorView.includes('returned to verified from pickup assigned') && !donorView.includes('admin@rewoven'))
+  check('RETURN: the donor’s timeline includes the earlier correction, with no mention of who made it', donorView.includes('returned to verified from pickup assigned') && !donorView.includes('admin@clothrelay'))
+
+  // ---- 9b. form and error-handling fixes (signed in as the donor) ------------------------------
+  // Quantity: the box can be emptied while typing (it used to snap back to 1), and an empty box is reported.
+  await page.goto(`${WEB}/app/donate`, { waitUntil: 'networkidle' })
+  await waitMain('clothing type')
+  await page.fill('#donate-quantity', '')
+  check('FIX quantity: the box can be emptied while typing', (await page.inputValue('#donate-quantity')) === '')
+  await page.click('button:has-text("Continue")')
+  await page.waitForTimeout(300)
+  check('FIX quantity: an empty box is reported instead of silently becoming 1', (await main()).includes('quantity must be at least 1'))
+  await page.fill('#donate-quantity', '25')
+  check('FIX quantity: a new number can be typed', (await page.inputValue('#donate-quantity')) === '25')
+  await page.click('button:has-text("Continue")')
+  await page.waitForTimeout(350)
+  // Photos: a file the browser cannot decode is refused when it is picked, not later at submit.
+  await page.setInputFiles('input[type=file]', { name: 'IMG_0001.heic', mimeType: 'image/heic', buffer: Buffer.from('not really an image') })
+  await page.waitForTimeout(600)
+  check('FIX photos: an unreadable image is refused when picked, with a clear message', (await main()).includes('could not be read here'))
+  check('...and is not added to the donation', (await page.locator('img[alt^="Photo 1 of the clothes"]').count()) === 0)
+
+  // A failed load is reported as an error with a retry, not as "donation not found".
+  await page.route('**/api/v1/donations/DON-1001', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'internal', message: 'Something went wrong.' }) }))
+  await page.goto(`${WEB}/app/donations/DON-1001`, { waitUntil: 'networkidle' })
+  await page.waitForTimeout(500)
+  const failedView = await main()
+  check('FIX load errors: a server failure on the donation page is shown as an error with a retry', failedView.includes('could not load this donation') && failedView.includes('try again'))
+  check('...and is not mistaken for "not found"', !failedView.includes('donation not found'))
+  await page.unroute('**/api/v1/donations/DON-1001')
+  await page.click('button:has-text("Try again")')
+  await waitMain('donation details')
+  check('...and "Try again" loads the donation once the server answers', (await main()).includes('don-1001'))
+
+  // Profile: an address can be cleared entirely, and the profile still saves (the backend gets null).
+  await page.goto(`${WEB}/app/profile`, { waitUntil: 'networkidle' })
+  await waitMain('default pickup address')
+  await page.click('button:has-text("Clear address")')
+  check('FIX profile: "Clear address" empties every address field, the state included',
+    (await page.inputValue('#profile-house')) === '' && (await page.inputValue('#profile-city')) === '' && (await page.inputValue('#profile-state')) === '')
+  await page.fill('#profile-phone', '+91 91234 56780')
+  await page.click('button:has-text("Save changes")')
+  await waitMain('profile saved')
+  check('FIX profile: a profile with the address cleared saves', (await main()).includes('profile saved'))
+  check('...and the address is really removed on the server', psql(`select coalesce("addressCity", 'NULL') from "User" where email='meera.iyer@clothrelay.test'`) === 'NULL')
+  await page.fill('#profile-name', 'Meera 2')
+  await page.click('button:has-text("Save changes")')
+  await page.waitForTimeout(400)
+  check('FIX profile: the letters-only name rule applies on the profile page too', (await main()).includes('letters only'))
+  await page.fill('#profile-name', 'Meera Iyer')
+
+  // Email change needs the current password (a stolen session alone must not be able to take the account over).
+  const pwInputs = page.locator('input[autocomplete="current-password"]')
+  check('SECURITY email change: no extra password field while the email is unchanged', (await pwInputs.count()) === 1)
+  await page.fill('#profile-email', 'meera.renamed@clothrelay.test')
+  check('SECURITY email change: a current-password field appears when the email is edited', (await pwInputs.count()) === 2)
+  await page.click('button:has-text("Save changes")')
+  await page.waitForTimeout(400)
+  check('SECURITY email change: saving without the password is refused', (await main()).includes('current password to change your email'))
+  await pwInputs.first().fill('Wrong12345')
+  await page.click('button:has-text("Save changes")')
+  await page.waitForTimeout(900)
+  check('SECURITY email change: a wrong password is refused by the server', (await main()).includes('current password is incorrect'))
+  check('...and the email is unchanged in the database', psql(`select count(*) from "User" where email='meera.iyer@clothrelay.test'`) === '1')
+  await pwInputs.first().fill('demo1234')
+  await page.click('button:has-text("Save changes")')
+  await waitMain('profile saved')
+  check('SECURITY email change: the correct password changes it', psql(`select count(*) from "User" where email='meera.renamed@clothrelay.test'`) === '1')
+  // Put it back (same rule applies), so the later steps can sign in with the original address.
+  await page.fill('#profile-email', 'meera.iyer@clothrelay.test')
+  await pwInputs.first().fill('demo1234')
+  await page.click('button:has-text("Save changes")')
+  await page.waitForTimeout(900)
+  check('...and changing it back works the same way', psql(`select count(*) from "User" where email='meera.iyer@clothrelay.test'`) === '1')
+  check('...after which the extra password field is gone again', (await pwInputs.count()) === 1)
+
+  // Logout: a failure is reported, and the person stays signed in instead of nothing happening.
+  await page.route('**/api/v1/auth/logout', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'internal', message: 'Something went wrong.' }) }))
+  await page.click('button:has-text("Logout")')
+  await page.waitForTimeout(600)
+  check('FIX logout: a failed logout is reported', (await page.locator('body').innerText()).toLowerCase().includes('could not log out'))
+  check('...and the person is still in the app', new URL(page.url()).pathname.startsWith('/app'))
+  await page.unroute('**/api/v1/auth/logout')
 
   // ---- 10. password change, logout, login with the new password -------------------------------
   const oldHash = psql(`select "passwordHash" from "User"`)
@@ -539,10 +621,10 @@ try {
   check('logout ends the server session', psql(`select count(*) from "Session"`) === '0')
   await page.goto(`${WEB}/app`, { waitUntil: 'networkidle' })
   check('after logout /app asks for login again', page.url().endsWith('/login'))
-  await login('meera.iyer@rewoven.demo', 'demo1234')
+  await login('meera.iyer@clothrelay.test', 'demo1234')
   await page.waitForTimeout(1200)
   check('the old password no longer works', page.url().endsWith('/login'))
-  await login('meera.iyer@rewoven.demo', 'Br4ndNewPass')
+  await login('meera.iyer@clothrelay.test', 'Br4ndNewPass')
   await page.waitForURL('**/app', { timeout: 10000 })
   check('the new password works', page.url().endsWith('/app'))
 
@@ -556,7 +638,7 @@ try {
   // ---- 12. backend unavailable: an honest error, never mock data ------------------------------
   children[0].kill('SIGTERM')
   await sleep(800)
-  await login('meera.iyer@rewoven.demo', 'Br4ndNewPass')
+  await login('meera.iyer@clothrelay.test', 'Br4ndNewPass')
   // A dev/preview proxy (like a Netlify rewrite) answers a dead backend with HTTP 500/502, which the
   // adapter reports as a server problem; a failure to reach the page's own origin is reported as a
   // network problem. Either is honest. What must never happen is a silent success on fake data.

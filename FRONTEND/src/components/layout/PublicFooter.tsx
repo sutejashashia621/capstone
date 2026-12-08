@@ -2,6 +2,7 @@ import { EnvelopeSimple, Phone } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/auth-context'
 import { canDonate } from '../../lib/navigation'
+import { isMockApi } from '../../services'
 import { Logo } from '../brand/Logo'
 import { WeaveRule } from '../brand/WovenMark'
 
@@ -43,8 +44,9 @@ export function PublicFooter() {
               can use it.
             </p>
             <p className="mt-4 rounded-xl border border-white/15 bg-white/5 px-3.5 py-3 text-xs leading-5 text-white/60">
-              This site is a student prototype. Sample records and figures are illustrative — no
-              real pickups, payments or emails are processed here.
+              {isMockApi
+                ? 'This site is a student prototype running as an in-browser demo. Sample records and figures are illustrative; no real pickups, payments or emails take place.'
+                : 'This site is a student prototype. Sample records and figures are illustrative, and no real pickups or payments take place. Account emails (verification and password reset) may be sent.'}
             </p>
           </div>
 
@@ -80,7 +82,7 @@ export function PublicFooter() {
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Phone className="size-4 text-white/40" weight="regular" aria-hidden="true" />
-              +91 80 4711 2086 (sample)
+              Phone number not yet available.
             </li>
           </ul>
         </div>

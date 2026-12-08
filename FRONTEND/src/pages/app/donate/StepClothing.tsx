@@ -1,4 +1,5 @@
 import { Check } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { ChipGroup } from '../../../components/ui/ChipGroup'
 import { TextareaField, TextField } from '../../../components/ui/Field'
 import { cn } from '../../../lib/format'
@@ -81,10 +82,13 @@ function GarmentPicker({
 
 export function StepClothing({ draft, errors, updateItem }: DonateStepProps) {
   const { item } = draft
+  // What is typed, kept as text so the box can be emptied while typing; the number in the draft follows it
+  // (empty means "not a number yet", which the step's validation reports).
+  const [quantityText, setQuantityText] = useState(Number.isFinite(item.quantity) ? String(item.quantity) : '')
 
   return (
     <div className="flex flex-col gap-7">
-      <StepIntro text="Tell us what you are giving. These tags decide which organisation the batch is routed to." />
+      <StepIntro text="Tell us what you are giving. These details help the team check and sort the batch." />
 
       <GarmentPicker
         value={item.type}
@@ -128,8 +132,12 @@ export function StepClothing({ draft, errors, updateItem }: DonateStepProps) {
           min={1}
           max={500}
           required
-          value={String(item.quantity)}
-          onChange={(event) => updateItem({ quantity: Math.max(1, Number(event.target.value) || 1) })}
+          value={quantityText}
+          onChange={(event) => {
+            const text = event.target.value.replace(/\D/g, '').slice(0, 4)
+            setQuantityText(text)
+            updateItem({ quantity: text === '' ? Number.NaN : Number(text) })
+          }}
           error={errors.quantity}
           hint="Number of pieces in this batch."
         />

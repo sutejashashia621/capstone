@@ -1,10 +1,10 @@
-import type { RewovenApi } from './api'
+import type { ClothRelayApi } from './api'
 import { readApiConfig } from './config'
 import { createHttpApi } from './httpApi'
 import { mockApi } from './mockApi'
 
 export { ApiError, type ApiErrorCode } from './api'
-export type { RewovenApi } from './api'
+export type { ClothRelayApi } from './api'
 export { DEMO_CREDENTIALS } from './seed'
 export { onSessionExpired } from './sessionEvents'
 
@@ -27,4 +27,4 @@ if (isMockApi) {
   else console.info(note)
 }
 
-export const api: RewovenApi = isMockApi ? mockApi : createHttpApi({ baseUrl: config.baseUrl })
+export const api: ClothRelayApi = isMockApi ? mockApi : createHttpApi({ baseUrl: config.baseUrl })

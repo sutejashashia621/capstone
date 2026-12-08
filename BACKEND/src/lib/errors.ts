@@ -38,8 +38,8 @@ export const errors = {
   unauthenticated: () => new AppError(401, 'unauthenticated', 'Please sign in to continue.'),
   forbidden: () => new AppError(403, 'forbidden', 'You do not have permission to do that.'),
   invalidTransition: (message: string) => new AppError(409, 'invalid_transition', message),
-  /** One message for unknown, expired and already-used reset links, so none can be told apart. */
-  invalidToken: () => new AppError(400, 'invalid_token', 'This reset link is invalid or has expired. Please request a new one.'),
+  /** One message for unknown, expired and already-used links (password reset AND email verification), so none can be told apart. */
+  invalidToken: () => new AppError(400, 'invalid_token', 'This link is invalid or has expired. Please request a new one.'),
   emailNotVerified: () =>
     new AppError(403, 'email_not_verified', 'Please verify your email address first. Check your inbox, or request a new link.'),
   /** The provider refused or could not be reached. Never reported as sent. */

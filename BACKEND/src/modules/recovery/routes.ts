@@ -3,7 +3,15 @@ import type { buildLimiters } from '../../middleware/rateLimit.js'
 import { forgotPasswordSchema, resetPasswordSchema } from './schemas.js'
 import type { RecoveryService } from './service.js'
 
-export function recoveryRouter(deps: { service: RecoveryService; limiters: ReturnType<typeof buildLimiters> }): Router {
+/** How reset links leave this server. A server setting, identical for every address, so it reveals nothing about accounts. */
+export type MailDelivery = 'email' | 'console' | 'none'
+
+export function recoveryRouter(deps: {
+  service: RecoveryService
+  limiters: ReturnType<typeof buildLimiters>
+  /** Lets the page say truthfully whether an email will arrive. */
+  delivery: MailDelivery
+}): Router {
   const router = Router()
   const { service, limiters } = deps
 
@@ -12,7 +20,7 @@ export function recoveryRouter(deps: { service: RecoveryService; limiters: Retur
   router.post('/forgot', limiters.forgotPerIp, limiters.forgotPerEmail, async (req, res) => {
     const { email } = forgotPasswordSchema.parse(req.body)
     await service.requestReset(email)
-    res.status(202).json({ accepted: true })
+    res.status(202).json({ accepted: true, delivery: deps.delivery })
   })
 
   // Deliberately signs nobody in: after a reset the user logs in with the new password.

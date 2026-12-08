@@ -16,6 +16,8 @@ export function ForgotPasswordPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
+  // How this server delivers reset links (unknown if an older server does not say).
+  const [delivery, setDelivery] = useState<'email' | 'console' | 'none' | undefined>()
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -28,7 +30,8 @@ export function ForgotPasswordPage() {
 
     setSubmitting(true)
     try {
-      await api.requestPasswordReset(email)
+      const result = await api.requestPasswordReset(email)
+      setDelivery(result.delivery)
       setSent(true)
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : 'Could not process the request.')
@@ -44,18 +47,32 @@ export function ForgotPasswordPage() {
           <EnvelopeSimple className="size-6" weight="regular" aria-hidden="true" />
         </span>
         <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight text-zinc-900">
-          Check your inbox.
+          {delivery === 'email' ? 'Check your inbox.' : 'Request received.'}
         </h1>
         <p className="mt-3 text-sm leading-6 text-zinc-600">
-          If an account exists for <span className="font-medium text-zinc-900">{email}</span>, a
-          reset link would be sent to it within a few minutes.
+          {delivery === 'email' ? (
+            <>
+              If an account exists for <span className="font-medium text-zinc-900">{email}</span>, we have emailed it a
+              reset link. The link works once and expires after a short time. It can take a few minutes to arrive, so
+              check your spam folder too.
+            </>
+          ) : (
+            <>
+              If an account exists for <span className="font-medium text-zinc-900">{email}</span>, a reset link has been
+              created for it.
+            </>
+          )}
         </p>
 
-        <Alert tone="info" title="Prototype note" className="mt-6">
-          {isMockApi
-            ? 'This frontend does not send real emails. The reset flow is simulated so the interface can be demonstrated end to end.'
-            : 'Reset links are delivered by email once an email service is configured for this deployment. Until then no email is sent.'}
-        </Alert>
+        {delivery !== 'email' ? (
+          <Alert tone="info" title={delivery === 'console' ? 'Development setup' : 'No email will arrive'} className="mt-6">
+            {isMockApi
+              ? 'This demo does not send emails, so the reset link cannot be delivered.'
+              : delivery === 'console'
+                ? 'This server prints reset links in its console instead of emailing them.'
+                : 'Email is not set up on this server, so the reset link cannot be delivered. Contact the site administrator for help.'}
+          </Alert>
+        ) : null}
 
         <div className="mt-7 flex flex-col gap-3">
           <Link to="/login" className="w-full">

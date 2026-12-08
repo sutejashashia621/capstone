@@ -1,6 +1,6 @@
 import type { Donation, DonationStats, DonationStatus, Role } from '../types'
 import { TIME_SLOTS } from './options'
-import type { RewovenApi } from '../services/api'
+import type { ClothRelayApi } from '../services/api'
 
 /**
  * What each role's dashboard shows, built ONLY from data the API already returns: the donor's own
@@ -61,7 +61,7 @@ export interface AdminDashboardData {
 
 export type DashboardData = DonorDashboardData | StaffDashboardData | AdminDashboardData
 
-export type DashboardApi = Pick<RewovenApi, 'getDonations' | 'listStaffDonations'>
+export type DashboardApi = Pick<ClothRelayApi, 'getDonations' | 'listStaffDonations'>
 
 /** The donor overview (unchanged logic, moved here so it can be tested). */
 export function computeDonorStats(donations: Donation[]): DonationStats {

@@ -6,7 +6,7 @@ const RECIPIENTS: { icon: GarmentIconName; title: string; text: string; points: 
   {
     icon: 'Box',
     title: 'NGOs',
-    text: 'Registered organisations that run relief drives, community wardrobes and relief workshops. They tell us the sizes and categories they can put to use, so donated batches are matched instead of dumped.',
+    text: 'Registered organisations that run relief drives, community wardrobes and relief workshops. They tell us the sizes and categories they can put to use, so that donated batches can be matched instead of dumped (planned).',
     points: ['Size and category wish-lists', 'Batch-level delivery notes'],
     dark: true,
   },
@@ -40,15 +40,15 @@ export function RecipientsSection() {
         <Reveal>
           <SectionLabel
             title="Where donations go"
-            note="Matched, never dumped."
+            note="Planned recipients"
           />
         </Reveal>
 
         <Reveal>
           <div className="mt-8 max-w-2xl">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
-              Sorted clothes, matched to the organisations that{' '}
-              <span className="italic text-brand-800">asked for them</span>.
+              Sorted clothes, for the organisations that{' '}
+              <span className="italic text-brand-800">need them</span>.
             </h2>
             <p className="mt-4 text-base leading-7 text-zinc-600">
               ClothRelay plans to work with a spread of recipient organisations. This is the structure

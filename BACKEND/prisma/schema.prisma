@@ -1,4 +1,4 @@
-// Rewoven backend schema. Enum values are stored as UPPER_SNAKE keys; the API
+// ClothRelay backend schema. Enum values are stored as UPPER_SNAKE keys; the API
 // layer maps them to the exact labels the frontend uses (e.g. "Pickup Assigned").
 
 generator client {

@@ -17,12 +17,12 @@ import type {
   StaffDonationList,
   User,
 } from '../types'
-import { ApiError, type ApiErrorCode, type RewovenApi } from './api'
+import { ApiError, type ApiErrorCode, type ClothRelayApi } from './api'
 import { apiUrl, resolveAssetUrl } from './config'
 import { emitSessionExpired } from './sessionEvents'
 
 /**
- * The real implementation of `RewovenApi`: talks to the Express backend under /api/v1.
+ * The real implementation of `ClothRelayApi`: talks to the Express backend under /api/v1.
  *
  * Rules this file follows:
  *  - It never falls back to mock data. A failed request is an error the UI must show.
@@ -140,7 +140,7 @@ function dataUrlToBlob(dataUrl: string): { blob: Blob; extension: string } {
   return { blob: new Blob([bytes as BlobPart], { type: mime }), extension: EXTENSIONS[mime] ?? 'bin' }
 }
 
-export function createHttpApi(options: HttpApiOptions): RewovenApi {
+export function createHttpApi(options: HttpApiOptions): ClothRelayApi {
   const { baseUrl } = options
   const timeoutMs = options.timeoutMs ?? 30_000
   const uploadTimeoutMs = options.uploadTimeoutMs ?? 120_000
@@ -264,7 +264,7 @@ export function createHttpApi(options: HttpApiOptions): RewovenApi {
     photoIds,
   })
 
-  const api: RewovenApi = {
+  const api: ClothRelayApi = {
     async signup(input: SignupInput) {
       const data = await open<{ user: User }>('POST', '/auth/signup', {
         json: { fullName: input.fullName, email: input.email, phone: input.phone, password: input.password },
@@ -304,6 +304,8 @@ export function createHttpApi(options: HttpApiOptions): RewovenApi {
           defaultAddress: address
             ? { house: address.house, area: address.area, city: address.city, state: address.state, pincode: address.pincode }
             : null,
+          // Only sent when given (the server requires it for an email change and ignores it otherwise).
+          ...(input.currentPassword ? { currentPassword: input.currentPassword } : {}),
         },
       })
       return data!.user
@@ -316,8 +318,9 @@ export function createHttpApi(options: HttpApiOptions): RewovenApi {
     },
 
     async requestPasswordReset(email: string) {
-      await open<{ accepted: boolean }>('POST', '/auth/password/forgot', { json: { email } })
-      return { accepted: true }
+      const data = await open<{ accepted: boolean; delivery?: unknown }>('POST', '/auth/password/forgot', { json: { email } })
+      const delivery = data?.delivery === 'email' || data?.delivery === 'console' || data?.delivery === 'none' ? data.delivery : undefined
+      return { accepted: true, ...(delivery ? { delivery } : {}) }
     },
 
     async resetPassword(token: string, newPassword: string) {

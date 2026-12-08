@@ -10,7 +10,7 @@ import {
   labelEnum,
 } from '../../constants/labels.js'
 import { ISO_DATE, isRealDate, todayInIST } from '../../lib/dates.js'
-import { singleLine } from '../../lib/text.js'
+import { multiLine, singleLine } from '../../lib/text.js'
 import { addressSchema } from '../auth/schemas.js'
 
 // Limits mirror the donate form (quantity 1-500, description 600). The rest are
@@ -31,7 +31,8 @@ const itemSchema = z
       .int('Quantity must be a whole number.')
       .min(1, 'Quantity must be at least 1.')
       .max(500, 'For batches above 500 pieces, split the donation.'),
-    description: z.string().trim().max(600, 'Keep the description under 600 characters.').default(''),
+    // Cleaned before the limit applies: control characters (a NUL would fail in PostgreSQL) and bidi overrides go.
+    description: z.string().transform(multiLine).pipe(z.string().max(600, 'Keep the description under 600 characters.')).default(''),
   })
   .strict()
 
@@ -40,7 +41,7 @@ export function buildCreateDonationSchema(now: () => Date) {
   const pickupSchema = z
     .object({
       address: addressSchema,
-      instructions: z.string().trim().max(1000, 'Keep instructions under 1000 characters.').default(''),
+      instructions: z.string().transform(multiLine).pipe(z.string().max(1000, 'Keep instructions under 1000 characters.')).default(''),
       preferredDate: z
         .string({ message: 'Choose a preferred pickup date.' })
         .refine((value) => ISO_DATE.test(value) && isRealDate(value), 'Enter a valid date (YYYY-MM-DD).')
@@ -56,7 +57,7 @@ export function buildCreateDonationSchema(now: () => Date) {
         .min(1, 'Add at least one clothing item.')
         .max(MAX_ITEMS_PER_DONATION, `A donation can have at most ${MAX_ITEMS_PER_DONATION} item groups.`),
       pickup: pickupSchema,
-      notes: z.string().trim().max(1000, 'Keep notes under 1000 characters.').default(''),
+      notes: z.string().transform(multiLine).pipe(z.string().max(1000, 'Keep notes under 1000 characters.')).default(''),
       /** Ids returned by POST /photos. They must be the caller's own and not yet attached. */
       photoIds: z
         .array(z.string().uuid('Invalid photo.'))
@@ -74,7 +75,7 @@ export function buildCreateDonationSchema(now: () => Date) {
 export const statusChangeSchema = z
   .object({
     status: labelEnum(STATUS_LABELS, 'Choose a valid status.'),
-    note: z.string().trim().max(500, 'Keep the note under 500 characters.').optional(),
+    note: z.string().transform(multiLine).pipe(z.string().max(500, 'Keep the note under 500 characters.')).optional(),
     recipientOrganisation: z
       .string({ message: 'Enter the recipient organisation.' })
       .transform(singleLine)

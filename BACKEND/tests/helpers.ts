@@ -5,7 +5,7 @@ import { createApp } from '../src/app.js'
 import { createLocalDiskStorage } from '../src/modules/photos/localDiskStorage.js'
 import { defaultPhotoLimits, type PhotoLimits } from '../src/modules/photos/limits.js'
 import type { PhotoStorage } from '../src/modules/photos/storage.js'
-import type { EmailVerificationMail, Mailer, PasswordResetMail } from '../src/modules/recovery/mailer.js'
+import type { EmailChangedNotice, EmailVerificationMail, Mailer, PasswordResetMail } from '../src/modules/recovery/mailer.js'
 import { readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { prisma } from '../src/lib/prisma.js'
@@ -20,9 +20,11 @@ export const storage: PhotoStorage = createLocalDiskStorage(PHOTO_DIR)
 export const mailbox = {
   sent: [] as PasswordResetMail[],
   verifications: [] as EmailVerificationMail[],
+  notices: [] as EmailChangedNotice[],
   clear() {
     this.sent.length = 0
     this.verifications.length = 0
+    this.notices.length = 0
   },
 }
 export const memoryMailer: Mailer = {
@@ -32,6 +34,9 @@ export const memoryMailer: Mailer = {
   async sendEmailVerification(mail) {
     mailbox.verifications.push(mail)
   },
+  async sendEmailChangedNotice(mail) {
+    mailbox.notices.push(mail)
+  },
 }
 /** The secret token inside a captured reset link. */
 export const tokenOf = (mail: PasswordResetMail): string => new URL(mail.resetUrl).searchParams.get('token')!
@@ -40,7 +45,7 @@ export const tokenOf = (mail: PasswordResetMail): string => new URL(mail.resetUr
 export const storedFiles = (): string[] => readdirSync(PHOTO_DIR)
 
 export const ORIGIN = env.CORS_ORIGIN[0]!
-export const COOKIE_NAME = 'rw_sid'
+export const COOKIE_NAME = 'cr_sid'
 
 /** Generous limits so ordinary tests never trip them; the rate-limit tests pass tight ones. */
 export const relaxedLimits: RateLimits = {
@@ -57,6 +62,7 @@ export const relaxedLimits: RateLimits = {
   resetPerIp: { windowMs: 60_000, max: 1000 },
   verifyPerIp: { windowMs: 60_000, max: 1000 },
   verifyResendPerUser: { windowMs: 60_000, max: 1000 },
+  emailChangeFailures: { windowMs: 60_000, max: 1000 },
 }
 
 export function buildApp(options: {
@@ -65,6 +71,7 @@ export function buildApp(options: {
   photoStorage?: PhotoStorage
   photoLimits?: PhotoLimits
   mailer?: Mailer
+  mailDelivery?: 'email' | 'console' | 'none'
   newContactReference?: () => string
   extraRoutes?: (api: Router, guards: { requireAuth: RequestHandler }) => void
 } = {}): Express {
@@ -77,6 +84,7 @@ export function buildApp(options: {
     photoStorage: options.photoStorage ?? storage,
     photoLimits: options.photoLimits ?? defaultPhotoLimits,
     mailer: options.mailer ?? memoryMailer,
+    ...(options.mailDelivery ? { mailDelivery: options.mailDelivery } : {}),
     ...(options.newContactReference ? { newContactReference: options.newContactReference } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.extraRoutes ? { extraRoutes: options.extraRoutes } : {}),

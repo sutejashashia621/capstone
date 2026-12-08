@@ -180,6 +180,8 @@ export interface ProfileInput {
   email: string
   phone: string
   defaultAddress: Address | null
+  /** Required by the server only when the email address changes. */
+  currentPassword?: string
 }
 
 export interface ChangePasswordInput {

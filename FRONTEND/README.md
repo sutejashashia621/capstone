@@ -9,14 +9,15 @@ backend instead (see "Using the real backend" below).
 
 ```bash
 npm install
-npm run dev        # local dev server
+npm run dev        # local dev server (mock API)
+npm run dev:http   # local dev server against the real backend (VITE_API_MODE=http)
 npm run build      # typecheck (tsc -b) + production build to dist/
 npm run preview    # serve the production build
 npm run lint       # oxlint
 npm run typecheck  # tsc -b
 npm run smoke      # build, then run the end-to-end smoke test in headless Chromium (mock API)
-npm test           # unit tests for the HTTP API adapter (vitest)
-npm run e2e:http   # end-to-end test against the REAL backend + rewoven_test (see below)
+npm test           # unit tests: API config, HTTP adapter, mock API, navigation, validation (vitest)
+npm run e2e:http   # browser workflow test against the REAL backend and the clothrelay_test database
 ```
 
 `npm run smoke` needs Playwright's Chromium build cached at
@@ -25,7 +26,7 @@ npm run e2e:http   # end-to-end test against the REAL backend + rewoven_test (se
 ## Demo account
 
 ```
-meera.iyer@rewoven.demo / demo1234
+meera.iyer@clothrelay.test / demo1234
 ```
 
 Seeded with four donations (`DON-1001` … `DON-1004`) covering every status. The login screen has a
@@ -35,8 +36,8 @@ Operations demo accounts (the same in mock mode and in the backend's development
 
 | Role | E-mail | Password |
 |---|---|---|
-| Administrator | `admin@rewoven.demo` | `admin1234` |
-| Pickup staff | `staff@rewoven.demo` | `staff1234` |
+| Administrator | `admin@clothrelay.test` | `admin1234` |
+| Pickup staff | `staff@clothrelay.test` | `staff1234` |
 
 Staff and admins get an **Operations** menu item: every donor's donations, oldest first, filterable by stage.
 Each opens the donation details page, which shows the donor's name and phone and offers only the next step the
@@ -45,23 +46,31 @@ Marking a donation delivered asks for the recipient organisation, which appears 
 
 ## Routes
 
-| Area | Paths |
-| --- | --- |
-| Marketing | `/`, `/how-it-works`, `/about`, `/contact` |
-| Auth | `/login`, `/signup`, `/forgot-password` |
-| App (auth required) | `/app`, `/app/donate`, `/app/donate/confirmation/:id`, `/app/donations`, `/app/donations/:id`, `/app/profile` |
+| Area | Paths | Who |
+| --- | --- | --- |
+| Marketing | `/`, `/how-it-works`, `/about`, `/contact` | everyone |
+| Auth | `/login`, `/signup`, `/forgot-password`, `/reset-password?token=…`, `/verify-email?token=…` | everyone |
+| Dashboard and profile | `/app`, `/app/profile` | any signed-in user (the dashboard differs by role) |
+| Donating | `/app/donate`, `/app/donate/confirmation/:id`, `/app/donations` | donors only |
+| Donation details | `/app/donations/:id` | the donor who owns it, pickup staff, administrators, the owner |
+| Operations | `/app/operations` | pickup staff, administrators, the owner |
+| Messages (Contact Us inbox) | `/app/messages` | administrators and the owner |
+| Roles | `/app/roles` | the owner only |
 
-Unknown paths render a 404 page.
+Unknown paths render a 404 page. A signed-in user who opens a page their role cannot use is sent to their own
+dashboard. These guards only decide what is shown; the backend checks the role on every request.
 
-## How the mock backend works
+## How the mock API works
 
-- `src/services/index.ts` is the single seam: `export const api: RewovenApi = mockApi`.
-  Swapping in a real backend means implementing `RewovenApi` (`src/services/api.ts`) against HTTP
-  and changing that one export.
+- `src/services/index.ts` is the single seam: it exports `api`, chosen once from `VITE_API_MODE`
+  (`mockApi` when the variable is unset or `mock`, `createHttpApi(...)` when it is `http`).
 - `src/services/mockApi.ts` keeps users, donations, sessions and counters in `localStorage`
   (session in `sessionStorage` when "remember me" is off) and simulates latency.
-- `src/services/seed.ts` seeds the demo account on first load.
+- `src/services/seed.ts` seeds the demo donor, administrator and pickup-staff accounts on first load.
 - Photos are resized to data URLs in the browser (`src/lib/image.ts`) and never uploaded.
+- Mock mode sends no email, so forgot-password, reset-password and email verification show a message saying
+  they need the real backend. It has no owner account (role management needs the backend) and does not store
+  Contact Us messages, so the administrator's Messages page is empty.
 
 ## Structure
 
@@ -106,7 +115,7 @@ build command `npm run build`.
 
 ## Using the real backend
 
-The UI only ever talks to `RewovenApi` (`src/services/api.ts`). Two implementations exist:
+The UI only ever talks to `ClothRelayApi` (`src/services/api.ts`). Two implementations exist:
 `mockApi.ts` (browser storage, the default) and `httpApi.ts` (the Express backend under `/api/v1`).
 `src/services/index.ts` picks one **once, from `VITE_API_MODE`**; the two are never mixed, and a failed
 real request is shown as an error, never answered with mock data. See `.env.example`.
@@ -124,7 +133,7 @@ VITE_API_MODE=http npm run dev                       # http://localhost:5173
 
 Vite forwards `/api` to the backend (`VITE_DEV_API_TARGET`, default `http://localhost:4000`), so the browser
 sees a single origin. The backend's default `CORS_ORIGIN=http://localhost:5173` already matches. In
-real-backend mode the demo login is available at `meera.iyer@rewoven.demo` / `demo1234` (development only).
+real-backend mode the demo login is available at `meera.iyer@clothrelay.test` / `demo1234` (development only).
 
 ### Netlify (static frontend) + separately hosted backend
 
@@ -150,11 +159,9 @@ works when the browser talks to the host that sets it: that is why the rewrite (
 cookies *within the same site*, but private photos will not render: the backend sends
 `Cross-Origin-Resource-Policy: same-origin` on purpose. Do not loosen that without a security decision.
 
-### Known gaps
+### Email links
 
-- There is no **reset-password page** yet. The backend endpoints exist (`POST /api/v1/auth/password/forgot` and
-  `/reset`), and its reset link points at `/reset-password?token=...`, but the frontend has no such route (it
-  would show the 404 page). Also, no email provider is configured, so outside local development reset links are
-  not delivered.
-- Marketing copy elsewhere still calls the site a "student prototype" (footer, About, How it works). Statements
-  about *where data is stored* are accurate in both modes.
+Reset and verification links open `/reset-password?token=…` and `/verify-email?token=…`. Whether an email is
+actually sent depends on the backend's `MAIL_DRIVER` (see `../BACKEND/README.md`): `console` prints the link in
+the backend terminal during development, `resend` emails it, and `none` sends nothing. After a forgot-password
+request the page tells the user which of these applies, so it never claims an email was sent when none was.

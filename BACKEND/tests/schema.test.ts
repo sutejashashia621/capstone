@@ -5,10 +5,10 @@ afterAll(async () => {
   await prisma.$disconnect()
 })
 
-describe('database schema (migrations applied to rewoven_test)', () => {
+describe('database schema (migrations applied to clothrelay_test)', () => {
   it('connects to the dedicated test database', async () => {
     const rows = await prisma.$queryRaw<{ current_database: string }[]>`SELECT current_database()`
-    expect(rows[0]?.current_database).toBe('rewoven_test')
+    expect(rows[0]?.current_database).toBe('clothrelay_test')
   })
 
   it('has every expected table', async () => {

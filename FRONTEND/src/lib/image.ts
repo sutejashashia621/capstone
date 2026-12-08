@@ -1,10 +1,13 @@
 /**
- * Local-only image handling. Files never leave the browser in this prototype:
- * they are resized and compressed into data URLs so localStorage stays small.
+ * Prepares a picked photo: it is decoded, resized and re-compressed in the browser into a data URL. In demo
+ * mode the data URL is kept in browser storage; with the real backend it is uploaded on submit. A file the
+ * browser cannot decode (for example HEIC in some browsers) is refused here, when it is picked, instead of
+ * failing later at submit.
  */
 
 const MAX_DIMENSION = 1280
 const QUALITY = 0.72
+const UNSUPPORTED = 'This photo could not be read here. Use a JPEG, PNG or WebP photo.'
 
 export function isImageFile(file: File): boolean {
   return file.type.startsWith('image/')
@@ -41,12 +44,12 @@ export async function fileToDataUrl(file: File): Promise<string> {
     canvas.width = width
     canvas.height = height
     const ctx = canvas.getContext('2d')
-    if (!ctx) return raw
+    if (!ctx) throw new Error(UNSUPPORTED)
     ctx.drawImage(img, 0, 0, width, height)
 
     const hasAlpha = file.type === 'image/png' || file.type === 'image/webp'
     return canvas.toDataURL(hasAlpha ? 'image/png' : 'image/jpeg', QUALITY)
   } catch {
-    return raw
+    throw new Error(UNSUPPORTED)
   }
 }

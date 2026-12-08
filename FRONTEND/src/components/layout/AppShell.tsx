@@ -30,10 +30,16 @@ function navItemClass(isActive: boolean): string {
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const handleLogout = async () => {
-    await logout()
-    navigate('/login')
+    setLogoutError(null)
+    try {
+      await logout()
+      navigate('/login')
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : 'Could not log out. Try again.')
+    }
   }
 
   return (
@@ -74,6 +80,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         <SignOut className="size-5 shrink-0 text-zinc-400" weight="regular" aria-hidden="true" />
         Logout
       </button>
+      {logoutError ? (
+        <p role="alert" className="px-3 text-xs leading-5 text-red-600">
+          Could not log out: {logoutError}
+        </p>
+      ) : null}
     </>
   )
 }

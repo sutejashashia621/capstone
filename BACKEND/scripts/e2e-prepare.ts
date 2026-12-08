@@ -4,7 +4,7 @@
  * seeds the demo account with its four sample donations.
  *
  * Refuses to run unless NODE_ENV=test and the database name ends in "_test", so it cannot touch
- * rewoven_dev. Run: NODE_ENV=test DATABASE_URL=<test url> npx tsx scripts/e2e-prepare.ts
+ * clothrelay_dev. Run: NODE_ENV=test DATABASE_URL=<test url> npx tsx scripts/e2e-prepare.ts
  */
 import { env } from '../src/config/env.js'
 import { prisma } from '../src/lib/prisma.js'

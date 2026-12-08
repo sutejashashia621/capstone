@@ -31,9 +31,9 @@ beforeEach(() => {
 })
 
 const ACCOUNTS = {
-  donor: { email: 'meera.iyer@rewoven.demo', password: 'demo1234', remember: true },
-  admin: { email: 'admin@rewoven.demo', password: 'admin1234', remember: true },
-  pickup_staff: { email: 'staff@rewoven.demo', password: 'staff1234', remember: true },
+  donor: { email: 'meera.iyer@clothrelay.test', password: 'demo1234', remember: true },
+  admin: { email: 'admin@clothrelay.test', password: 'admin1234', remember: true },
+  pickup_staff: { email: 'staff@clothrelay.test', password: 'staff1234', remember: true },
 } as const
 const signIn = async (role: keyof typeof ACCOUNTS) => { await mockApi.login(ACCOUNTS[role]) }
 const ids = (donations: Donation[]) => donations.map((d) => d.id)

@@ -18,7 +18,7 @@ import { photosRouter } from './modules/photos/routes.js'
 import type { PhotoStorage } from './modules/photos/storage.js'
 import { contactRouter } from './modules/contact/routes.js'
 import type { Mailer } from './modules/recovery/mailer.js'
-import { recoveryRouter } from './modules/recovery/routes.js'
+import { recoveryRouter, type MailDelivery } from './modules/recovery/routes.js'
 import { createRecoveryService } from './modules/recovery/service.js'
 import { ownerRouter } from './modules/owner/routes.js'
 import { staffRouter } from './modules/staff/routes.js'
@@ -36,6 +36,8 @@ export interface AppDeps {
   photoLimits?: PhotoLimits
   /** Delivers password-reset instructions. Built by the server from the environment; injected in tests. */
   mailer: Mailer
+  /** How the mailer delivers links, reported to the forgot-password page. Defaults to MAIL_DRIVER. */
+  mailDelivery?: MailDelivery
   /** Test hook: forces contact reference values (to exercise collision handling). */
   newContactReference?: () => string
   /** Clock used for IST date checks; injectable for tests. */
@@ -51,6 +53,7 @@ export function createApp({
   photoStorage,
   photoLimits = defaultPhotoLimits,
   mailer,
+  mailDelivery = env.MAIL_DRIVER === 'resend' ? 'email' : env.MAIL_DRIVER,
   newContactReference,
   now = () => new Date(),
   extraRoutes,
@@ -87,11 +90,11 @@ export function createApp({
     now,
   })
   const verification = createVerificationService({ prisma, mailer, verifyPageUrl: env.EMAIL_VERIFICATION_URL, now })
-  api.use('/auth/password', recoveryRouter({ service: recovery, limiters }))
+  api.use('/auth/password', recoveryRouter({ service: recovery, limiters, delivery: mailDelivery }))
   api.use('/auth/email', verificationRouter({ service: verification, limiters, requireAuth: authGuard }))
   api.use('/contact', contactRouter({ prisma, limiters, now, ...(newContactReference ? { newReference: newContactReference } : {}) }))
   api.use('/auth', authRouter({ prisma, cookie, limiters, requireAuth: authGuard, verification }))
-  api.use('/users', usersRouter({ prisma, requireAuth: authGuard, verification }))
+  api.use('/users', usersRouter({ prisma, requireAuth: authGuard, verification, mailer, limiters, now }))
   api.use('/photos', photosRouter({ prisma, storage: photoStorage, limits: photoLimits, requireAuth: authGuard, limiters, now }))
   api.use('/owner', ownerRouter({ prisma, requireAuth: authGuard, limiters }))
   api.use('/admin', adminRouter({ prisma, requireAuth: authGuard }))

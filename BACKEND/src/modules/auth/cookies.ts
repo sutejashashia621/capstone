@@ -7,7 +7,7 @@ export interface CookieConfig {
 }
 
 export function cookieConfig(isProduction: boolean): CookieConfig {
-  return { name: isProduction ? '__Host-rw_sid' : 'rw_sid', secure: isProduction }
+  return { name: isProduction ? '__Host-cr_sid' : 'cr_sid', secure: isProduction }
 }
 
 function baseOptions(config: CookieConfig): CookieOptions {

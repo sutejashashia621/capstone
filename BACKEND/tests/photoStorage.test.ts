@@ -6,7 +6,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { assertPrivateRoot, createLocalDiskStorage } from '../src/modules/photos/localDiskStorage.js'
 import { StorageKeyError } from '../src/modules/photos/storage.js'
 
-const base = mkdtempSync(path.join(tmpdir(), 'rewoven-storage-unit-'))
+const base = mkdtempSync(path.join(tmpdir(), 'clothrelay-storage-unit-'))
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 
 let root: string
@@ -140,12 +140,12 @@ describe('local disk storage', () => {
 })
 
 describe('private storage root', () => {
-  const project = '/work/rewoven/BACKEND'
+  const project = '/work/clothrelay/BACKEND'
 
   it.each([
     ['filesystem root', '/'],
     ['the project directory itself', project],
-    ['a parent of the project', '/work/rewoven'],
+    ['a parent of the project', '/work/clothrelay'],
     ['src', `${project}/src`],
     ['inside dist', `${project}/dist/uploads`],
     ['public', `${project}/public`],
@@ -155,7 +155,7 @@ describe('private storage root', () => {
     expect(() => assertPrivateRoot(candidate, project)).toThrow()
   })
 
-  it.each([`${project}/uploads`, '/var/lib/rewoven/photos', path.join(tmpdir(), 'photos')])('accepts %s', (candidate) => {
+  it.each([`${project}/uploads`, '/var/lib/clothrelay/photos', path.join(tmpdir(), 'photos')])('accepts %s', (candidate) => {
     expect(() => assertPrivateRoot(candidate, project)).not.toThrow()
   })
 

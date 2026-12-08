@@ -1,8 +1,9 @@
-import { ArrowRight, CheckCircle, House, Spinner } from '@phosphor-icons/react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, CheckCircle, House } from '@phosphor-icons/react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { StatusBadge } from '../../components/donation/StatusDisplay'
 import { buttonClass } from '../../components/ui/buttonClass'
+import { Alert } from '../../components/ui/Alert'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { formatAddress, formatDateOnly, pluralise } from '../../lib/format'
@@ -15,6 +16,14 @@ export function DonationConfirmationPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const [donation, setDonation] = useState<Donation | null | undefined>(undefined)
+  // Set when the donation could not be LOADED (network, server), as opposed to not existing.
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => {
+    setLoadError(null)
+    setDonation(undefined)
+    setAttempt((n) => n + 1)
+  }, [])
 
   usePageTitle('Donation submitted · ClothRelay')
 
@@ -25,13 +34,15 @@ export function DonationConfirmationPage() {
       .then((result) => {
         if (!cancelled) setDonation(result)
       })
-      .catch(() => {
-        if (!cancelled) setDonation(null)
+      .catch((error: unknown) => {
+        if (cancelled) return
+        setLoadError(error instanceof Error ? error.message : 'Could not load this donation.')
+        setDonation(null)
       })
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, attempt])
 
   if (donation === undefined) {
     return (
@@ -40,6 +51,18 @@ export function DonationConfirmationPage() {
         <Skeleton className="mx-auto h-8 w-64" />
         <Skeleton className="h-56 w-full rounded-2xl" />
       </div>
+    )
+  }
+
+  if (donation === null && loadError) {
+    return (
+      <Alert tone="error" title="Could not load this donation">
+        {loadError} Your donation may still have been recorded: check your dashboard, or{' '}
+        <button type="button" onClick={retry} className="font-medium underline underline-offset-4">
+          try again
+        </button>
+        .
+      </Alert>
     )
   }
 
@@ -118,7 +141,7 @@ export function DonationConfirmationPage() {
 
         <div className="border-t border-dashed border-sand/70 bg-paper px-6 py-4">
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-zinc-400">
-            Status: {donation.status} · recorded {formatDateOnly(donation.createdAt.slice(0, 10))}
+            Status: {donation.status} · recorded {formatDateOnly(donation.createdAt)}
           </p>
         </div>
       </div>
@@ -135,7 +158,7 @@ export function DonationConfirmationPage() {
       </div>
 
       <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-zinc-400">
-        <Spinner className="size-3.5" weight="regular" aria-hidden="true" />
+        <CheckCircle className="size-3.5" weight="regular" aria-hidden="true" />
         {isMockApi ? 'Prototype: this donation lives in your browser storage only.' : 'Saved to your account. Track its progress from your dashboard.'}
       </p>
     </div>

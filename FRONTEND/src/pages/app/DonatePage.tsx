@@ -205,7 +205,7 @@ export function DonatePage() {
             </p>
           </div>
           <p className="shrink-0 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
-            Draft saved in this tab
+            Not saved until you submit
           </p>
         </div>
       </header>

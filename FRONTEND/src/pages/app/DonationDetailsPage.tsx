@@ -122,7 +122,8 @@ export function DonationDetailsPage() {
   const { user } = useAuth()
   const listLink = donationListLink(user?.role)
 
-  const [record, setRecord] = useState<{ id: string; donation: Donation | null } | null>(null)
+  // `error` is set when the donation could not be LOADED (network, server); `donation: null` alone means it does not exist.
+  const [record, setRecord] = useState<{ id: string; donation: Donation | null; error?: string } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [advancing, setAdvancing] = useState(false)
   const [recipient, setRecipient] = useState('')
@@ -137,7 +138,9 @@ export function DonationDetailsPage() {
     api
       .getDonation(id)
       .then((found) => setRecord({ id, donation: found }))
-      .catch(() => setRecord({ id, donation: null }))
+      .catch((error: unknown) =>
+        setRecord({ id, donation: null, error: error instanceof Error ? error.message : 'Could not load this donation.' }),
+      )
   }, [id])
 
   useEffect(() => {
@@ -200,6 +203,27 @@ export function DonationDetailsPage() {
     )
   }
 
+  if (donation === null && record?.error) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader back={{ to: listLink.to, label: listLink.label }} title="Could not load this donation" />
+        <Alert tone="error" title="Something went wrong">
+          {record.error}{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setRecord(null)
+              load()
+            }}
+            className="font-medium underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </Alert>
+      </div>
+    )
+  }
+
   if (donation === null) {
     return (
       <div className="flex flex-col gap-6">
@@ -210,7 +234,7 @@ export function DonationDetailsPage() {
         <EmptyState
           size="page"
           title="We could not find this donation"
-          description="It may have been removed, or the reference number does not belong to your account."
+          description="The reference number may be wrong, or the donation does not belong to your account."
           actionLabel={canDonate(user?.role) ? 'Back to my donations' : 'Back to Operations'}
           onAction={() => navigate(listLink.to)}
         />
@@ -346,7 +370,7 @@ export function DonationDetailsPage() {
 
             <p className="mt-4 flex items-start gap-2.5 rounded-xl bg-paper px-3.5 py-3 text-xs leading-5 text-zinc-500">
               <LockKey className="mt-0.5 size-3.5 shrink-0 text-brand-600" weight="regular" aria-hidden="true" />
-              This address is visible only to you and the coordinator assigned to this pickup.
+              This address is shown only to you and to ClothRelay’s pickup staff and administrators.
             </p>
           </Panel>
 

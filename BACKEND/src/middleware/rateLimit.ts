@@ -29,6 +29,8 @@ export interface RateLimits {
   /** Email-verification link attempts per IP (token guessing), and verification mails requested per signed-in user. */
   verifyPerIp: LimitRule
   verifyResendPerUser: LimitRule
+  /** Failed email-change attempts per user (each one checks the current password, so it is guessable). */
+  emailChangeFailures: LimitRule
 }
 
 const MINUTE = 60 * 1000
@@ -47,6 +49,7 @@ export const defaultRateLimits: RateLimits = {
   resetPerIp: { windowMs: 15 * MINUTE, max: 10 },
   verifyPerIp: { windowMs: 15 * MINUTE, max: 10 },
   verifyResendPerUser: { windowMs: 60 * MINUTE, max: 5 },
+  emailChangeFailures: { windowMs: 15 * MINUTE, max: 10 },
 }
 
 function limiter(
@@ -92,6 +95,10 @@ export function buildLimiters(limits: RateLimits) {
     resetPerIp: limiter(limits.resetPerIp),
     verifyPerIp: limiter(limits.verifyPerIp),
     verifyResendPerUser: limiter(limits.verifyResendPerUser, {
+      key: (req) => req.auth?.user.id ?? ipKeyGenerator(req.ip ?? ''),
+    }),
+    emailChangeFailures: limiter(limits.emailChangeFailures, {
+      skipSuccessfulRequests: true,
       key: (req) => req.auth?.user.id ?? ipKeyGenerator(req.ip ?? ''),
     }),
   }

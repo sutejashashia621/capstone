@@ -23,7 +23,7 @@ const TRACKED = [
   { label: 'Donation ID', text: 'A stable reference such as DON-1004 you can quote anywhere.' },
   { label: 'Photo record', text: 'Images you upload stay attached to the donation through every stage.' },
   { label: 'Status trail', text: 'Each stage is timestamped — you always know what happened and when.' },
-  { label: 'Limited sharing', text: 'Your address and phone are visible only to your own account and the coordinator handling that pickup.' },
+  { label: 'Limited sharing', text: 'Your address and phone are shown only to you and to ClothRelay’s pickup staff and administrators.' },
 ]
 
 export function TransparencySection() {

@@ -43,7 +43,7 @@ describe('PATCH /users/me', () => {
 
   it('lets the user change their email and then sign in with it', async () => {
     const { client } = await signUp(app)
-    await client.patch('/api/v1/users/me', profile({ email: 'New@Example.com' }))
+    await client.patch('/api/v1/users/me', profile({ email: 'New@Example.com', currentPassword: validSignup.password }))
     const login = await browser(app).post('/api/v1/auth/login', { email: 'new@example.com', password: validSignup.password })
     expect(login.status).toBe(200)
   })
@@ -51,7 +51,7 @@ describe('PATCH /users/me', () => {
   it('rejects an email that belongs to another account', async () => {
     await signUp(app, { email: 'other@example.com', fullName: 'Other Person' })
     const { client } = await signUp(app)
-    const res = await client.patch('/api/v1/users/me', profile({ email: 'other@example.com' }))
+    const res = await client.patch('/api/v1/users/me', profile({ email: 'other@example.com', currentPassword: validSignup.password }))
     expect(res.status).toBe(409)
     expect(res.body.code).toBe('email_taken')
     expect((await client.get('/api/v1/auth/me')).body.user.email).toBe('meera@example.com')

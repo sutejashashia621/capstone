@@ -166,6 +166,12 @@ describe('authentication', () => {
     await expect(api.updateProfile({ fullName: 'M', email: 'a@b.co', phone: '1', defaultAddress: null })).rejects.toMatchObject({ code: 'email_taken' })
   })
 
+  it('password recovery passes on how the server delivers links, and ignores an unknown value', async () => {
+    const { api } = build([json(202, { accepted: true, delivery: 'none' }), json(202, { accepted: true, delivery: 'pigeon' })])
+    expect(await api.requestPasswordReset('a@b.co')).toEqual({ accepted: true, delivery: 'none' })
+    expect(await api.requestPasswordReset('a@b.co')).toEqual({ accepted: true })
+  })
+
   it('password recovery request resolves { accepted: true } and passes rate limiting through', async () => {
     const { api, calls } = build([json(202, { accepted: true }), json(429, { code: 'rate_limited', message: 'Too many attempts.' })])
     expect(await api.requestPasswordReset('a@b.co')).toEqual({ accepted: true })

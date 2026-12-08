@@ -94,7 +94,7 @@ export function HeroSection() {
                 it renders plainly with no mask, blend mode or filter. */}
             <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
               <img
-                src="/assets/hero-rewoven-cutout.png"
+                src="/assets/hero-cutout.webp"
                 alt="Folded donated sweaters with a ClothRelay kraft-paper garment tag, botanical illustrations, torn paper, paint textures and a circular clothes-connect-people stamp"
                 className="h-auto w-full"
                 loading="eager"
@@ -118,6 +118,9 @@ export function HeroSection() {
             </div>
           ))}
         </dl>
+        <p className="-mt-4 pb-8 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-zinc-400">
+          Sample figures for this prototype, not measured results
+        </p>
       </div>
     </section>
   )

@@ -25,6 +25,21 @@ export interface EmailVerificationMail {
   expiresAt: Date
 }
 
+export interface EmailChangedNotice {
+  /** The OLD address: the notice goes to the address the account had before the change. */
+  to: string
+  /** The new address, already masked for display (e.g. "m•••@example.com"). */
+  maskedNewEmail: string
+  changedAt: Date
+}
+
+/** "meera@example.com" -> "m•••@example.com": enough to recognise, not enough to harvest. */
+export function maskEmail(address: string): string {
+  const at = address.lastIndexOf('@')
+  if (at <= 0) return '•••'
+  return `${address[0]}•••${address.slice(at)}`
+}
+
 /**
  * Delivery of password-reset instructions. The recovery flow only talks to this interface,
  * so a real email provider is added by implementing it (and selecting it in `createMailer`),
@@ -34,6 +49,8 @@ export interface Mailer {
   sendPasswordReset(mail: PasswordResetMail): Promise<void>
   /** Must throw if the message was not accepted for delivery, so callers never report a false success. */
   sendEmailVerification(mail: EmailVerificationMail): Promise<void>
+  /** Tells the previous address that the account's email was changed. Contains no link or secret. */
+  sendEmailChangedNotice(mail: EmailChangedNotice): Promise<void>
 }
 
 /**
@@ -53,6 +70,9 @@ export function createConsoleMailer(print: (line: string) => void = console.log)
           '',
         ].join('\n'),
       )
+    },
+    async sendEmailChangedNotice({ to, maskedNewEmail, changedAt }) {
+      print(['', '[dev mail] Email address changed', `  To:      ${to}`, `  New:     ${maskedNewEmail}`, `  At:      ${changedAt.toISOString()}`, ''].join('\n'))
     },
     async sendEmailVerification({ to, verifyUrl, expiresAt }) {
       print(
@@ -78,6 +98,9 @@ export function createUnconfiguredMailer(warn: (line: string) => void = console.
     async sendPasswordReset() {
       warn('Password reset requested, but no email provider is configured; nothing was sent.')
     },
+    async sendEmailChangedNotice() {
+      warn('An email address was changed, but no email provider is configured; no notice was sent to the old address.')
+    },
     // Unlike a reset (whose answer is deliberately the same either way), a verification request comes from a
     // signed-in person who must be told the truth: nothing was sent.
     async sendEmailVerification() {
@@ -88,6 +111,21 @@ export function createUnconfiguredMailer(warn: (line: string) => void = console.
 }
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'
+
+const IST_FORMAT = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+})
+
+/** Formats a moment for donors in India, e.g. "8 Dec 2026, 3:45 pm IST". */
+export function formatIst(date: Date): string {
+  return `${IST_FORMAT.format(date)} IST`
+}
 
 /**
  * Sends through Resend's HTTPS API (no SDK needed). Anything but a 2xx answer throws, so a rejected or
@@ -138,7 +176,7 @@ export function createResendMailer(options: { apiKey: string; from: string; fetc
 
   return {
     async sendPasswordReset({ to, resetUrl, expiresAt }) {
-      const until = expiresAt.toUTCString()
+      const until = formatIst(expiresAt)
       await send(
         to,
         'Reset your ClothRelay password',
@@ -146,8 +184,20 @@ export function createResendMailer(options: { apiKey: string; from: string; fetc
         page('Reset your password', 'We received a request to reset your ClothRelay password.', 'Choose a new password', resetUrl, `This link works once and expires ${until}. If you did not ask for it, ignore this email; your password has not changed.`),
       )
     },
+    async sendEmailChangedNotice({ to, maskedNewEmail, changedAt }) {
+      const when = formatIst(changedAt)
+      const safeNew = escapeHtml(maskedNewEmail)
+      await send(
+        to,
+        'Your ClothRelay email address was changed',
+        `The email address on your ClothRelay account was changed to ${maskedNewEmail} on ${when}.\n\nIf you made this change, you do not need to do anything. If you did not, someone may have access to your account: contact us through the Contact page on the ClothRelay website and quote this email.`,
+        `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#18181b"><h2 style="color:#233d2b">Your email address was changed</h2>` +
+          `<p>The email address on your ClothRelay account was changed to <strong>${safeNew}</strong> on ${when}.</p>` +
+          `<p style="font-size:13px;color:#52525b">If you made this change, you do not need to do anything. If you did not, someone may have access to your account: contact us through the Contact page on the ClothRelay website and quote this email.</p></div>`,
+      )
+    },
     async sendEmailVerification({ to, verifyUrl, expiresAt }) {
-      const until = expiresAt.toUTCString()
+      const until = formatIst(expiresAt)
       await send(
         to,
         'Verify your email for ClothRelay',

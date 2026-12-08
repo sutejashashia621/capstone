@@ -2,9 +2,9 @@ import { Reveal } from '../../../components/bits/Reveal'
 import { SectionLabel } from '../../../components/ui/SectionLabel'
 
 const FRAMES = [
-  { src: '/assets/impact-child-boy.png', alt: 'A smiling boy wearing a donated shirt' },
-  { src: '/assets/impact-donated-clothes.png', alt: 'A sorted pile of donated clothes ready for new homes' },
-  { src: '/assets/impact-child-girl.png', alt: 'A smiling girl wearing a donated top' },
+  { src: '/assets/impact-child-boy.webp', alt: 'A smiling boy wearing a donated shirt' },
+  { src: '/assets/impact-donated-clothes.webp', alt: 'A sorted pile of donated clothes ready for new homes' },
+  { src: '/assets/impact-child-girl.webp', alt: 'A smiling girl wearing a donated top' },
 ]
 
 export function ImpactSection() {

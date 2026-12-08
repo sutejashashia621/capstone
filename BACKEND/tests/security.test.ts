@@ -154,14 +154,14 @@ describe('authorization and error hygiene', () => {
 describe('production cookie settings', () => {
   it('uses the __Host- prefix with Secure, HttpOnly, SameSite=Lax and Path=/', async () => {
     const config = cookieConfig(true)
-    expect(config.name).toBe('__Host-rw_sid')
+    expect(config.name).toBe('__Host-cr_sid')
     const tiny = express()
     tiny.get('/', (_req, res) => {
       setSessionCookie(res, config, 'token', { persistent: true, expiresAt: new Date(Date.now() + 1000) })
       res.end()
     })
     const header = (await request(tiny).get('/')).headers['set-cookie']![0]!
-    expect(header).toMatch(/^__Host-rw_sid=token/)
+    expect(header).toMatch(/^__Host-cr_sid=token/)
     for (const attribute of [/Secure/i, /HttpOnly/i, /SameSite=Lax/i, /Path=\//i]) expect(header).toMatch(attribute)
     expect(header).not.toMatch(/Domain=/i)
   })

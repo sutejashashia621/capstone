@@ -16,7 +16,7 @@ import { addDays, todayInIST } from '../src/lib/dates.js'
 import { hashPassword } from '../src/lib/password.js'
 import { prisma } from '../src/lib/prisma.js'
 
-export const DEMO_EMAIL = 'meera.iyer@rewoven.demo'
+export const DEMO_EMAIL = 'meera.iyer@clothrelay.test'
 export const DEMO_PASSWORD = 'demo1234'
 
 /**
@@ -25,16 +25,16 @@ export const DEMO_PASSWORD = 'demo1234'
  * never created by signup, which always makes donors.
  */
 export const DEMO_ADMIN = {
-  email: 'admin@rewoven.demo',
+  email: 'admin@clothrelay.test',
   password: 'admin1234',
-  fullName: 'Rewoven Admin',
+  fullName: 'ClothRelay Admin',
   phone: '+91 98000 00001',
   role: 'ADMIN',
 } as const
 export const DEMO_STAFF = {
-  email: 'staff@rewoven.demo',
+  email: 'staff@clothrelay.test',
   password: 'staff1234',
-  fullName: 'Rewoven Pickup Staff',
+  fullName: 'ClothRelay Pickup Staff',
   phone: '+91 98000 00002',
   role: 'PICKUP_STAFF',
 } as const

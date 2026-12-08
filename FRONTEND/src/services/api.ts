@@ -53,14 +53,18 @@ export class ApiError extends Error {
  * (see mockApi.ts); swapping in a REST/GraphQL client later only requires
  * providing another implementation of this interface in services/index.ts.
  */
-export interface RewovenApi {
+export interface ClothRelayApi {
   signup(input: SignupInput): Promise<User>
   login(input: LoginInput): Promise<User>
   logout(): Promise<void>
   getCurrentUser(): Promise<User | null>
   updateProfile(input: ProfileInput): Promise<User>
   changePassword(input: ChangePasswordInput): Promise<void>
-  requestPasswordReset(email: string): Promise<{ accepted: boolean }>
+  /**
+   * Always resolves the same way for any address (no account enumeration). `delivery` says how this server sends
+   * links: by email, to the development console, or not at all (no email provider configured).
+   */
+  requestPasswordReset(email: string): Promise<{ accepted: boolean; delivery?: 'email' | 'console' | 'none' }>
   /** Completes a reset with the token from the emailed link. Does not sign anyone in. */
   resetPassword(token: string, newPassword: string): Promise<void>
   /** Confirms the address with the token from the emailed link (works signed in or out). */

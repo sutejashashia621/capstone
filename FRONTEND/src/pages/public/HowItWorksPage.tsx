@@ -26,12 +26,12 @@ const STEPS = [
   {
     title: 'Categorise everything',
     owner: 'You',
-    text: 'Each item is tagged by type, age group and condition. These tags decide whether a batch goes to a children’s home, a shelter or a community drive.',
+    text: 'Each batch is tagged by type, gender, age group, size and condition, so the team knows what it contains before anyone collects it.',
   },
   {
     title: 'Provide pickup details',
     owner: 'You',
-    text: 'Enter the full pickup address, any instructions for the coordinator, a preferred date and a time slot. Your details stay private to your account and the assigned coordinator.',
+    text: 'Enter the full pickup address, any instructions for the pickup team, a preferred date and a time slot. Your details are shown only to you and to ClothRelay’s pickup staff and administrators.',
   },
   {
     title: 'Pickup from your door',
@@ -46,7 +46,7 @@ const STEPS = [
   {
     title: 'Distribution to recipients',
     owner: 'ClothRelay',
-    text: 'Sorted batches are matched against what recipient organisations have asked for, and the donation is marked delivered with a final note on your timeline.',
+    text: 'When the batch is handed over, staff mark the donation delivered and record the receiving organisation on your timeline. Matching batches to organisations’ requests is planned for a later version.',
   },
 ]
 
@@ -65,7 +65,7 @@ const SIDES = [
     items: [
       'The batch is checked against your photo record',
       'Items are sorted by type, size and condition',
-      'Recipient requests are matched to sorted batches',
+      'Recipient requests matched to sorted batches (planned)',
       'Your donation timeline is closed with a delivery note',
     ],
   },

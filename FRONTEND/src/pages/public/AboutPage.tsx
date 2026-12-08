@@ -22,8 +22,8 @@ const WHAT_IT_DOES = [
   },
   {
     index: '04',
-    title: 'Matched distribution',
-    text: 'Instead of dropping clothes at the nearest door, sorted batches are routed to organisations that have asked for that specific mix.',
+    title: 'Matched distribution (planned)',
+    text: 'The plan is to route sorted batches to organisations that have asked for that specific mix. Today, staff record which organisation received each delivery.',
   },
 ]
 
@@ -34,7 +34,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Protect personal details',
-    text: 'Email, phone and pickup addresses belong to the donor. They never appear in public views or in another user’s account.',
+    text: 'Email, phone and pickup addresses belong to the donor. They never appear in public views or in another donor’s account.',
   },
   {
     title: 'Make status obvious',
@@ -145,9 +145,9 @@ export function AboutPage() {
                 How we are building it
               </h2>
               <p className="mt-4 text-sm leading-6 text-zinc-600">
-                The current release is a frontend prototype. Authentication, pickups and deliveries
-                are simulated locally so the full experience can be evaluated before any backend
-                exists.
+                The current release is a working prototype: a React frontend with an Express and
+                PostgreSQL backend, run locally for evaluation. It is not deployed yet, and no real
+                pickups or deliveries take place.
               </p>
             </div>
             <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
